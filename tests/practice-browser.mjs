@@ -171,10 +171,10 @@ try {
   assert.deepEqual(problems,[]);
   console.log('Passed: explicit domains, eight quantifier choice exercises and solutions, math rendering, six witness-game levels and narrow layouts.');
  } else {
- await page.goto(`${base}/01-logic.html#sec-self-practice`,{waitUntil:'networkidle'});
+ await page.goto(`${base}/01-logic.html#practice-statements`,{waitUntil:'networkidle'});
  await page.evaluate(async()=>{if(window.MathJax?.startup?.promise)await window.MathJax.startup.promise;});
- const bank=page.locator('#sec-self-practice');
- assert.equal(await bank.locator('[id^="practice-q-"]').count(),40);
+ const bank=page.locator('[id^="practice-q-"]');
+ assert.equal(await bank.count(),40);
  assert.equal(await bank.locator('.argument-ready').count(),16);
  assert.equal(await bank.locator('.proof-ready').count(),4);
  assert.equal(await bank.locator('.choice-ready').count(),11);
@@ -307,7 +307,7 @@ try {
  assert.equal(await page.locator('mjx-merror').count(),0);
  for(const width of [1280,390,320]) {
   await page.setViewportSize({width,height:1000});
-  const overflow=await page.evaluate(()=>[...document.querySelectorAll('#sec-self-practice *')].filter(n=>{
+  const overflow=await page.evaluate(()=>[...document.querySelectorAll('[id^="practice-q-"] *')].filter(n=>{
    if(n.closest('.bk-tt-wrap, .proof-formula, .math.display'))return false;
    const r=n.getBoundingClientRect();return r.width&&(r.left < -1||r.right > innerWidth+1);
   }).map(n=>({tag:n.tagName,text:n.textContent.slice(0,80)})));

@@ -28,7 +28,7 @@ test('chapters keep sets before quantifiers and retain the complete exercise ban
   assert.match(sets,/levels=witness,counter,check-all,nobody&embed=1/);
   assert.ok(sets.indexOf('level=negation&embed=1') > sets.indexOf('### שלילה של כמתים'));
   assert.ok(sets.indexOf('level=order&embed=1') > sets.indexOf('### סדר הכמתים'));
-  const summary=logic.slice(logic.indexOf('## סיכום {#sec-summary}'),logic.indexOf('## תרגול עצמי לפי נושאים'));
+  const summary=logic.slice(logic.indexOf('## סיכום {#sec-summary}'));
   assert.doesNotMatch(summary,/\\forall|\\exists/);
   assert.match(summary,/אבירים ונוכלים/);
 });
@@ -52,7 +52,7 @@ test('De Morgan proof precedes the logic-to-sets explanation and set laws table'
  assert.ok(chapter.indexOf('{#sec-set-laws}')<chapter.indexOf('title="חוקי קבוצות"'));
 });
 
-test('section practice stays with its topic; mixed exercises remain at the end',()=>{
+test('section practice stays with its topic, including formerly mixed exercises',()=>{
  const chapter=pages['02-sets.qmd'];
  const sections=[...chapter.matchAll(/^## .*?\{#([^}]+)\}/gm)];
  const within=(section,activity)=>{
@@ -64,18 +64,17 @@ test('section practice stays with its topic; mixed exercises remain at the end',
   'sec-quantifiers':['#practice-quantifiers','#practice-q-quant-not-all'],
   'sec-set-equality-inclusion':['data-sets="practice-counter"','data-set-lab="inclusion-error"','data-sets="practice-relations-inclusion"'],
   'sec-union-intersection':['data-set-proof="hw-intersection"','data-set-proof="hw-union"','data-set-proof="hw-absorption"'],
-  'sec-set-difference-complement':['data-sets="practice-complement"','data-set-proof="hw-difference"'],
+  'sec-set-difference-complement':['data-sets="practice-complement"','data-set-proof="hw-difference"','data-sets="practice-operations"','data-set-proof="hw-demorgan"','data-set-proof="hw-association"'],
   'sec-inclusion-exclusion':['data-sets="practice-counting"'],
   'sec-power-set':['data-sets="practice-power"','data-sets="practice-counting-power"'],
-  'practice-sets':['data-sets="practice-operations"','data-set-proof="hw-demorgan"','data-set-proof="hw-union-diff"','data-set-lab="two-witnesses"'],
+  'sec-set-proofs':['data-set-proof="mixed-union"','data-set-proof="hw-union-diff"','data-set-lab="two-witnesses"'],
  }))for(const activity of activities)within(section,activity);
 });
 
 test('exercises follow all teaching subsections of their full section',()=>{
- const sections=pages['02-sets.qmd'].split(/(?=^## )/m);
+ const sections=['01-logic.qmd','02-sets.qmd','03-relations.qmd'].flatMap(file=>pages[file].split(/(?=^## )/m));
  for(const section of sections){
-  if(section.startsWith('## תרגול משולב'))continue;
-  const practice=section.search(/^### תרגול לסעיף:/m);
+  const practice=section.search(/^### תרגילים \{/m);
   const teaching=practice<0?section:section.slice(0,practice);
   assert.doesNotMatch(teaching,/\.thm(?:qst|chk)\b/,section.split('\n')[0]);
   if(practice>=0){
@@ -84,6 +83,27 @@ test('exercises follow all teaching subsections of their full section',()=>{
    assert.doesNotMatch(tail,/\.thm(?:def|thm|method|summary)\b/);
   }
  }
+});
+
+test('logic practice follows its prerequisites in the corresponding section',()=>{
+ const chapter=pages['01-logic.qmd'];
+ const sections=chapter.split(/(?=^## )/m);
+ for(const [id,questions]of Object.entries({
+  'sec-propositions':['classify','unknown','substitute'],
+  'sec-connectives':['pen','drink','dessert','equipment'],
+  'sec-complex-truth-tables':['table-not-or','table-xor','table-three','table-always'],
+  'sec-demorgan':['ready'],
+  'sec-implication':['gate','imp-values','imp-negate','imp-iff','imp-cause'],
+  'sec-calculus':['eq-demorgan','eq-imp','eq-distribute','eq-neither','practice-ticket','practice-network'],
+  'sec-knights':['knights-one','knights-two','knights-none'],
+ })){
+  const section=sections.find(s=>s.split('\n')[0].includes(`{#${id}}`));
+  assert.ok(section,id);
+  const practice=section.slice(section.indexOf('### תרגילים'));
+  for(const question of questions)assert.ok(practice.includes(`#practice-q-${question} `),`${question} belongs in ${id}`);
+ }
+ assert.doesNotMatch(chapter,/^## תרגול עצמי/m);
+ assert.doesNotMatch(pages['02-sets.qmd'],/^## תרגול משולב/m);
 });
 
 test('proof examples retain the shared engine and include a prose proof',()=>{

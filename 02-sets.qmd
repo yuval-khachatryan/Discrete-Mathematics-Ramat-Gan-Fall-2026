@@ -378,7 +378,7 @@ $$A=\{x\in D\mid x>8\}.$$
 - $\varnothing$ ריקה; ב־$\{\varnothing\}$ יש איבר אחד.
 :::
 
-### תרגול לסעיף: קבוצות ואיברים {#practice-sets-membership}
+### תרגילים {#practice-sets-membership}
 
 :::: {.thmqst}
 ::: {.sets-exercise data-sets="membership"}
@@ -1262,7 +1262,7 @@ $$\equiv\exists x\in S\,\forall y\in M\,(\neg L(x,y)).$$
 - סדר הכמתים חשוב: בחירה שיכולה להשתנות מסטודנט לסטודנט אינה בהכרח בחירה אחת שמתאימה לכולם.
 :::
 
-### תרגול לסעיף: כמתים {#practice-quantifiers}
+### תרגילים {#practice-quantifiers}
 
 תרגילים על [הכמתים שלמדנו בפרק](#sec-quantifiers), עם קלט, משוב ופתרונות בצעדים. נסו לענות לפני פתיחת הרמזים והפתרון.
 
@@ -1866,7 +1866,7 @@ $$3\in A,\qquad \{3\}\subseteq A.$$
 - $\in$ בודק שייכות של עצם; $\subseteq$ בודק הכלה של קבוצה.
 :::
 
-### תרגול לסעיף: הכלה ודוגמאות נגדיות {#practice-set-inclusion}
+### תרגילים {#practice-set-inclusion}
 
 :::: {.thmqst title="סופרים איברים שונים"}
 ::: {.sets-exercise data-sets="cardinality"}
@@ -2082,7 +2082,7 @@ $A\cup B=\{1,3,4,5,7\}$. המשתתפים $3$ ו־$7$ נכללים, אבל אי�
 - קבוצות זרות הן קבוצות שהחיתוך שלהן ריק.
 :::
 
-### תרגול לסעיף: איחוד וחיתוך {#practice-set-direct-proofs}
+### תרגילים {#practice-set-direct-proofs}
 
 []{#practice-set-proofs}
 
@@ -2339,7 +2339,7 @@ $$(A\cup B)^c=A^c\cap B^c.$$
 - הסוגריים קובעים איזו פעולה מחשבים קודם.
 :::
 
-### תרגול לסעיף: הפרש ומשלים {#practice-set-difference}
+### תרגילים {#practice-set-difference}
 
 :::: {.thmqst}
 ::: {.sets-exercise data-sets="differences"}
@@ -2375,6 +2375,51 @@ $$C\setminus B\subseteq C\setminus A.$$
 :::: {.thmqst}
 ::: {.set-lab data-set-lab="difference-brackets"}
 כתבו דוגמה נגדית ובדקו את הנתונים ואת המסקנה.
+:::
+::::
+
+[]{#practice-sets-operations}
+[]{#practice-set-calculations}
+
+:::: {.thmqst #practice-set-q-operations}
+::: {.sets-exercise data-sets="practice-operations"}
+חשבו שילובים של איחוד, חיתוך והפרש.
+:::
+::::
+
+:::: {.thmqst}
+::: {.set-proof data-set-proof="hw-association"}
+תהיינה $A,B,C$ קבוצות. הוכיחו שהוצאת איברי $B$ מתוך $A$, ולאחר מכן הוצאת איברי $C$, נותנת אותה קבוצה כמו הוצאת איברי האיחוד $B\cup C$ בבת אחת:
+
+$$(A\setminus B)\setminus C=A\setminus(B\cup C).$$
+:::
+
+::: {#written-proof-hw-association .foldable title="הוכחה במילים — לפי צעדי הפתרון לדוגמה"}
+נוכיח את השוויון באמצעות שתי הכלות.
+
+**ההכלה הראשונה.** יהי $x\in(A\setminus B)\setminus C$. לפי הגדרת ההפרש, $x\in A\setminus B$ וגם $x\notin C$. מ־$x\in A\setminus B$ נקבל $x\in A$ וגם $x\notin B$. נצרף את שתי טענות אי־השייכות: $x\notin B$ וגם $x\notin C$. לפי חוק דה מורגן, זה שקול ל־$\neg(x\in B\lor x\in C)$, ולפי הגדרת האיחוד נקבל $x\notin B\cup C$. בצירוף $x\in A$, הגדרת ההפרש נותנת $x\in A\setminus(B\cup C)$. לכן $(A\setminus B)\setminus C\subseteq A\setminus(B\cup C)$.
+
+**ההכלה השנייה.** יהי $x\in A\setminus(B\cup C)$. לפי הגדרת ההפרש, $x\in A$ וגם $x\notin B\cup C$. הגדרת האיחוד מתרגמת את התנאי השני ל־$\neg(x\in B\lor x\in C)$. לפי חוק דה מורגן נקבל $x\notin B$ וגם $x\notin C$. מן השייכות $x\in A$ ומ־$x\notin B$ נקבל $x\in A\setminus B$. בצירוף $x\notin C$, נקבל $x\in(A\setminus B)\setminus C$. לכן $A\setminus(B\cup C)\subseteq(A\setminus B)\setminus C$.
+
+שתי ההכלות מוכיחות $(A\setminus B)\setminus C=A\setminus(B\cup C)$.
+:::
+::::
+
+:::: {.thmqst title="הפרש של איחוד"}
+::: {.set-proof data-set-proof="hw-demorgan"}
+תהיינה $A,B,C$ קבוצות. הוכיחו שהאיברים של $A$ שאינם שייכים לאיחוד $B\cup C$ הם בדיוק האיברים שנמצאים גם ב־$A\setminus B$ וגם ב־$A\setminus C$:
+
+$$A\setminus(B\cup C)=(A\setminus B)\cap(A\setminus C).$$
+:::
+
+::: {#written-proof-hw-demorgan .foldable title="הוכחה במילים — לפי צעדי הפתרון לדוגמה"}
+נוכיח את השוויון באמצעות שתי הכלות.
+
+**ההכלה הראשונה.** יהי $x\in A\setminus(B\cup C)$. לפי הגדרת ההפרש, $x\in A$ וגם $x\notin B\cup C$. הגדרת האיחוד מתרגמת את התנאי השני ל־$\neg(x\in B\lor x\in C)$. לפי חוק דה מורגן נקבל $x\notin B$ וגם $x\notin C$. בצירוף $x\in A$, הגדרת ההפרש נותנת $x\in A\setminus B$ וכן $x\in A\setminus C$. לכן $x\in(A\setminus B)\cap(A\setminus C)$, ומכאן $A\setminus(B\cup C)\subseteq(A\setminus B)\cap(A\setminus C)$.
+
+**ההכלה השנייה.** יהי $x\in(A\setminus B)\cap(A\setminus C)$. לפי הגדרת החיתוך, $x\in A\setminus B$ וגם $x\in A\setminus C$. מן השייכות הראשונה נקבל $x\in A$ ו־$x\notin B$, ומן השנייה נקבל $x\notin C$. לפי חוק דה מורגן, הצירוף $x\notin B\land x\notin C$ שקול ל־$\neg(x\in B\lor x\in C)$. לכן $x\notin B\cup C$. בצירוף $x\in A$, נקבל $x\in A\setminus(B\cup C)$, ומכאן $(A\setminus B)\cap(A\setminus C)\subseteq A\setminus(B\cup C)$.
+
+שתי ההכלות מוכיחות $A\setminus(B\cup C)=(A\setminus B)\cap(A\setminus C)$.
 :::
 ::::
 
@@ -2464,7 +2509,7 @@ $$\begin{aligned}
 - בשלוש קבוצות סופיות מחסירים את עצמות החיתוכים הזוגיים ומוסיפים בחזרה את עצמת החיתוך המשולש.
 :::
 
-### תרגול לסעיף: הכלה והפרדה {#practice-sets-counting}
+### תרגילים {#practice-sets-counting}
 
 :::: {.thmqst}
 ::: {.sets-exercise data-sets="count-union"}
@@ -2559,7 +2604,7 @@ $$\mathcal P(\varnothing)=\{\varnothing\}.$$
 - אם $|A|=n$ סופי, יש $2^n$ תת־קבוצות.
 :::
 
-### תרגול לסעיף: קבוצת החזקה {#practice-sets-power-product}
+### תרגילים {#practice-sets-power-product}
 
 :::: {.thmqst}
 ::: {.sets-exercise data-sets="count-power"}
@@ -2630,21 +2675,10 @@ $$A\cup C\subseteq B\cup C.$$
 - בהפרכה: מציגים דוגמה שמקיימת את הנתונים ומכשילה את המסקנה.
 :::
 
-## תרגול משולב: קבוצות וכמתים {#practice-sets}
+### תרגילים {#practice-sets}
 
-התרגילים כאן משלבים פעולות או רעיונות מכמה סעיפים. תרגול ממוקד מופיע בסוף כל סעיף.
-
-### חישובים שמשלבים פעולות {#practice-sets-operations}
-
-[]{#practice-set-calculations}
-
-:::: {.thmqst #practice-set-q-operations}
-::: {.sets-exercise data-sets="practice-operations"}
-חשבו שילובים של איחוד, חיתוך והפרש.
-:::
-::::
-
-### שוויון קבוצות ושילוב כללים {#practice-set-equality-proofs}
+[]{#practice-set-equality-proofs}
+[]{#practice-set-counterexamples}
 
 :::: {.thmqst}
 ::: {.set-proof data-set-proof="mixed-union"}
@@ -2663,45 +2697,6 @@ $$A\cap(B\cup C)\subseteq(A\cap B)\cup C.$$
 שני המקרים מכסים את כל האפשרויות, ובשניהם $x\in(A\cap B)\cup C$. לכן $A\cap(B\cup C)\subseteq(A\cap B)\cup C$.
 :::
 ::::
-
-
-:::: {.thmqst}
-::: {.set-proof data-set-proof="hw-association"}
-תהיינה $A,B,C$ קבוצות. הוכיחו שהוצאת איברי $B$ מתוך $A$, ולאחר מכן הוצאת איברי $C$, נותנת אותה קבוצה כמו הוצאת איברי האיחוד $B\cup C$ בבת אחת:
-
-$$(A\setminus B)\setminus C=A\setminus(B\cup C).$$
-:::
-
-::: {#written-proof-hw-association .foldable title="הוכחה במילים — לפי צעדי הפתרון לדוגמה"}
-נוכיח את השוויון באמצעות שתי הכלות.
-
-**ההכלה הראשונה.** יהי $x\in(A\setminus B)\setminus C$. לפי הגדרת ההפרש, $x\in A\setminus B$ וגם $x\notin C$. מ־$x\in A\setminus B$ נקבל $x\in A$ וגם $x\notin B$. נצרף את שתי טענות אי־השייכות: $x\notin B$ וגם $x\notin C$. לפי חוק דה מורגן, זה שקול ל־$\neg(x\in B\lor x\in C)$, ולפי הגדרת האיחוד נקבל $x\notin B\cup C$. בצירוף $x\in A$, הגדרת ההפרש נותנת $x\in A\setminus(B\cup C)$. לכן $(A\setminus B)\setminus C\subseteq A\setminus(B\cup C)$.
-
-**ההכלה השנייה.** יהי $x\in A\setminus(B\cup C)$. לפי הגדרת ההפרש, $x\in A$ וגם $x\notin B\cup C$. הגדרת האיחוד מתרגמת את התנאי השני ל־$\neg(x\in B\lor x\in C)$. לפי חוק דה מורגן נקבל $x\notin B$ וגם $x\notin C$. מן השייכות $x\in A$ ומ־$x\notin B$ נקבל $x\in A\setminus B$. בצירוף $x\notin C$, נקבל $x\in(A\setminus B)\setminus C$. לכן $A\setminus(B\cup C)\subseteq(A\setminus B)\setminus C$.
-
-שתי ההכלות מוכיחות $(A\setminus B)\setminus C=A\setminus(B\cup C)$.
-:::
-::::
-
-:::: {.thmqst title="הפרש של איחוד"}
-::: {.set-proof data-set-proof="hw-demorgan"}
-תהיינה $A,B,C$ קבוצות. הוכיחו שהאיברים של $A$ שאינם שייכים לאיחוד $B\cup C$ הם בדיוק האיברים שנמצאים גם ב־$A\setminus B$ וגם ב־$A\setminus C$:
-
-$$A\setminus(B\cup C)=(A\setminus B)\cap(A\setminus C).$$
-:::
-
-::: {#written-proof-hw-demorgan .foldable title="הוכחה במילים — לפי צעדי הפתרון לדוגמה"}
-נוכיח את השוויון באמצעות שתי הכלות.
-
-**ההכלה הראשונה.** יהי $x\in A\setminus(B\cup C)$. לפי הגדרת ההפרש, $x\in A$ וגם $x\notin B\cup C$. הגדרת האיחוד מתרגמת את התנאי השני ל־$\neg(x\in B\lor x\in C)$. לפי חוק דה מורגן נקבל $x\notin B$ וגם $x\notin C$. בצירוף $x\in A$, הגדרת ההפרש נותנת $x\in A\setminus B$ וכן $x\in A\setminus C$. לכן $x\in(A\setminus B)\cap(A\setminus C)$, ומכאן $A\setminus(B\cup C)\subseteq(A\setminus B)\cap(A\setminus C)$.
-
-**ההכלה השנייה.** יהי $x\in(A\setminus B)\cap(A\setminus C)$. לפי הגדרת החיתוך, $x\in A\setminus B$ וגם $x\in A\setminus C$. מן השייכות הראשונה נקבל $x\in A$ ו־$x\notin B$, ומן השנייה נקבל $x\notin C$. לפי חוק דה מורגן, הצירוף $x\notin B\land x\notin C$ שקול ל־$\neg(x\in B\lor x\in C)$. לכן $x\notin B\cup C$. בצירוף $x\in A$, נקבל $x\in A\setminus(B\cup C)$, ומכאן $(A\setminus B)\cap(A\setminus C)\subseteq A\setminus(B\cup C)$.
-
-שתי ההכלות מוכיחות $A\setminus(B\cup C)=(A\setminus B)\cap(A\setminus C)$.
-:::
-::::
-
-### כמתים, מקרים ודוגמאות נגדיות {#practice-set-counterexamples}
 
 :::: {.thmqst}
 ::: {.set-lab data-set-lab="two-witnesses"}

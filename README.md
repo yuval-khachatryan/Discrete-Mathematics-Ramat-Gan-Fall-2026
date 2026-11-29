@@ -8,7 +8,7 @@ Hebrew (RTL) interactive lecture notes for the Discrete Mathematics course at th
 - `01-logic.qmd`: chapter 1, all of logic (lecture 1): propositions, connectives, truth tables, implication, equivalence and De Morgan, propositional calculus, deduction rules, knights and knaves.
 - `02-sets.qmd`: chapter 2, sets and quantifiers, set operations, power sets and proofs.
 - `03-relations.qmd`: chapter 3, ordered pairs, Cartesian products, relations between sets, and relations on a set with directed diagrams. Continue in chunks: reflexive, symmetric, transitive, antisymmetric relations, and the identity relation, in that order.
-- Practice stays near the material it uses; mixed practice may conclude a chapter.
+- Each numbered section ends with a `### תרגילים` subsection containing its exercises, self-tests, hints and solutions. Place mixed exercises after the last prerequisite section or in the section on combined proof methods.
 - `_quarto.yml`: book config (HTML only for now). `_styles.html`: shared CSS and the small page scripts (T/F quizzes, iframe auto-height). `theorem-numbering.lua`: the numbered-box filter, copied from the Ariel notes, with `.thmgame` (משחק) and `.thmchk` (בדיקה עצמית) added.
 - `games/<name>/`: one folder per game, each a standalone page (`index.html`, `game.js`, `levels.js`, `game.css`).
 - `games/shared/`: `shell.js` + `shell.css` (the frame every game shares), `logic.js` (formula parser, evaluation, truth tables), `sprites.js` (the characters and icons as SVG), `sprites/` (the same pictures as files, used by the book's CSS), `autosize.js` (iframe height).
@@ -145,7 +145,7 @@ These rules are mandatory for new writing and every passage being proofread. The
 - Use the sequence: definition/result, examples, self-tests, solved questions, then activities. Dependent definitions may share later self-tests and solved questions, but each must still have its own immediate illustration.
 - Self-tests must check core understanding. Solved questions and activities must be clear, illuminating and enjoyable; do not add activities merely to fill a slot.
 - Reserve “game” / `.thmgame` for a graphical, interactive activity that offers a change of pace: students manipulate visible objects and see feedback. A written puzzle or an ordinary question with a playful title is still a question. The Cartesian-product card activity is an accepted example of a game.
-- Keep practice and its hints and solutions near the material it uses. Mixed practice may conclude a chapter.
+- Put exercises and self-tests, together with their hints and solutions, in a `### תרגילים` subsection at the end of their numbered section. Keep illustrative worked examples beside the explanation. Split mixed exercise banks by prerequisites; do not collect a chapter's exercises in a separate final section. Preserve stable reference IDs when moving content.
 - Remove poetic, playful, suspenseful or vague exercise titles. Use the exercise number alone unless a short, literal title identifies the mathematical concept or task. Examples may retain useful titles. Preserve numbered labels and stable reference IDs.
 
 ### Proofs and counting arguments

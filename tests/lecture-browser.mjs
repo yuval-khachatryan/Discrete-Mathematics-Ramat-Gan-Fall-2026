@@ -136,7 +136,7 @@ try {
  assert.equal(await page.locator('#practice-quantifiers [id^="practice-q-"]').count(),8);
  await page.goto(`${base}/01-logic.html`,{waitUntil:'networkidle'});
  assert.equal(await page.locator('[id^="practice-q-"]').count(),40);
- assert.match(await page.locator('#practice-q-classify').innerText(),/שאלה 1\.12\.1/);
+ assert.equal(await page.locator('#sec-propositions #practice-statements #practice-q-classify').count(),1);
  assert.equal(await page.locator('#sec-self-practice').count(),1);
  assert.deepEqual(errors,[]);
  console.log('Passed: 20 question-first examples; independent answers, keyboard, visible table givens, cell reveals/reset, proofs, quiz feedback, maths, links, mobile, printing, and no-JS disclosures.');
