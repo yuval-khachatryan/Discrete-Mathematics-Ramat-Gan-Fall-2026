@@ -3455,9 +3455,40 @@ window.Quarto = {
 </section>
 <section id="sec-equivalence-relations" class="level2" data-number="3.8">
 <h2 data-number="3.8" class="anchored" data-anchor-id="sec-equivalence-relations"><span class="header-section-number">3.8</span> יחסי שקילות</h2>
-<p>שני תלמידים יכולים לקבל אותו ציון בלי להיות אותו תלמיד. היחס ״קיבלו אותו ציון״ מתייחס לתכונה אחת בלבד: כל תלמיד קיבל אותו ציון כמו עצמו; אפשר להחליף את סדר התלמידים בהשוואה; ואם הציון של דנה שווה לציון של יעל והציון של יעל שווה לציון של תמר, גם הציונים של דנה ותמר שווים. שלוש התכונות האלה מאפשרות להתייחס לאיברים כשווים <strong>לפי קריטריון מסוים</strong>.</p>
+<p>נניח שאנחנו מוציאים מטבעות מהארנק כדי לשלם חמישה שקלים. שני מטבעות יכולים להיות שונים בגוון, בשנת ההנפקה או בסימני השחיקה, ובכל זאת להתאים לאותו תשלום. נניח שכל המטבעות שבדוגמאות תקינים ומתאימים לתשלום.</p>
+<div id="ex-coin-count" class="thmbox thmbox-example" title="מספר המטבעות ומספר הערכים השונים">
+<p><strong>דוגמה 3.8.1 — מספר המטבעות ומספר הערכים השונים.</strong></p>
+<p>כל סימון <span class="math inline">\(c_i\)</span> באיור מזהה מטבע נפרד. על כל אחד מהמטבעות כתוב <span class="math inline">\(5\)</span> שקלים.</p>
+<p><img src="images/equivalence-five-shekel-coins.svg" class="img-fluid" alt="עשרה מטבעות פיזיים נפרדים, מסומנים c₁ עד c₁₀. על כולם כתוב 5 שקלים, אך הם נבדלים מעט במראה." width="760"></p>
+<p>נסמן ב־<span class="math inline">\(A\)</span> את קבוצת המטבעות עצמם, וב־<span class="math inline">\(V\)</span> את קבוצת הערכים הכספיים השונים שמופיעים עליהם.</p>
+<p><strong>כמה מטבעות יש, כלומר מהי <span class="math inline">\(|A|\)</span>?</strong></p>
+<div class="relation-answer" data-answer-kind="number" data-answer="10" data-prompt="מספר המטבעות">
+<p>כתבו את מספר האיברים בקבוצת המטבעות <span class="math inline">\(A\)</span>.</p>
+</div>
+<p><strong>כמה ערכים שונים מופיעים על המטבעות, כלומר מהי <span class="math inline">\(|V|\)</span>?</strong></p>
+<div class="relation-answer" data-answer-kind="number" data-answer="1" data-prompt="מספר הערכים הכספיים השונים">
+<p>כתבו את מספר האיברים בקבוצת הערכים <span class="math inline">\(V\)</span>.</p>
+</div>
+<details class="thmcollapse thmfoldable"><summary>פתרון והסבר</summary>
+<div class="foldable" title="פתרון והסבר">
+<p><strong>יש עשרה מטבעות.</strong> אלה עשרה עצמים שונים, ולכן</p>
+<p><span class="math display">\[A=\{c_1,c_2,\ldots,c_{10}\},\qquad |A|=10.\]</span></p>
+<p><strong>יש ערך כספי אחד בלבד.</strong> על כל המטבעות כתוב <span class="math inline">\(5\)</span>, ולכן קבוצת הערכים היא</p>
+<p><span class="math display">\[V=\{5,5,\ldots,5\}=\{5\},\qquad |V|=1.\]</span></p>
+<p>הסרת החזרות בקבוצה <span class="math inline">\(V\)</span> אינה מוחקת מטבעות מתוך <span class="math inline">\(A\)</span>. ספרנו שני דברים שונים: מטבעות פיזיים וערכים כספיים.</p>
+</div>
+</details>
+</div>
+<p>כדי לשלם חמישה שקלים באמצעות מטבע אחד, אפשר לבחור כל אחד מעשרת המטבעות. המטבעות <span class="math inline">\(c_1\)</span> ו־<span class="math inline">\(c_2\)</span> שונים זה מזה, אבל <strong>שווים בערכם</strong>. זו התכונה שעל פיה נשווה ביניהם.</p>
+<p>נגדיר יחס בין מטבעות: <span class="math inline">\(aRb\)</span> אם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(b\)</span> אותו ערך כספי. היחס הזה מקיים שלוש תכונות מוכרות:</p>
+<ul>
+<li>כל מטבע שווה בערכו לעצמו — <strong>רפלקסיביות</strong>.</li>
+<li>אם ערכו של <span class="math inline">\(a\)</span> שווה לערכו של <span class="math inline">\(b\)</span>, גם ערכו של <span class="math inline">\(b\)</span> שווה לערכו של <span class="math inline">\(a\)</span> — <strong>סימטריות</strong>.</li>
+<li>אם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(b\)</span> אותו ערך, ול־<span class="math inline">\(b\)</span> ול־<span class="math inline">\(c\)</span> אותו ערך, אז גם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(c\)</span> אותו ערך — <strong>טרנזיטיביות</strong>.</li>
+</ul>
+<p>יחס שמקיים את שלוש התכונות האלה נקרא <strong>יחס שקילות</strong>.</p>
 <div id="def-equivalence-relation" class="thmbox thmbox-definition theorem definition" title="יחס שקילות">
-<p><span class="theorem-title"><strong>הגדרה 3.8</strong></span> <strong>הגדרה 3.8.1 — יחס שקילות.</strong></p>
+<p><span class="theorem-title"><strong>הגדרה 3.8</strong></span> <strong>הגדרה 3.8.2 — יחס שקילות.</strong></p>
 <p>תהי <span class="math inline">\(A\)</span> קבוצה. יחס <span class="math inline">\(R\)</span> על <span class="math inline">\(A\)</span> נקרא <span class="term"><strong>יחס שקילות</strong></span> אם הוא רפלקסיבי, סימטרי וטרנזיטיבי.</p>
 <p>כלומר, שלוש הדרישות הבאות מתקיימות:</p>
 <ul>
@@ -3470,8 +3501,27 @@ window.Quarto = {
 <p><strong>הסבר.</strong></p>
 <img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
 <p>שלוש הדרישות חלות על <strong>אותו יחס ועל אותה קבוצה</strong>. כדי להוכיח שיחס הוא יחס שקילות, צריך להוכיח את שלושתן. כדי להפריך זאת, מספיק להראות שאחת מהן נכשלת.</p>
-<p>אין דרישה שאיברים שקולים יהיו שווים. למשל, לתלמידים שונים יכול להיות אותו ציון. לכן אנטי־סימטריות אינה חלק מהגדרת יחס שקילות.</p>
+<p>אין דרישה שאיברים שקולים יהיו אותו איבר. למשל, שני מטבעות שונים של חמישה שקלים שקולים לפי ערכם. לכן אנטי־סימטריות אינה חלק מהגדרת יחס שקילות.</p>
 <p>לעומת זאת, ביחס הזהות שקילות פירושה שוויון ממש: <span class="math inline">\(aI_A b\)</span> אם ורק אם <span class="math inline">\(.a=b\)</span> יחס הזהות הוא יחס שקילות, מפני שהוא מקיים את שלוש התכונות.</p>
+</div>
+<div id="ex-coin-value-equivalence" class="thmbox thmbox-example" title="שקילות של מטבעות לפי ערכם">
+<p><strong>דוגמה 3.8.3 — שקילות של מטבעות לפי ערכם.</strong></p>
+<p>תהי <span class="math inline">\(A\)</span> קבוצת <span class="math inline">\(19\)</span> המטבעות שבאיור:</p>
+<ul>
+<li>עשרה מטבעות של <span class="math inline">\(5\)</span> שקלים, המסומנים <span class="math inline">\(c_1,\ldots,c_{10}\)</span>.</li>
+<li>ארבעה מטבעות של שקל אחד, המסומנים <span class="math inline">\(d_1,\ldots,d_4\)</span>.</li>
+<li>שלושה מטבעות של <span class="math inline">\(2\)</span> שקלים, המסומנים <span class="math inline">\(e_1,e_2,e_3\)</span>.</li>
+<li>שני מטבעות של <span class="math inline">\(10\)</span> שקלים, המסומנים <span class="math inline">\(f_1,f_2\)</span>.</li>
+</ul>
+<p><img src="images/equivalence-mixed-coins.svg" class="img-fluid" alt="19 מטבעות נפרדים: עשרה של 5 שקלים מסומנים c₁ עד c₁₀; ארבעה של שקל מסומנים d₁ עד d₄; שלושה של 2 שקלים מסומנים e₁ עד e₃; שניים של 10 שקלים מסומנים f₁ ו־f₂." width="760"></p>
+<p>נגדיר <span class="math inline">\(aRb\)</span> אם ורק אם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(b\)</span> אותו ערך כספי.</p>
+<p><strong>מטבעות שקולים אך שונים:</strong> מתקיים <span class="math inline">\(c_1Rc_8\)</span>, כי שניהם מטבעות של <span class="math inline">\(5\)</span> שקלים. עם זאת, <span class="math inline">\(c_1\ne c_8\)</span>: אלה שני מטבעות נפרדים.</p>
+<p><strong>מטבעות שאינם שקולים:</strong> מתקיים <span class="math inline">\(c_1\mathrel{\not R}d_1\)</span>, כי ערכו של <span class="math inline">\(c_1\)</span> הוא <span class="math inline">\(5\)</span> שקלים וערכו של <span class="math inline">\(d_1\)</span> הוא שקל אחד.</p>
+<p><strong>רפלקסיביות:</strong> לכל מטבע <span class="math inline">\(a\)</span> יש אותו ערך כמו לעצמו, ולכן <span class="math inline">\(.aRa\)</span></p>
+<p><strong>סימטריות:</strong> אם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(b\)</span> אותו ערך, גם ל־<span class="math inline">\(b\)</span> ול־<span class="math inline">\(a\)</span> אותו ערך. לכן מ־<span class="math inline">\(aRb\)</span> נובע <span class="math inline">\(.bRa\)</span></p>
+<p><strong>טרנזיטיביות:</strong> אם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(b\)</span> אותו ערך, ול־<span class="math inline">\(b\)</span> ול־<span class="math inline">\(c\)</span> אותו ערך, אז גם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(c\)</span> אותו ערך. לכן מ־<span class="math inline">\(aRb\)</span> ו־<span class="math inline">\(bRc\)</span> נובע <span class="math inline">\(.aRc\)</span></p>
+<p>שלוש התכונות מתקיימות, ולכן <span class="math inline">\(R\)</span> הוא יחס שקילות על <span class="math inline">\(.A\)</span></p>
+<p>אפשר לרכז יחד את כל המטבעות בעלי אותו ערך. נקבל ארבע קבוצות: מטבעות השקל, שני השקלים, חמשת השקלים ועשרת השקלים. בכל קבוצה כל המטבעות שקולים זה לזה; מטבעות מקבוצות שונות אינם שקולים.</p>
 </div>
 <div class="thmbox thmbox-self-check has-helper-art" title="שלוש דרישות נפרדות">
 <p><strong>בדיקה עצמית — שלוש דרישות נפרדות.</strong></p>
@@ -3487,7 +3537,7 @@ window.Quarto = {
 <section id="sec-equivalence-proof" class="level3" data-number="3.8.1">
 <h3 data-number="3.8.1" class="anchored" data-anchor-id="sec-equivalence-proof"><span class="header-section-number">3.8.1</span> מוכיחים שקילות באמצעות ההגדרה</h3>
 <div id="thm-square-equivalence" class="thmbox thmbox-theorem theorem" title="מספרים בעלי אותו ריבוע">
-<p><span class="theorem-title"><strong>משפט 3.5</strong></span> <strong>משפט 3.8.2 — מספרים בעלי אותו ריבוע.</strong></p>
+<p><span class="theorem-title"><strong>משפט 3.5</strong></span> <strong>משפט 3.8.4 — מספרים בעלי אותו ריבוע.</strong></p>
 <p>נגדיר יחס <span class="math inline">\(R\)</span> על <span class="math inline">\(\mathbb{R}\)</span> באמצעות</p>
 <p><span class="math display">\[aRb\quad\Longleftrightarrow\quad a^2=b^2.\]</span></p>
 <p>היחס <span class="math inline">\(R\)</span> הוא יחס שקילות.</p>
@@ -3500,7 +3550,7 @@ window.Quarto = {
 <p>הוכחנו את שלוש הדרישות עבור איברים שרירותיים של <span class="math inline">\(\mathbb{R}\)</span>. לכן <span class="math inline">\(R\)</span> הוא יחס שקילות על <span class="math inline">\(.\mathbb{R}\)</span></p>
 </div>
 <div class="thmbox thmbox-example" title="בדיקת שקילות לפי שוויון ריבועים">
-<p><strong>דוגמה 3.8.3 — בדיקת שקילות לפי שוויון ריבועים.</strong></p>
+<p><strong>דוגמה 3.8.5 — בדיקת שקילות לפי שוויון ריבועים.</strong></p>
 <p>נגדיר יחס <span class="math inline">\(R\)</span> על <span class="math inline">\(\mathbb R\)</span> באמצעות <span class="math inline">\(aRb\)</span> אם ורק אם <span class="math inline">\(.a^2=b^2\)</span></p>
 <p>מתקיים <span class="math inline">\((-4)R4\)</span> מפני ש־<span class="math inline">\((-4)^2=4^2=16\)</span>. המספרים <span class="math inline">\(-4\)</span> ו־<span class="math inline">\(4\)</span> שונים, אך הם שקולים לפי <span class="math inline">\(R\)</span>.</p>
 <p>לעומת זאת, <span class="math inline">\(4\mathrel{\not R}5\)</span>, מפני ש־<span class="math inline">\(.16\ne25\)</span> היחס משווה את הריבועים, ולא את המספרים עצמם.</p>
@@ -3511,7 +3561,7 @@ window.Quarto = {
 <p>עבור היחס <span class="math inline">\(R\)</span> על <span class="math inline">\(\mathbb R\)</span> המוגדר באמצעות <span class="math inline">\(aRb\)</span> אם ורק אם <span class="math inline">\(a^2=b^2\)</span>, החישוב <span class="math inline">\((-5)^2=5^2\)</span> מראה רק שהזוג <span class="math inline">\((-5,5)\)</span> שייך ל־<span class="math inline">\(.R\)</span> הוא אינו מוכיח סימטריות או טרנזיטיביות לכל המספרים הממשיים. בהוכחת <a href="#thm-square-equivalence"></a> השתמשנו באותיות <span class="math inline">\(a,b,c\)</span> שרירותיות, ולכן ההוכחה אינה מוגבלת לכמה דוגמאות.</p>
 </div>
 <div class="thmbox thmbox-activity" title="משלימים יחס שקילות">
-<p><strong>פעילות אינטראקטיבית 3.8.4 — משלימים יחס שקילות.</strong></p>
+<p><strong>פעילות אינטראקטיבית 3.8.6 — משלימים יחס שקילות.</strong></p>
 <p>על הקבוצה <span class="math inline">\(A=\{1,2,3\}\)</span> בנו יחס שקילות שמכיל את <span class="math inline">\((1,2)\)</span> ואת <span class="math inline">\(.(2,3)\)</span> הוסיפו חצים ולולאות עד שכל שלוש הדרישות מתקיימות.</p>
 <div class="relation-builder" data-universe="1,2,3" data-property="equivalence" data-required="{(1,2),(2,3)}">
 <p>בנו יחס שקילות על הקבוצה הנתונה, תוך שמירת שני הזוגות הנדרשים.</p>
@@ -3525,7 +3575,7 @@ window.Quarto = {
 </details>
 </div>
 <div class="thmbox thmbox-example" title="הוספת זוג לקבלת יחס שקילות">
-<p><strong>דוגמה 3.8.5 — הוספת זוג לקבלת יחס שקילות.</strong></p>
+<p><strong>דוגמה 3.8.7 — הוספת זוג לקבלת יחס שקילות.</strong></p>
 <p>על הקבוצה <span class="math inline">\(B=\{5,7,9\}\)</span> נתון</p>
 <p><span class="math display">\[S=\{(5,5),(7,7),(9,9),(5,7)\}.\]</span></p>
 <p>כתבו את הזוג היחיד שאפשר להוסיף ל־<span class="math inline">\(S\)</span> כדי לקבל יחס שקילות בלי להוסיף זוגות נוספים.</p>
@@ -3625,7 +3675,9 @@ window.Quarto = {
 </section>
 <section id="sec-equivalence-classes" class="level2" data-number="3.9">
 <h2 data-number="3.9" class="anchored" data-anchor-id="sec-equivalence-classes"><span class="header-section-number">3.9</span> מחלקות שקילות וקבוצת המנה</h2>
-<p>ביחס ״קיבלו אותו ציון״, אפשר לרכז את כל התלמידים שקיבלו את הציון של דנה בקבוצה אחת. אם יעל קיבלה את אותו ציון, נקבל בדיוק אותה קבוצה כשנתחיל מיעל. נרצה לתאר קבוצות כאלה גם עבור יחס שקילות כללי, ולהבין מדוע הן אינן חופפות באופן חלקי.</p>
+<p>נניח שבקבוצת מטבעות <span class="math inline">\(A\)</span> יש עשרה מטבעות של חמישה שקלים, לצד מטבעות בעלי ערכים אחרים. נגדיר <span class="math inline">\(aRb\)</span> כאשר לשני המטבעות אותו ערך כספי.</p>
+<p>נבחר מטבע <span class="math inline">\(a\)</span> של חמישה שקלים ונאסוף את כל המטבעות השקולים לו. נקבל את קבוצת עשרת המטבעות של חמישה שקלים. אם נבחר מטבע אחר מאותה קבוצה, נקבל שוב בדיוק את אותה קבוצת מטבעות.</p>
+<p>קבוצה כזאת נקראת <strong>מחלקת שקילות</strong>. נגדיר אותה כעת עבור יחס שקילות כללי.</p>
 <section id="sec-equivalence-class-definition" class="level3" data-number="3.9.1">
 <h3 data-number="3.9.1" class="anchored" data-anchor-id="sec-equivalence-class-definition"><span class="header-section-number">3.9.1</span> מחלקת שקילות ונציג</h3>
 <div id="def-equivalence-class" class="thmbox thmbox-definition theorem definition" title="מחלקת שקילות">
