@@ -22,6 +22,29 @@
     });
     return panel;
   }
+  function exampleSolutionControl(solutions2) {
+    const control = document.createElement("button");
+    control.type = "button";
+    control.className = "bk-btn bk-quiet example-solution-toggle";
+    const update = () => {
+      const shown = solutions2.every((solution) => solution.open);
+      control.textContent = shown ? "הסתרת הפתרון המלא" : "הצגת פתרון מלא";
+      control.setAttribute("aria-expanded", String(shown));
+    };
+    control.addEventListener("click", () => {
+      var _a, _b;
+      const open = !solutions2.every((solution) => solution.open);
+      solutions2.forEach((solution) => {
+        solution.open = open;
+      });
+      update();
+      if (open) (_b = (_a = window.MathJax) == null ? void 0 : _a.typesetPromise) == null ? void 0 : _b.call(_a, solutions2).catch(() => {
+      });
+    });
+    solutions2.forEach((solution) => solution.addEventListener("toggle", update));
+    update();
+    return control;
+  }
   function exposeExampleAnswers(root = document) {
     for (const example of root.querySelectorAll(".thmbox-example")) {
       const groups = /* @__PURE__ */ new Map();
@@ -36,6 +59,17 @@
         groups.get(panel).push(reveal);
       }
       for (const [panel, reveals] of groups) panel.after(...reveals);
+      if (example.querySelector(".example-solution-toggle") || !example.querySelector(".answer-panel,.set-proof")) continue;
+      const written = [...example.querySelectorAll("details.thmfoldable")].filter((panel) => panel.closest(".thmbox-example") === example);
+      const solutions2 = written.length ? written : [...example.querySelectorAll("details.answer-reveal")].filter((panel) => panel.closest(".thmbox-example") === example);
+      if (!solutions2.length) continue;
+      for (const panel of example.querySelectorAll(".answer-panel")) {
+        const summary = panel.querySelector(":scope > summary");
+        if (summary) summary.textContent = "מילוי ובדיקה";
+      }
+      const control = exampleSolutionControl(solutions2), heading = example.querySelector(":scope > p");
+      if (heading) heading.after(control);
+      else example.prepend(control);
     }
   }
 
@@ -630,6 +664,30 @@
   var choice = (prompt, options, answer, why) => ({ prompt, options, answer, why, ...options.every((option) => /^\d+$/.test(option)) ? { input: "number" } : {} });
   var write = (prompt, answer, hint) => ({ prompt, answer, hint });
   var SET_TASKS = {
+    "familiar-reflexive": { type: "choice", items: [
+      choice("האם היחס שוויון על המספרים הממשיים רפלקסיבי?", ["כן", "לא"], 0, "לכל מספר ממשי a מתקיים a = a."),
+      choice("האם היחס קטן מ־ על המספרים הממשיים רפלקסיבי?", ["כן", "לא"], 1, "אף מספר אינו קטן מעצמו; למשל, הטענה 0 < 0 שקרית."),
+      choice("האם היחס קטן או שווה על המספרים הממשיים רפלקסיבי?", ["כן", "לא"], 0, "לכל מספר ממשי a מתקיים a ≤ a."),
+      choice("האם היחס התחלקות על המספרים השלמים החיוביים רפלקסיבי?", ["כן", "לא"], 0, "כל שלם חיובי מחלק את עצמו, כי הוא שווה למכפלה של עצמו ב־1.")
+    ] },
+    "familiar-symmetric": { type: "choice", items: [
+      choice("האם היחס שוויון על המספרים הממשיים סימטרי?", ["כן", "לא"], 0, "אם a = b, אז גם b = a."),
+      choice("האם היחס קטן מ־ על המספרים הממשיים סימטרי?", ["כן", "לא"], 1, "מתקיים 2 < 7, אך לא מתקיים 7 < 2."),
+      choice("האם היחס קטן או שווה על המספרים הממשיים סימטרי?", ["כן", "לא"], 1, "מתקיים −1 ≤ 4, אך לא מתקיים 4 ≤ −1."),
+      choice("האם היחס התחלקות על המספרים השלמים החיוביים סימטרי?", ["כן", "לא"], 1, "המספר 4 מחלק את 20, אך 20 אינו מחלק את 4.")
+    ] },
+    "familiar-transitive": { type: "choice", items: [
+      choice("האם היחס שוויון על המספרים הממשיים טרנזיטיבי?", ["כן", "לא"], 0, "אם a = b וגם b = c, אז a = c."),
+      choice("האם היחס קטן מ־ על המספרים הממשיים טרנזיטיבי?", ["כן", "לא"], 0, "אם a < b וגם b < c, אז a < c."),
+      choice("האם היחס קטן או שווה על המספרים הממשיים טרנזיטיבי?", ["כן", "לא"], 0, "אם a ≤ b וגם b ≤ c, אז a ≤ c."),
+      choice("האם היחס התחלקות על המספרים השלמים החיוביים טרנזיטיבי?", ["כן", "לא"], 0, "אם b = ak וגם c = bm, אז c = a(km). המכפיל km הוא שלם חיובי, ולכן a מחלק את c.")
+    ] },
+    "familiar-antisymmetric": { type: "choice", items: [
+      choice("האם היחס שוויון על המספרים הממשיים אנטי־סימטרי?", ["כן", "לא"], 0, "הנחת השייכות a = b כבר נותנת בדיוק את המסקנה הדרושה."),
+      choice("האם היחס קטן מ־ על המספרים הממשיים אנטי־סימטרי?", ["כן", "לא"], 0, "שתי ההנחות a < b וגם b < a אינן יכולות להתקיים יחד, ולכן אין הפרה של התנאי."),
+      choice("האם היחס קטן או שווה על המספרים הממשיים אנטי־סימטרי?", ["כן", "לא"], 0, "מן ההנחות a ≤ b וגם b ≤ a נובע a = b."),
+      choice("האם היחס התחלקות על המספרים השלמים החיוביים אנטי־סימטרי?", ["כן", "לא"], 0, "בשלמים החיוביים, אם a מחלק את b, אז a ≤ b. אם גם b מחלק את a, אז b ≤ a, ולכן a = b.")
+    ] },
     "ordered-pair-components": {
       type: "number-fields",
       prompt: "מצאו את x ואת y אם (x + 1, 4) = (3, y − 2).",
@@ -10183,7 +10241,7 @@
       }
       instruction.textContent = selected === null ? hasse ? "בחרו איבר תחתון ואחריו איבר גבוה ממנו כדי להוסיף או להסיר קטע." : "בחרו תחילה את הרכיב הראשון ואחריו את הרכיב השני. בחירה נוספת באותו זוג מסירה אותו." : readable("נבחר הרכיב הראשון. בחרו כעת את הרכיב השני.");
       if (hasse) return;
-      const corner = el19("span", { class: "relation-corner", role: "img", "aria-label": bipartite ? "שורות: A; עמודות: B" : "שורות: A; עמודות: A" }, [el19("span", { class: "relation-corner-row", "aria-hidden": "true", text: "A" }), el19("span", { class: "relation-corner-column", "aria-hidden": "true", text: bipartite ? "B" : "A" })]);
+      const corner = bipartite ? el19("span", { class: "relation-corner", role: "img", "aria-label": "שורות: A; עמודות: B" }, [el19("span", { class: "relation-corner-row", "aria-hidden": "true", text: "A" }), el19("span", { class: "relation-corner-column", "aria-hidden": "true", text: "B" })]) : el19("span", { class: "relation-corner-single", role: "img", "aria-label": "שורות ועמודות: A" }, [el19("span", { "aria-hidden": "true", text: "A" })]);
       const axes = el19("th", {}, [corner]);
       const table = el19("table", { dir: "ltr" }), head2 = el19("tr", {}, [axes, ...right.map((b) => el19("th", { text: b, scope: "col" }))]);
       table.append(el19("thead", {}, [head2]));

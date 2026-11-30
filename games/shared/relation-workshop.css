@@ -7,3 +7,5 @@
 .relation-matrix .relation-corner-row,.relation-matrix .relation-corner-column{position:absolute;font-family:"Times New Roman",serif;font-style:italic;font-weight:normal;font-size:1.15em}
 .relation-matrix .relation-corner-row{bottom:.1em;left:.2em}
 .relation-matrix .relation-corner-column{top:.1em;right:.2em}
+
+.relation-matrix .relation-corner-single{display:inline-block;direction:ltr;font-family:"Times New Roman",serif;font-style:italic;font-weight:normal;font-size:1.15em}

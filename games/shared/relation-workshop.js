@@ -153,7 +153,7 @@ export function initRelationBuilder(box,{onChange=()=>{}}={}){
   }
   instruction.textContent=selected===null?(hasse?'בחרו איבר תחתון ואחריו איבר גבוה ממנו כדי להוסיף או להסיר קטע.':'בחרו תחילה את הרכיב הראשון ואחריו את הרכיב השני. בחירה נוספת באותו זוג מסירה אותו.'):readable('נבחר הרכיב הראשון. בחרו כעת את הרכיב השני.');
   if(hasse)return;
-  const corner=el('span',{class:'relation-corner',role:'img','aria-label':bipartite?'שורות: A; עמודות: B':'שורות: A; עמודות: A'},[el('span',{class:'relation-corner-row','aria-hidden':'true',text:'A'}),el('span',{class:'relation-corner-column','aria-hidden':'true',text:bipartite?'B':'A'})]);
+  const corner=bipartite?el('span',{class:'relation-corner',role:'img','aria-label':'שורות: A; עמודות: B'},[el('span',{class:'relation-corner-row','aria-hidden':'true',text:'A'}),el('span',{class:'relation-corner-column','aria-hidden':'true',text:'B'})]):el('span',{class:'relation-corner-single',role:'img','aria-label':'שורות ועמודות: A'},[el('span',{'aria-hidden':'true',text:'A'})]);
   const axes=el('th',{},[corner]);
   const table=el('table',{dir:'ltr'}),head=el('tr',{},[axes,...right.map(b=>el('th',{text:b,scope:'col'}))]);table.append(el('thead',{},[head]));const body=el('tbody');
   left.forEach(a=>{const row=el('tr',{},[el('th',{text:a,scope:'row'})]);right.forEach(b=>{const on=pairs.some(([x,y])=>a===x&&b===y),bt=button(on?'1':'0',()=>{toggle(a,b);matrix.querySelector(`[data-cell="${left.indexOf(a)}-${right.indexOf(b)}"]`)?.focus();});bt.dataset.cell=left.indexOf(a)+'-'+right.indexOf(b);bt.setAttribute('aria-label',`(${a},${b})`);bt.setAttribute('aria-pressed',String(on));row.append(el('td',{},[bt]));});body.append(row);});table.append(body);matrix.replaceChildren(table);
