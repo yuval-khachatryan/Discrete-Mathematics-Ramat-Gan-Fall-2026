@@ -52,18 +52,24 @@ let serial=0;
 export function initRelationDrawing(box){
   if(box.dataset.ready)return;
   box.dataset.ready='true';box.replaceChildren();
-  const id=`relation-board-${++serial}`,states=RELATION_DRAWINGS.map(()=>({edges:new Set(),done:false}));
+  const id=`relation-board-${++serial}`,states=RELATION_DRAWINGS.map(()=>({edges:new Set(),done:false,checked:false}));
+  const rosterDisplay=['always','never'].includes(box.dataset.rosterDisplay)?box.dataset.rosterDisplay:'check';
   let active=0,selected=null;
   const target=el('p',{class:'relation-target',dir:'ltr'}),board=el('div',{class:'relation-board'}),roster=el('p',{dir:'ltr',class:'relation-current'});
   const instruction=el('p',{'aria-live':'polite'}),feedback=el('p',{class:'bk-msg','aria-live':'polite'});
+  const rosterPanel=el('div',{class:'relation-result','aria-live':'polite'},[el('p',{text:'החצים שציירתם מייצגים את היחס:'}),roster]);
   const model=el('details',{class:'answer-reveal'},[el('summary',{text:'הצגת תרשים הפתרון'}),el('div',{class:'relation-board'})]);
   const pairs=()=>[...states[active].edges].map(k=>k.split(',').map(Number));
   const clear=()=>{feedback.textContent='';feedback.className='bk-msg';};
   const nav=stageNavigation(RELATION_DRAWINGS.map(q=>relationRoster(q.pairs)),index=>{active=index;selected=null;clear();model.open=false;draw();});
+  function updateRoster(){
+    rosterPanel.hidden=rosterDisplay==='never'||(rosterDisplay==='check'&&!states[active].checked);
+    roster.textContent=rosterPanel.hidden?'':'S = '+relationRoster(pairs());
+  }
   function draw(){
     target.textContent='R = '+relationRoster(RELATION_DRAWINGS[active].pairs);
     board.innerHTML=relationGraphSvg(pairs(),{id,interactive:true,selected});
-    roster.textContent='S = '+relationRoster(pairs());
+    updateRoster();
     instruction.textContent=selected===null?'בחרו את הקודקוד שממנו החץ יוצא.':readable(`החץ יתחיל ב־${selected}. בחרו את הקודקוד שאליו ייכנס.`);
     model.lastElementChild.innerHTML=relationGraphSvg(RELATION_DRAWINGS[active].pairs,{id:id+'-model'});
     nav.update(active,states.map(s=>s.done));
@@ -74,7 +80,7 @@ export function initRelationDrawing(box){
     else{
       const key=pairKey([selected,a]),state=states[active];
       if(state.edges.has(key))state.edges.delete(key);else state.edges.add(key);
-      state.done=false;selected=null;
+      state.done=false;state.checked=false;selected=null;
     }
     draw();board.querySelector(`[data-vertex="${a}"]`).focus();
   }
@@ -82,9 +88,9 @@ export function initRelationDrawing(box){
   board.addEventListener('keydown',e=>{if(!['Enter',' '].includes(e.key))return;const node=e.target.closest('[data-vertex]');if(node){e.preventDefault();choose(Number(node.dataset.vertex));}});
   const check=button('בדיקה',()=>{
     const result=checkRelationDrawing(pairs(),RELATION_DRAWINGS[active].pairs);
-    states[active].done=result.ok;feedback.textContent=readable(result.message);feedback.className='bk-msg '+(result.ok?'bk-good':'bk-bad');nav.update(active,states.map(s=>s.done));
+    states[active].done=result.ok;states[active].checked=true;updateRoster();feedback.textContent=readable(result.message);feedback.className='bk-msg '+(result.ok?'bk-good':'bk-bad');nav.update(active,states.map(s=>s.done));
   });
-  box.append(nav.root,el('p',{text:'היחס שצריך לצייר:'}),target,instruction,board,el('p',{text:'החצים שציירתם מייצגים את היחס:'}),roster,
-    el('div',{class:'bk-bar'},[check,button('רמז',()=>{feedback.textContent=readable(RELATION_DRAWINGS[active].hint);feedback.className='bk-msg';}),button('איפוס',()=>{states[active]={edges:new Set(),done:false};selected=null;model.open=false;clear();draw();})]),feedback,model);
+  box.append(nav.root,el('p',{text:'היחס שצריך לצייר:'}),target,instruction,board,
+    el('div',{class:'bk-bar'},[check,button('רמז',()=>{feedback.textContent=readable(RELATION_DRAWINGS[active].hint);feedback.className='bk-msg';}),button('איפוס',()=>{states[active]={edges:new Set(),done:false,checked:false};selected=null;model.open=false;clear();draw();})]),feedback,rosterPanel,model);
   draw();
 }

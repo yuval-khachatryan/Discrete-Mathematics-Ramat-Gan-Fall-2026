@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="240" viewBox="0 0 420 240" role="img" aria-labelledby="title desc">
+<title id="title">Two disjoint chains</title><desc id="desc">1 below 3, and 5 below 7, with no edge between the chains.</desc>
+<rect width="420" height="240" rx="12" fill="#f8fafc"/>
+<g stroke="#334155" stroke-width="3"><path d="M115 185V55M305 185V55"/></g>
+<g fill="#fff" stroke="#0f766e" stroke-width="3"><circle cx="115" cy="185" r="22"/><circle cx="115" cy="55" r="22"/><circle cx="305" cy="185" r="22"/><circle cx="305" cy="55" r="22"/></g>
+<g font-family="Arial,sans-serif" font-size="23" text-anchor="middle" dominant-baseline="central" fill="#0f172a"><text x="115" y="185">1</text><text x="115" y="55">3</text><text x="305" y="185">5</text><text x="305" y="55">7</text></g>
+</svg>

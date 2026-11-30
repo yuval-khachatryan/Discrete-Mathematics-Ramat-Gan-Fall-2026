@@ -696,17 +696,17 @@ export const PRACTICE_CHOICES = {
       "prompt": "איזו נוסחה מבטאת זאת?",
       "options": [
         {
-          "text": "⁦∃x∈D (¬P(x))⁩",
+          "text": "⁦∃x (¬P(x))⁩",
           "correct": false,
           "feedback": "לכל כיסא, התיאור ״פנוי״ אינו מתקיים: לכל x, לא ⁦P(x)⁩."
         },
         {
-          "text": "⁦∀x∈D (¬P(x))⁩",
+          "text": "⁦∀x (¬P(x))⁩",
           "correct": true,
           "feedback": "לכל כיסא, התיאור ״פנוי״ אינו מתקיים: לכל x, לא ⁦P(x)⁩."
         },
         {
-          "text": "⁦∀x∈D (P(x))⁩",
+          "text": "⁦∀x (P(x))⁩",
           "correct": false,
           "feedback": "לכל כיסא, התיאור ״פנוי״ אינו מתקיים: לכל x, לא ⁦P(x)⁩."
         }
@@ -802,17 +802,17 @@ export const PRACTICE_CHOICES = {
       "prompt": "איך כותבים ״קיים ספר שכל הסטודנטים קראו״?",
       "options": [
         {
-          "text": "⁦∃y∈B ∀x∈S (R(x,y))⁩",
+          "text": "⁦∃y ∀x (R(x,y))⁩",
           "correct": true,
           "feedback": "תחילה בוחרים ספר אחד y. אותו ספר צריך להתאים לכל סטודנט x."
         },
         {
-          "text": "⁦∀x∈S ∃y∈B (R(x,y))⁩",
+          "text": "⁦∀x ∃y (R(x,y))⁩",
           "correct": false,
           "feedback": "תחילה בוחרים ספר אחד y. אותו ספר צריך להתאים לכל סטודנט x."
         },
         {
-          "text": "⁦∃x∈S ∀y∈B (R(x,y))⁩",
+          "text": "⁦∃x ∀y (R(x,y))⁩",
           "correct": false,
           "feedback": "תחילה בוחרים ספר אחד y. אותו ספר צריך להתאים לכל סטודנט x."
         }
@@ -822,17 +822,17 @@ export const PRACTICE_CHOICES = {
       "prompt": "מה מתקבל אחרי שלילה והעברת השלילה פנימה?",
       "options": [
         {
-          "text": "⁦∀y∈B ∃x∈S (¬R(x,y))⁩",
+          "text": "⁦∀y ∃x (¬R(x,y))⁩",
           "correct": true,
           "feedback": "כל כמת מתחלף, אבל סדר המשתנים נשמר: לכל ספר קיים לפחות סטודנט שלא קרא אותו."
         },
         {
-          "text": "⁦∃x∈S ∀y∈B (¬R(x,y))⁩",
+          "text": "⁦∃x ∀y (¬R(x,y))⁩",
           "correct": false,
           "feedback": "כל כמת מתחלף, אבל סדר המשתנים נשמר: לכל ספר קיים לפחות סטודנט שלא קרא אותו."
         },
         {
-          "text": "⁦∀x∈S ∃y∈B (¬R(x,y))⁩",
+          "text": "⁦∀x ∃y (¬R(x,y))⁩",
           "correct": false,
           "feedback": "כל כמת מתחלף, אבל סדר המשתנים נשמר: לכל ספר קיים לפחות סטודנט שלא קרא אותו."
         }

@@ -1,15 +1,15 @@
 import {answerPanel,answerReveal} from './answer-panel.js';
 import {readable} from './sets.js';
 export const EVIDENCE_TASKS={
-  witness:{domain:[2,6,11,14],accept:n=>n>10,hint:'בחרו מספר מתוך D שגדול מ־10.',failure:'המספר שייך לתחום, אבל אינו גדול מ־10.',success:n=>`${n} הוא עד: הוא שייך לתחום וגדול מ־10, ולכן מצדיק את טענת הקיום.`},
-  counter:{domain:[2,6,11,14],accept:n=>!(n>5),hint:'בחרו מספר מתוך D שאינו גדול מ־5.',failure:'המספר שייך לתחום, אבל הוא דווקא גדול מ־5. הוא מקיים את התנאי ולכן אינו דוגמה נגדית.',success:n=>`${n} הוא דוגמה נגדית: הוא שייך לתחום ואינו גדול מ־5, ולכן מפריך את הטענה שכל איברי D גדולים מ־5.`},
+  witness:{domain:[2,6,11,14],accept:n=>n>10,hint:'בחרו מספר מתוך התחום שגדול מ־10.',failure:'המספר שייך לתחום, אבל אינו גדול מ־10.',success:n=>`${n} הוא עד: הוא שייך לתחום וגדול מ־10, ולכן מצדיק את טענת הקיום.`},
+  counter:{domain:[2,6,11,14],accept:n=>!(n>5),hint:'בחרו מספר מתוך התחום שאינו גדול מ־5.',failure:'המספר שייך לתחום, אבל הוא דווקא גדול מ־5. הוא מקיים את התנאי ולכן אינו דוגמה נגדית.',success:n=>`${n} הוא דוגמה נגדית: הוא שייך לתחום ואינו גדול מ־5, ולכן מפריך את הטענה שכל איברי התחום גדולים מ־5.`},
 };
 export function checkQuantifierEvidence(text,kind){
  const q=EVIDENCE_TASKS[kind],s=text.trim().replaceAll('−','-');
  if(!s)return {ok:false,message:'כתבו מספר לפני הבדיקה.'};
  if(!/^-?\d+(?:\.\d+)?$/.test(s))return {ok:false,message:'כתבו מספר אחד, ללא סוגריים או רשימה.'};
  const n=Number(s);
- if(!q.domain.includes(n))return {ok:false,message:`המספר ${n} אינו שייך לתחום D. גם עד וגם דוגמה נגדית חייבים להשתייך לתחום שבשאלה.`};
+ if(!q.domain.includes(n))return {ok:false,message:`המספר ${n} אינו שייך לתחום. גם עד וגם דוגמה נגדית חייבים להשתייך לתחום שבשאלה.`};
  return q.accept(n)?{ok:true,message:q.success(n)}:{ok:false,message:q.failure};
 }
 export function initQuantifierEvidence(box){

@@ -1,0 +1,9 @@
+.relation-workshop-board{max-width:440px;margin:1rem auto}.relation-workshop-board svg{width:100%;height:auto}.relation-workshop-board [data-node]{cursor:pointer}.relation-workshop-board [data-node]:focus{outline:none}.relation-workshop-board [data-node]:focus circle{stroke:#b05a00;stroke-width:4}.relation-current{overflow-wrap:anywhere;text-align:center}.relation-matrix{overflow-x:auto;margin:.8rem 0}.relation-matrix table{direction:ltr;margin:auto;width:auto;text-align:center}.relation-matrix td,.relation-matrix th{padding:.35rem}.relation-matrix .bk-btn{min-width:2.4rem;margin:0}.relation-matrix [aria-pressed=true]{background:#d9edf5}.relation-proof-bank{display:grid;gap:.5rem;margin:1rem 0}.relation-proof-bank .bk-btn{white-space:normal;text-align:right;width:100%}.relation-proof-bank .bk-btn p:last-child{margin-bottom:0}.relation-proof-bank [aria-pressed=true]{outline:3px solid #245a7a;background:#e8f4fa}.relation-proof-bank .bk-btn:disabled{opacity:.5}.relation-proof-written{padding-inline-start:1.5rem}.relation-proof-reason{font-size:.9em;color:#455568}.relation-proof select{max-width:100%;margin:.5rem 0}.relation-answer .bk-input{max-width:100%}
+
+/* A lower-left row label and an upper-right column label, separated by a
+   drawn backslash spanning the square, rather than a set-difference glyph. */
+.relation-matrix .relation-corner{display:inline-block;position:relative;width:3em;height:3em;vertical-align:middle;direction:ltr;line-height:1}
+.relation-matrix .relation-corner::before{content:"";position:absolute;top:0;left:0;width:141.421356%;border-top:1.5px solid currentColor;transform-origin:0 0;transform:rotate(45deg)}
+.relation-matrix .relation-corner-row,.relation-matrix .relation-corner-column{position:absolute;font-family:"Times New Roman",serif;font-style:italic;font-weight:normal;font-size:1.15em}
+.relation-matrix .relation-corner-row{bottom:.1em;left:.2em}
+.relation-matrix .relation-corner-column{top:.1em;right:.2em}

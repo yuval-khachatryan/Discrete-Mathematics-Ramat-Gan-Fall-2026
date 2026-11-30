@@ -60,7 +60,7 @@ export function readable(text){
   if(text.includes('\u2066'))return text;
   // Isolate whole expressions, including arithmetic and their delimiters.
   // Sentence punctuation belongs to the surrounding RTL prose, not the formula.
-  return text.replace(/[A-Za-z0-9∅{}()[\]|+\-−√∈∉⊆⊇∩∪ᶜ△×¬⇒⇔∖≥≤][A-Za-z0-9_₀-₉²³ⁿ∅{}()[\]|,. :+*/^%·÷√\-−=≠<>∈∉⊆⊇∩∪ᶜ△×¬⇒⇔∖≥≤]*/g,chunk=>{
+  return text.replace(/[A-Za-z0-9∅{}()[\]|+\-−√∈∉⊆⊇∩∪ᶜ△×¬∀∃∄⇒⇔∖≥≤∧∨→↔≡⊕][A-Za-z0-9_₀-₉²³ⁿ∅{}()[\]|,. :+*/^%·÷√\-−=≠<>∈∉⊆⊇∩∪ᶜ△×¬∀∃∄⇒⇔∖≥≤∧∨→↔≡⊕]*/g,chunk=>{
     const core=chunk.replace(/[\s.,:]+$/,'');
     return '\u2066'+core+'\u2069'+chunk.slice(core.length);
   });
@@ -100,7 +100,8 @@ function numberFields(box,data){
     fields.append(el('label',{dir:'ltr'},[math(q.name+' ='),input]));
     return input;
   });
-  const solution=answerReveal(readable(data.fields.map(q=>q.why).join(' ')));
+  const solution=answerReveal(''),body=solution.lastElementChild;
+  for(const text of [data.explanation,...data.fields.map(q=>q.why),data.verification].filter(Boolean))body.append(mixedText(text));
   const check=()=>{
     const incorrect=[];
     inputs.forEach((input,i)=>{

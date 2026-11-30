@@ -44,20 +44,20 @@ function words(src,level){
   return 'בדיוק אחד: ('+walk(n.left)+') או ('+walk(n.right)+')';
  }return walk(parse(src));
 }
-const ruleSections={mp:'box-thm-mp',mt:'box-thm-mt',hs:'box-thm-hs','and-out':'rule-and-parts','and-in':'rule-and-join','iff-use':'rule-iff-use',assume:'sec-proof-contradiction',false:'rule-contradiction-steps',raa:'rule-contradiction-steps',conditional:'rule-cases-steps',cases:'rule-cases-steps',table:'box-def-valid'};
+const ruleSections={mp:'box-thm-mp',mt:'box-thm-mt',hs:'box-thm-hs','and-out':'rule-and-parts','and-in':'rule-and-join','iff-use':'rule-iff-use',assume:'sec-proof-contradiction',false:'rule-contradiction-steps',raa:'rule-contradiction-steps','case-close':'rule-cases-steps',conditional:'rule-cases-steps',cases:'rule-cases-steps',table:'box-def-valid'};
 export function knightEditorRules(config){
  if(config.rules)return DEDUCTION_RULES.filter(r=>config.rules.includes(r.id));
- return DEDUCTION_RULES.filter(r=>r.id!=='copy'&&(!r.id.startsWith('eq:')||r.id==='eq:replacements')&&(config.allowCases||!['conditional','cases'].includes(r.id)));
+ return DEDUCTION_RULES.filter(r=>r.id!=='copy'&&(!r.id.startsWith('eq:')||r.id==='eq:replacements')&&(config.allowCases||!['conditional','case-close','cases'].includes(r.id)));
 }
 export function mountKnightProof(box,level,config){
  box.replaceChildren();box.classList.add('knight-workshop','knight-proof-editor');
  const exercise=config.exercise,allowed=level.people.map(p=>p.id),target=exercise?exercise.goal.formula:knightTarget(level);let premises=[],rows=[],approved=false;
  const legend=el('div',{class:'kw-meanings'});level.people.forEach(p=>legend.append(el('div',{},[el('bdi',{text:p.id}),el('span',{text:exercise?exercise.atoms.find(a=>a.id===p.id).text:p.name+' '+K.roleWord(p,true)})])));box.append(legend);
- const help=el('details',{class:'activity-help'},[el('summary',{text:'איך כותבים ובודקים את ההוכחה?'}),el('p',{text:'תרגמו את האמירות. העורך מצרף לכל אמירה את כלל האי: הדובר אביר אם ורק אם אמירתו אמת. אלה הנתונים להוכחה.'}),el('p',{text:'בחרו נימוק ושורות מקור מתוך הרשימות. בכל אפשרות מופיעים מספר השורה והנוסחה שלה. לאחר מכן כתבו מה מתקבל. אפשר לבחור דרך משלכם; אין רשימת צעדים שחייבים לשחזר. אפשר גם להחליף כמה חלקים נפרדים לפי חוקי שקילות.'}),el('p',{text:'להוכחה בדרך השלילה פותחים ״הנחה זמנית״. בסגירתה מציינים תחילה את מספר ההנחה ואחריו את שורת הסתירה. אי אפשר להשתמש בשורות מתוך הנחה שנסגרה; משתמשים במסקנה שהוכחה בסגירה.'}),...(config.allowCases?[el('p',{text:'בהוכחה לפי מקרים מוכיחים את אותה מסקנה תחת שתי הנחות מנוגדות. סוגרים כל הנחה כגרירה, ואז משתמשים ב״איחוד מקרים״.'})]:[]),el('p',{text:'הנימוק ״הסקה בעזרת טבלת אמת״ בודק את כל ההצבות של שורות המקור ומציג את הטבלה. הוא דרך הוכחה בפני עצמו, ולא קיצור דרך שמצדיק שימוש בכלל אחר.'}),el('p',{text:'בסיום כתבו נוסחה שמסכמת את כל האפשרויות שנותרו. כשאין פתרון, הגיעו ל־F. הנתונים והצעדים שאושרו מופיעים ברצף, ולצד כל צעד אפשרות לעריכה. נסו לכתוב את ההוכחה גם על דף.'})]);
+ const help=el('details',{class:'activity-help'},[el('summary',{text:'איך כותבים ובודקים את ההוכחה?'}),el('p',{text:'תרגמו את האמירות. העורך מצרף לכל אמירה את כלל האי: הדובר אביר אם ורק אם אמירתו אמת. אלה הנתונים להוכחה.'}),el('p',{text:'בחרו נימוק ושורות מקור מתוך הרשימות. בכל אפשרות מופיעים מספר השורה והנוסחה שלה. לאחר מכן כתבו מה מתקבל. אפשר לבחור דרך משלכם; אין רשימת צעדים שחייבים לשחזר. אפשר גם להחליף כמה חלקים נפרדים לפי חוקי שקילות.'}),el('p',{text:'להוכחה בדרך השלילה פותחים ״הנחה זמנית״. בסגירתה מציינים תחילה את מספר ההנחה ואחריו את שורת הסתירה. אי אפשר להשתמש בשורות מתוך הנחה שנסגרה; משתמשים במסקנה שהוכחה בסגירה.'}),...(config.allowCases?[el('p',{text:'בהוכחה לפי מקרים מוכיחים את אותה מסקנה תחת שתי הנחות מנוגדות. מסיימים כל מקרה במסקנה עצמה באמצעות ״סיום מקרה״. אחרי ששני המקרים הושלמו, משתמשים ב״איחוד מקרים״ ומסיקים את המסקנה המשותפת.'})]:[]),el('p',{text:'הנימוק ״הסקה בעזרת טבלת אמת״ בודק את כל ההצבות של שורות המקור ומציג את הטבלה. הוא דרך הוכחה בפני עצמו, ולא קיצור דרך שמצדיק שימוש בכלל אחר.'}),el('p',{text:'בסיום כתבו נוסחה שמסכמת את כל האפשרויות שנותרו. כשאין פתרון, הגיעו ל־F. הנתונים והצעדים שאושרו מופיעים ברצף, ולצד כל צעד אפשרות לעריכה. נסו לכתוב את ההוכחה גם על דף.'})]);
  if(exercise)help.replaceChildren(el('summary',{text:'איך כותבים ובודקים את ההוכחה?'}),
   el('p',{text:(config.fixedSteps?.length?'תחילת ההוכחה כבר כתובה וקבועה. המשיכו מן הצעד הבא. ':'')+'הנתונים והמטרה מוצגים בסימנים. בכל צעד בחרו כלל, ציינו את המקורות וכתבו את המסקנה. אפשר לבחור סדר צעדים משלכם; פתרון לדוגמה זמין בסוף.'}),
   el('p',{text:'להנחה זמנית אין מקור. כדי לסגור אותה, בחרו קודם את שורת ההנחה ואז את שורת הסיום שלה. מסקנות שתלויות בהנחה אינן זמינות אחרי סגירתה; אפשר להשתמש בתוצאה שהוכחה בסגירה.'}),
-  el('p',{text:exercise.method==='raa'?'בדרך השלילה: הוכיחו פסוק ואת שלילתו, כתבו F לפי ״קבלת סתירה״, ואז סגרו את ההנחה הזמנית.':'לפי מקרים: סגרו כל מקרה כגרירה. אחר כך בחרו ״איחוד מקרים״ והפנו לשתי הגרירות שהוכחתם.'}),
+  el('p',{text:exercise.method==='raa'?'בדרך השלילה: הוכיחו פסוק ואת שלילתו, כתבו F לפי ״קבלת סתירה״, ואז סגרו את ההנחה הזמנית.':'לפי מקרים: בכל מקרה הסיקו את אותה מסקנה. בחרו ״סיום מקרה״, ציינו את ההנחה ואת שורת המסקנה, וכתבו את המסקנה עצמה. אחר כך בחרו ״איחוד מקרים״ והפנו לשני המקרים שהסתיימו. המסקנה המשותפת מתקבלת ללא הנחות המקרים.'}),
   el('p',{text:'בסיום לחצו ״סיימתי את ההוכחה — בדקו״. כתבו את ההוכחה גם על דף, עם הנתונים, המטרה ונימוק לכל מעבר.'}));
  box.append(help);
  const translation=el('form',{class:'kp-translation'}),translationMsg=message();
@@ -100,9 +100,9 @@ export function mountKnightProof(box,level,config){
    r.sources.forEach((select,j)=>{
     const value=sourceValue(select),choices=deductionSourceChoices(state.lines,number,r.rule.value,j),preview=r.sourcePreviews[j];
     delete select.dataset.pendingValue;
-    const others=refs(r).filter((_,k)=>k!==j);
+    const others=['case-close','conditional'].includes(r.rule.value)?[]:refs(r).filter((_,k)=>k!==j);
     select.replaceChildren(el('option',{value:'',text:choices.length?'בחרו שורת מקור…':'אין שורה זמינה — השלימו קודם את הצעדים הקודמים'}),...choices.map(line=>{
-     const option=el('option',{value:String(line.number),text:`${sourceLabel(line.number)} — ⁦${proofFormula(line.formula)}⁩`});option.disabled=others.includes(line.number);return option;
+     const option=el('option',{value:String(line.number),text:`${sourceLabel(line.number)}${line.caseBranch?' (במקרה '+proofFormula(line.caseBranch.assumption)+')':''} — ⁦${proofFormula(line.formula)}⁩`});option.disabled=others.includes(line.number);return option;
     }));
     const valid=choices.some(line=>String(line.number)===value)&&!others.includes(Number(value));
     if(value&&!valid){
@@ -130,7 +130,7 @@ export function mountKnightProof(box,level,config){
   row.noSources.textContent=rule?'זו הנחה זמנית, ולכן אין לה שורת מקור. כתבו את ההנחה בשדה שלמטה.':'בחרו נימוק כדי לראות כמה שורות מקור דרושות.';
   row.addSource.hidden=count!==null;
   for(let i=0;i<size;i++){
-   const label=['raa','conditional'].includes(row.rule.value)?(i===0?'שורת ההנחה הזמנית':row.rule.value==='raa'?'שורת הסתירה':'שורת המסקנה'):'מקור '+(i+1);
+   const label=['raa','conditional','case-close'].includes(row.rule.value)?(i===0?'שורת ההנחה הזמנית':row.rule.value==='raa'?'שורת הסתירה':'שורת המסקנה'):'מקור '+(i+1);
    const input=el('select',{class:'kp-sources','aria-label':label}),preview=el('bdi',{class:'kp-source-preview',dir:'ltr','aria-live':'polite'});
    input.dataset.pendingValue=previous[i]||'';input.addEventListener('change',()=>clearResults(rows.indexOf(row)));
    const line=el('div',{class:'kp-source-line'},[el('label',{},[el('span',{text:label}),input]),preview]);
@@ -157,7 +157,7 @@ export function mountKnightProof(box,level,config){
    if(rule.value==='assume')return {message:'הנחה זמנית בוחרים לפי דרך ההוכחה. היא אינה מסקנה שנקבעת ממקורות קודמים.'};
    if(rule.value==='table')return {message:'טבלת אמת מאפשרת לבדוק מסקנה שתציעו. אין כאן רשימה סופית של כל הנוסחאות שאפשר להסיק; כתבו מסקנה ובדקו אותה.'};
    const references=refs(row);
-   if(!references.length||references.some(n=>!source(n))||new Set(references).size!==references.length)return {message:'בחרו תחילה את המקורות הדרושים לכלל.'};
+   if(!references.length||references.some(n=>!source(n))||(!['case-close','conditional'].includes(rule.value)&&new Set(references).size!==references.length))return {message:'בחרו תחילה את המקורות הדרושים לכלל.'};
    const prefix=rows.slice(0,rows.indexOf(row)).map(r=>({formula:r.input.value,rule:r.rule.value,refs:refs(r),replacements:r.replace.get()}));
    const options=deductionCandidates(rule.value,references.map(source)).filter(formula=>checkDeduction(premises,[...prefix,{formula,rule:rule.value,refs:references}],allowed,target).ok);
    return {options,message:'אין מסקנה ישירה לפי הכלל והמקורות שבחרתם. בדקו גם שהמקורות זמינים ושהצעדים הקודמים מוצדקים.'};
@@ -178,7 +178,7 @@ export function mountKnightProof(box,level,config){
    const reason=['mp','mt','hs','and-in','and-out','iff-use'].includes(row.rule.value)
     ?inferenceView(ruleName,refs(row).map(n=>({label:sourceLabel(n),formula:source(n)})),row.input.value)
     :(row.rule.value==='eq:replacements'?stepRuleNames({replacements:row.replace.get()}):ruleName+(row.fixed?' — תחילת ההוכחה':''))+(refs(row).length?' — '+refs(row).map(n=>sourceCitation(sourceLabel(n),source(n))).join('; '):'');
-   row.compact.accept(proofFormula(row.input.value),reason,words(row.input.value,level)+(result.lines[premises.length+i]?.scope.length?' (תחת '+result.lines[premises.length+i].scope.map(sourceLabel).join(', ')+')':''),row.rule.value==='eq:replacements'?stepReason({rule:row.rule.value,replacements:row.replace.get()}):'');
+   row.compact.accept(proofFormula(row.input.value),reason,words(row.input.value,level)+(r.line.caseBranch?' (במקרה '+proofFormula(r.line.caseBranch.assumption)+')':'')+(result.lines[premises.length+i]?.scope.length?' (תחת '+result.lines[premises.length+i].scope.map(sourceLabel).join(', ')+')':''),row.rule.value==='eq:replacements'?stepReason({rule:row.rule.value,replacements:row.replace.get()}):'');
    if(r.evidence)row.node.querySelector('.step-compact').append(evidenceTable(r.evidence,refs(row),row.input.value));
   }});
   const practiced=!exercise||result.lines.some(l=>l.rule===exercise.method&&l.scope.length===0);
@@ -195,19 +195,36 @@ export function mountKnightProof(box,level,config){
  }
  function proofDocument(lines,complete){
   const section=el('section',{class:'kp-document'},[el('strong',{text:complete?'ההוכחה המלאה':'ההוכחה עד כאן'})]);
-  const conclusion=lines.filter(l=>l.scope.length===0&&l.rule!=='given').find(l=>compare(l.formula,target).equal);
+  const conclusion=lines.filter(l=>!l.caseBranch&&l.scope.length===0&&l.rule!=='given').find(l=>compare(l.formula,target).equal);
   section.append(el('p',{text:exercise?'נוכיח: '+exercise.goal.text:conclusion?(target==='F'?'נראה שהנתונים מובילים לסתירה.':'נוכיח: '+words(conclusion.formula,level)):'המטרה: לקבוע אילו אפשרויות מתאימות לכל האמירות.'}));
+  const prose=el('div',{class:'kp-proof-prose'});
+  for(const line of lines){
+   if(line.rule==='given')continue;
+   const p=el('p'),sources=line.refs.map(n=>lines.find(l=>l.number===n));
+   if(line.rule==='assume')p.append('נניח ש־',formula(line.formula),'.');
+   else if(line.caseBranch)p.append('לכן במקרה ',formula(line.caseBranch.assumption),' קיבלנו ',formula(line.formula),'.');
+   else if(line.rule==='cases')p.append('שני המקרים מכסים את כל האפשרויות, ובשניהם התקבלה המסקנה ',formula(line.formula),'. לכן ',formula(line.formula),'.');
+   else if(line.rule==='raa')p.append('ההנחה ',formula(sources[0].formula),' הובילה לסתירה. לכן ',formula(line.formula),'.');
+   else if(line.rule==='conditional')p.append('מן ההנחה ',formula(sources[0].formula),' הסקנו ',formula(sources[1].formula),'. לכן ',formula(line.formula),'.');
+   else{
+    p.append('מן הטענות ');sources.forEach((source,i)=>{if(i)p.append(i===sources.length-1?' ו־':', ');p.append(formula(source.formula));});
+    p.append(' נקבל ',formula(line.formula),', לפי ',line.rule==='eq:replacements'?stepRuleNames(line):DEDUCTION_RULES.find(r=>r.id===line.rule)?.name,'.');
+   }
+   prose.append(p);
+  }
+  section.append(prose);
   const table=el('table',{class:'kp-proof-table',dir:'rtl'}),body=el('tbody');table.append(el('thead',{},[el('tr',{},['מקור','טענה','נימוק'].map(text=>el('th',{text})))]),body);
   const modelLabel=n=>proofSourceLabel(n,premises.length,lines.find(l=>l.number===n)?.rule==='assume');
   lines.forEach(l=>{
    const reason=l.rule==='given'?(exercise?'נתון':'כלל האי'):l.rule==='eq:replacements'?stepReason(l):DEDUCTION_RULES.find(r=>r.id===l.rule)?.name;
    const text=reason+(l.refs.length?' — '+l.refs.map(n=>sourceCitation(modelLabel(n),lines.find(line=>line.number===n).formula)).join('; '):'');
    const claim=el('td',{},[formula(l.formula)]),verbal=el('details',{},[el('summary',{text:'במילים'}),el('p',{text:words(l.formula,level)})]);claim.append(verbal);
+   if(l.caseBranch)claim.append(el('small',{class:'kp-scope',text:'מסקנה במקרה '+proofFormula(l.caseBranch.assumption)}));
    if(l.scope.length)claim.append(el('small',{class:'kp-scope',text:'תחת '+l.scope.map(modelLabel).join(', ')}));
    const why=el('td');if(['mp','mt','hs','and-in','and-out','iff-use'].includes(l.rule))why.append(inferenceView(reason,l.refs.map(n=>({label:modelLabel(n),formula:lines.find(line=>line.number===n).formula})),l.formula));else why.textContent=text;
-   body.append(el('tr',{class:l.rule==='assume'?'kp-assumption':l.scope.length?'kp-under-assumption':['raa','conditional','cases'].includes(l.rule)?'kp-discharge':''},[el('th',{scope:'row',text:l.number<=premises.length?modelLabel(l.number):`צעד ${l.number-premises.length}`}),claim,why]));
+   body.append(el('tr',{class:l.rule==='assume'?'kp-assumption':l.scope.length?'kp-under-assumption':['raa','conditional','case-close','cases'].includes(l.rule)?'kp-discharge':''},[el('th',{scope:'row',text:l.number<=premises.length?modelLabel(l.number):`צעד ${l.number-premises.length}`}),claim,why]));
    if(l.evidence)body.append(el('tr',{class:'kp-evidence-row'},[el('td',{colspan:'3'},[evidenceTable(l.evidence,l.refs,l.formula)])]));
-  });section.append(el('div',{class:'kw-table-scroll'},[table]));
+  });section.append(el('details',{},[el('summary',{text:'פירוט הצעדים והנימוקים'}),el('div',{class:'kw-table-scroll'},[table])]));
   if(complete&&exercise)section.append(el('p',{class:'kp-conclusion',text:exercise.goal.text+' מש״ל.'}));
   if(complete&&!exercise){const solutions=K.solutions(level);section.append(el('p',{class:'kp-conclusion',text:solutions.length?'האפשרויות שמתאימות לכל האמירות: '+solutions.map(env=>K.rowWords(level,env)).join('; ')+'.':'קיבלנו סתירה מן הנתונים, ללא הנחה זמנית פתוחה. לכן אין פתרון לחידה.'}));if(solutions.length)section.append(el('p',{text:'בדיקה בחזרה בסיפור: בכל אחת מהאפשרויות האלה כל אביר אומר אמת וכל נוכל אומר שקר.'}));}
   return section;

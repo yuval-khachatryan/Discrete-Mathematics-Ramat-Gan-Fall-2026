@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 280" role="img" aria-label="A to B relation diagram">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#245a7a"/></marker></defs>
+<g fill="#f4f8fb" stroke="#9cb5c5" stroke-width="2"><rect x="45" y="40" width="120" height="225" rx="45"/><rect x="335" y="40" width="120" height="225" rx="45"/></g>
+<g fill="#17364b" font-family="serif" font-size="25" text-anchor="middle"><text x="105" y="28">A</text><text x="395" y="28">B</text><text x="105" y="90">4</text><text x="105" y="160">7</text><text x="105" y="230">9</text><text x="395" y="105">p</text><text x="395" y="205">q</text></g>
+<g stroke="#245a7a" stroke-width="2.5" marker-end="url(#arrow)"><path d="M125 82L374 97"/><path d="M125 152L374 103"/><path d="M125 158L374 197"/></g></svg>

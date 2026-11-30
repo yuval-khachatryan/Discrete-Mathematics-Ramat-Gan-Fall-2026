@@ -22,6 +22,22 @@
     });
     return panel;
   }
+  function exposeExampleAnswers(root = document) {
+    for (const example of root.querySelectorAll(".thmbox-example")) {
+      const groups = /* @__PURE__ */ new Map();
+      for (const reveal of example.querySelectorAll(".answer-reveal")) {
+        if (reveal.closest(".thmbox-example") !== example) continue;
+        let panel = reveal.closest(".answer-panel");
+        if (!panel || !example.contains(panel)) continue;
+        while (panel.parentElement.closest(".answer-panel") && example.contains(panel.parentElement.closest(".answer-panel"))) {
+          panel = panel.parentElement.closest(".answer-panel");
+        }
+        if (!groups.has(panel)) groups.set(panel, []);
+        groups.get(panel).push(reveal);
+      }
+      for (const [panel, reveals] of groups) panel.after(...reveals);
+    }
+  }
 
   // games/shared/formula-shortcuts.js
   var WORD_SYMBOLS = { AND: "∧", OR: "∨", XOR: "⊕", NOT: "¬", IFF: "↔" };
@@ -226,7 +242,7 @@
   }
 
   // games/shared/set-formula-input.js
-  var words = { forall: "∀", in: "∈", notin: "∉", subset: "⊆", supset: "⊇", intersect: "∩", union: "∪", empty: "∅", not: "¬", and: "∧", or: "∨", iff: "↔" };
+  var words = { forall: "∀", in: "∈", notin: "∉", subset: "⊆", supset: "⊇", intersect: "∩", union: "∪", times: "×", product: "×", empty: "∅", not: "¬", and: "∧", or: "∨", iff: "↔" };
   var serial2 = 0;
   function attachSetFormulaInput(input2, panel) {
     const menu = document.createElement("div");
@@ -292,7 +308,7 @@
     }
     input2.addEventListener("input", (e) => {
       if (e.isComposing) return;
-      const pos = input2.selectionStart, before = input2.value.slice(0, pos), m2 = /(<->|->|\b(forall|notin|subset|supset|intersect|union|empty|not|and|or|iff|in)(?=\s$))\s?$/i.exec(before);
+      const pos = input2.selectionStart, before = input2.value.slice(0, pos), m2 = /(<->|->|\b(forall|notin|subset|supset|intersect|union|times|product|empty|not|and|or|iff|in)(?=\s$))\s?$/i.exec(before);
       if (m2) {
         const value = m2[1] === "<->" ? "↔" : m2[1] === "->" ? "→" : words[m2[2].toLowerCase()], space = /\s$/.test(m2[0]) ? " " : "";
         input2.setRangeText(value + space, m2.index, pos, "end");
@@ -349,36 +365,36 @@
   }
 
   // games/shared/stage-navigation.js
-  function stageNavigation(labels, onChange) {
+  function stageNavigation(labels2, onChange) {
     let active = 0, completion = [];
     const root = document.createElement("nav");
     root.className = "stage-navigation";
     root.setAttribute("aria-label", "שלבי הפעילות");
-    root.hidden = labels.length < 2;
-    const button9 = (text, click) => {
+    root.hidden = labels2.length < 2;
+    const button10 = (text, click) => {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = text;
       b.addEventListener("click", click);
       return b;
     };
-    const prev = button9("→ הקודם", () => onChange(active - 1));
+    const prev = button10("→ הקודם", () => onChange(active - 1));
     prev.className = "stage-direction";
-    const steps = labels.map((label2, i) => {
-      const b = button9(String(i + 1), () => onChange(i));
+    const steps = labels2.map((label2, i) => {
+      const b = button10(String(i + 1), () => onChange(i));
       b.title = label2;
       b.setAttribute("aria-label", `שלב ${i + 1}: ${label2}`);
       b.dataset.stage = String(i);
       return b;
     });
-    const next = button9("הבא ←", () => onChange(active + 1));
+    const next = button10("הבא ←", () => onChange(active + 1));
     next.className = "stage-direction";
     root.append(prev, ...steps, next);
     function update(index, done = completion) {
       completion = done;
       active = index;
       prev.disabled = index === 0;
-      next.disabled = index === labels.length - 1;
+      next.disabled = index === labels2.length - 1;
       steps.forEach((b, i) => {
         if (i === index) b.setAttribute("aria-current", "step");
         else b.removeAttribute("aria-current");
@@ -614,10 +630,16 @@
   var choice = (prompt, options, answer, why) => ({ prompt, options, answer, why, ...options.every((option) => /^\d+$/.test(option)) ? { input: "number" } : {} });
   var write = (prompt, answer, hint) => ({ prompt, answer, hint });
   var SET_TASKS = {
-    "ordered-pair-components": { type: "number-fields", prompt: "מצאו את x ואת y אם (x + 1, 4) = (3, y − 2).", fields: [
-      { name: "x", answer: 2, why: "משוויון הרכיבים הראשונים מתקבל x + 1 = 3, ולכן x = 2." },
-      { name: "y", answer: 6, why: "משוויון הרכיבים השניים מתקבל 4 = y − 2, ולכן y = 6." }
-    ] },
+    "ordered-pair-components": {
+      type: "number-fields",
+      prompt: "מצאו את x ואת y אם (x + 1, 4) = (3, y − 2).",
+      explanation: "הזוגות הסדורים (x + 1, 4) ו־(3, y − 2) שווים אם ורק אם הרכיבים במקומות המתאימים שווים: x + 1 = 3 וגם 4 = y − 2. שני השוויונות צריכים להתקיים יחד.",
+      fields: [
+        { name: "x", answer: 2, why: "במקום הראשון בזוג (x + 1, 4) מופיע x + 1, ובמקום הראשון בזוג (3, y − 2) מופיע 3. לכן נדרוש x + 1 = 3. נחסר 1 משני האגפים ונקבל x = 2." },
+        { name: "y", answer: 6, why: "במקום השני בזוג (x + 1, 4) מופיע 4, ובמקום השני בזוג (3, y − 2) מופיע y − 2. לכן נדרוש 4 = y − 2. נוסיף 2 לשני האגפים ונקבל 6 = y, כלומר y = 6." }
+      ],
+      verification: "נבדוק בהצבה: כאשר x = 2, הזוג הראשון הוא (2 + 1, 4) = (3, 4). כאשר y = 6, הזוג השני הוא (3, 6 − 2) = (3, 4). קיבלנו אותו זוג בשני האגפים, ולכן התשובה היא x = 2 וגם y = 6."
+    },
     "ordered-pair-swap": { type: "choice", items: [
       choice("מתי מתקיים (a,b) = (b,a)?", ["a = b", "a ≠ b", "לכל a ו־b"], 0, "משוויון הרכיבים הראשונים נקבל a = b. בכיוון ההפוך, אם a = b, שני הזוגות שווים ל־(a,a).")
     ] },
@@ -630,10 +652,10 @@
       choice("A = {1}. האם (1,∅) שייך ל־A × ∅?", ["כן", "לא"], 1, "לא, כי ∅ אינה איבר של ∅. הזוג (1,∅) שייך ל־A × {∅}, שבה הקבוצה השנייה מכילה את האיבר ∅.")
     ] },
     "relations-classify": { type: "choice", items: [
-      choice("האם R₁ = {(1,3),(1,4)} הוא יחס מ־A ל־B?", ["כן", "לא"], 0, "שני הזוגות שייכים למכפלה. מותר ש־1 יופיע פעמיים כרכיב ראשון וש־2 לא יופיע כלל."),
-      choice("האם R₂ = {(1,3),(4,2)} הוא יחס מ־A ל־B?", ["כן", "לא"], 1, "הזוג (4,2) אינו במכפלה: 4 אינו ב־A ו־2 אינו ב־B. סדר הרכיבים חשוב."),
-      choice("האם R₃ = {1,3} הוא יחס מ־A ל־B?", ["כן", "לא"], 1, "איברי הקבוצה הם מספרים, ולא זוגות מן המכפלה. לעומת זאת, {(1,3)} הוא יחס מ־A ל־B."),
-      choice("האם R₄ = ∅ הוא יחס מ־A ל־B?", ["כן", "לא"], 0, "הקבוצה הריקה מוכלת בכל קבוצה, ובפרט במכפלה A × B.")
+      choice("האם R₁ = {(1,3),(1,4)} הוא יחס בין A ל־B?", ["כן", "לא"], 0, "שני הזוגות שייכים למכפלה. מותר ש־1 יופיע פעמיים כרכיב ראשון וש־2 לא יופיע כלל."),
+      choice("האם R₂ = {(1,3),(4,2)} הוא יחס בין A ל־B?", ["כן", "לא"], 1, "הזוג (4,2) אינו במכפלה: 4 אינו ב־A ו־2 אינו ב־B. סדר הרכיבים חשוב."),
+      choice("האם R₃ = {1,3} הוא יחס בין A ל־B?", ["כן", "לא"], 1, "איברי הקבוצה הם מספרים, ולא זוגות מן המכפלה. לעומת זאת, {(1,3)} הוא יחס בין A ל־B."),
+      choice("האם R₄ = ∅ הוא יחס בין A ל־B?", ["כן", "לא"], 0, "הקבוצה הריקה מוכלת בכל קבוצה, ובפרט במכפלה A × B.")
     ] },
     "relation-membership-check": { type: "choice", items: [
       choice("נתון R ⊆ A × B וכן a ∈ A ו־b ∈ B. האם בהכרח (a,b) ∈ R?", ["כן", "לא"], 1, "ההכלה מבטיחה שכל זוג ב־R שייך למכפלה. היא אינה מחייבת שכל זוג במכפלה ייכלל ב־R.")
@@ -647,7 +669,7 @@
     "relation-union-membership": { type: "choice", items: [
       choice("האם (1,3) ∈ A × B?", ["כן", "לא"], 0, "מתקיים 1 ∈ A וגם 3 ∈ B, ולכן הזוג שייך למכפלה."),
       choice("האם (3,1) ∈ A × B?", ["כן", "לא"], 1, "מתקיים 3 ∉ A וגם 1 ∉ B. הזוג שייך ל־S, אך אינו שייך למכפלה A × B."),
-      choice("האם R ∪ S הוא יחס מ־A ל־B?", ["כן", "לא"], 1, "הזוג (3,1) נמצא באיחוד ואינו במכפלה. לכן האיחוד אינו מוכל ב־A × B ואינו יחס מ־A ל־B.")
+      choice("האם R ∪ S הוא יחס בין A ל־B?", ["כן", "לא"], 1, "הזוג (3,1) נמצא באיחוד ואינו במכפלה. לכן האיחוד אינו מוכל ב־A × B ואינו יחס בין A ל־B.")
     ] },
     "relation-on-set-check": { type: "choice", items: [
       choice("האם בהכרח גם (2,1) ∈ R?", ["כן", "לא"], 1, "הזוג היחיד ב־R הוא (1,2). בחירת שני הרכיבים מתוך אותה קבוצה אינה מוסיפה את הזוג בסדר ההפוך."),
@@ -658,7 +680,7 @@
     "relation-read-diagram": { type: "write", items: [write("כתבו את S ברשימת זוגות סדורים.", "{(1,2),(2,1),(3,3)}", "כל חץ נותן זוג: תחילת החץ היא הרכיב הראשון וקצה החץ הוא השני. הלולאה נותנת זוג ששני רכיביו 3; לקודקוד המבודד אין זוג מתאים.")] },
     "relation-sum-four": { type: "write", items: [write("כתבו את T ברשימת זוגות סדורים.", "{(0,4),(1,3),(2,2),(3,1),(4,0)}", "עברו על כל a ∈ A, חשבו b = 4 − a, ובדקו שגם b ∈ A.")] },
     "relation-smallest-set": { type: "write", items: [write("כתבו את הקבוצה הקטנה ביותר A לפי הכלה, שעבורה R הוא יחס על A.", "{1,2,3}", "אספו את האיברים שמופיעים בשני המקומות של הזוגות. האם אפשר להשמיט אחד מהם ועדיין להשאיר את כל הזוגות בתוך A × A?")] },
-    "product-full-roster": { type: "write", items: [write("כתבו את כל הזוגות במכפלה A × B.", "{(1,2),(1,4),(2,2),(2,4)}", "לכל איבר של A צרפו כל איבר של B. הרכיב הראשון מגיע מ־A והשני מ־B.")] },
+    "product-full-roster": { type: "write", items: [write("A = {3,7}, B = {0,5}. כתבו את כל הזוגות במכפלה A × B.", "{(3,0),(3,5),(7,0),(7,5)}", "לכל איבר של A צרפו כל איבר של B. הרכיב הראשון מגיע מ־A והשני מ־B.")] },
     "product-seating-roster": { type: "write", items: [write("כתבו את קבוצת המקומות כקבוצה של זוגות סדורים.", "{(1,1),(1,2),(1,3),(2,1),(2,2),(2,3)}", "הרכיב הראשון הוא מספר השורה: 1 או 2. לכל שורה צרפו את שלושת מספרי הכיסאות: 1, 2, 3.")] },
     "power-two-rows": { type: "power-layers", atoms: ["2", "9"] },
     "difference-directions": { type: "write", items: [
@@ -849,7 +871,7 @@
   }
   function readable(text) {
     if (text.includes("⁦")) return text;
-    return text.replace(/[A-Za-z0-9∅{}()[\]|+\-−√∈∉⊆⊇∩∪ᶜ△×¬⇒⇔∖≥≤][A-Za-z0-9_₀-₉²³ⁿ∅{}()[\]|,. :+*/^%·÷√\-−=≠<>∈∉⊆⊇∩∪ᶜ△×¬⇒⇔∖≥≤]*/g, (chunk) => {
+    return text.replace(/[A-Za-z0-9∅{}()[\]|+\-−√∈∉⊆⊇∩∪ᶜ△×¬∀∃∄⇒⇔∖≥≤∧∨→↔≡⊕][A-Za-z0-9_₀-₉²³ⁿ∅{}()[\]|,. :+*/^%·÷√\-−=≠<>∈∉⊆⊇∩∪ᶜ△×¬∀∃∄⇒⇔∖≥≤∧∨→↔≡⊕]*/g, (chunk) => {
       const core = chunk.replace(/[\s.,:]+$/, "");
       return "⁦" + core + "⁩" + chunk.slice(core.length);
     });
@@ -917,7 +939,8 @@
       fields.append(el2("label", { dir: "ltr" }, [math(q.name + " ="), input2]));
       return input2;
     });
-    const solution = answerReveal(readable(data.fields.map((q) => q.why).join(" ")));
+    const solution = answerReveal(""), body2 = solution.lastElementChild;
+    for (const text of [data.explanation, ...data.fields.map((q) => q.why), data.verification].filter(Boolean)) body2.append(mixedText(text));
     const check = () => {
       const incorrect = [];
       inputs.forEach((input2, i) => {
@@ -1246,27 +1269,27 @@
 
   // games/shared/quantifier-evidence.js
   var EVIDENCE_TASKS = {
-    witness: { domain: [2, 6, 11, 14], accept: (n) => n > 10, hint: "בחרו מספר מתוך D שגדול מ־10.", failure: "המספר שייך לתחום, אבל אינו גדול מ־10.", success: (n) => `${n} הוא עד: הוא שייך לתחום וגדול מ־10, ולכן מצדיק את טענת הקיום.` },
-    counter: { domain: [2, 6, 11, 14], accept: (n) => !(n > 5), hint: "בחרו מספר מתוך D שאינו גדול מ־5.", failure: "המספר שייך לתחום, אבל הוא דווקא גדול מ־5. הוא מקיים את התנאי ולכן אינו דוגמה נגדית.", success: (n) => `${n} הוא דוגמה נגדית: הוא שייך לתחום ואינו גדול מ־5, ולכן מפריך את הטענה שכל איברי D גדולים מ־5.` }
+    witness: { domain: [2, 6, 11, 14], accept: (n) => n > 10, hint: "בחרו מספר מתוך התחום שגדול מ־10.", failure: "המספר שייך לתחום, אבל אינו גדול מ־10.", success: (n) => `${n} הוא עד: הוא שייך לתחום וגדול מ־10, ולכן מצדיק את טענת הקיום.` },
+    counter: { domain: [2, 6, 11, 14], accept: (n) => !(n > 5), hint: "בחרו מספר מתוך התחום שאינו גדול מ־5.", failure: "המספר שייך לתחום, אבל הוא דווקא גדול מ־5. הוא מקיים את התנאי ולכן אינו דוגמה נגדית.", success: (n) => `${n} הוא דוגמה נגדית: הוא שייך לתחום ואינו גדול מ־5, ולכן מפריך את הטענה שכל איברי התחום גדולים מ־5.` }
   };
   function checkQuantifierEvidence(text, kind) {
     const q = EVIDENCE_TASKS[kind], s = text.trim().replaceAll("−", "-");
     if (!s) return { ok: false, message: "כתבו מספר לפני הבדיקה." };
     if (!/^-?\d+(?:\.\d+)?$/.test(s)) return { ok: false, message: "כתבו מספר אחד, ללא סוגריים או רשימה." };
     const n = Number(s);
-    if (!q.domain.includes(n)) return { ok: false, message: `המספר ${n} אינו שייך לתחום D. גם עד וגם דוגמה נגדית חייבים להשתייך לתחום שבשאלה.` };
+    if (!q.domain.includes(n)) return { ok: false, message: `המספר ${n} אינו שייך לתחום. גם עד וגם דוגמה נגדית חייבים להשתייך לתחום שבשאלה.` };
     return q.accept(n) ? { ok: true, message: q.success(n) } : { ok: false, message: q.failure };
   }
   function initQuantifierEvidence(box) {
     if (box.dataset.ready) return;
     box.dataset.ready = "true";
     const kind = box.dataset.quantifierEvidence, q = EVIDENCE_TASKS[kind];
-    const el22 = (tag, text) => {
+    const el23 = (tag, text) => {
       const n = document.createElement(tag);
       if (text) n.textContent = text;
       return n;
     };
-    const form = el22("form"), label2 = el22("label", kind === "witness" ? "כתבו עד: " : "כתבו דוגמה נגדית: "), input2 = el22("input");
+    const form = el23("form"), label2 = el23("label", kind === "witness" ? "כתבו עד: " : "כתבו דוגמה נגדית: "), input2 = el23("input");
     input2.type = "text";
     input2.inputMode = "decimal";
     input2.dir = "ltr";
@@ -1274,7 +1297,7 @@
     input2.className = "bk-input sets-count-input";
     input2.setAttribute("aria-label", kind === "witness" ? "מספר שמשמש עד" : "מספר שמשמש דוגמה נגדית");
     label2.append(input2);
-    const feedback = el22("p");
+    const feedback = el23("p");
     feedback.className = "bk-msg";
     feedback.setAttribute("aria-live", "polite");
     const clear2 = () => {
@@ -1282,8 +1305,8 @@
       feedback.className = "bk-msg";
       input2.removeAttribute("aria-invalid");
     };
-    const button9 = (text, fn) => {
-      const b = el22("button", text);
+    const button10 = (text, fn) => {
+      const b = el23("button", text);
       b.type = "button";
       b.className = "bk-btn";
       b.addEventListener("click", fn);
@@ -1300,10 +1323,10 @@
       check();
     });
     input2.addEventListener("input", clear2);
-    form.append(label2, button9("בדיקה", check), button9("רמז", () => {
+    form.append(label2, button10("בדיקה", check), button10("רמז", () => {
       feedback.textContent = q.hint;
       feedback.className = "bk-msg";
-    }), button9("איפוס", () => {
+    }), button10("איפוס", () => {
       input2.value = "";
       clear2();
     }), feedback, answerReveal(readable(q.success(q.domain.find(q.accept)))));
@@ -1319,7 +1342,7 @@
     if (tokens2.join("") !== text.replace(/\s/g, "")) throw Error("בדקו את הסימנים. אפשר להשתמש בכפתורי הסימון שמתחת לשדה.");
     let i = 0;
     const take = (value) => {
-      if (tokens2[i++] !== value) throw Error("בדקו את הסוגריים ואת כתיבת התחום: למשל ∀x ∈ D (P(x)).");
+      if (tokens2[i++] !== value) throw Error("בדקו את הסוגריים ואת כתיבת הנוסחה: למשל ∀x (P(x)).");
     };
     const name = () => {
       const n = tokens2[i++];
@@ -1340,8 +1363,11 @@
       }
       if (["∀", "∃"].includes(tokens2[i])) {
         const type = tokens2[i++], variable = name();
-        take("∈");
-        const domain = name();
+        let domain = null;
+        if (tokens2[i] === "∈") {
+          i++;
+          domain = name();
+        }
         if (tokens2[i] === ":") i++;
         return { type, variable, domain, body: read2(depth + 1) };
       }
@@ -1369,16 +1395,16 @@
     } catch (e) {
       return fail(e.message);
     }
-    if (n.type === "not" && n.body.type === original && n.body.domain === "D" && n.body.body.type === "predicate" && n.body.body.predicate === "P" && n.body.body.variables.length === 1 && n.body.variable === n.body.body.variable)
+    if (n.type === "not" && n.body.type === original && n.body.domain === null && n.body.body.type === "predicate" && n.body.body.predicate === "P" && n.body.body.variables.length === 1 && n.body.variable === n.body.body.variable)
       return { ok: false, partial: true, message: "זו שלילה נכונה של הפסוק כולו. כדי להשלים את התרגיל, הכניסו את השלילה פנימה בעזרת הכלל: החליפו את הכמת ושללו את P(x)." };
     if (!["∀", "∃"].includes(n.type)) return fail("כתבו את התשובה עם הכמת בתחילת הנוסחה, ואת השלילה בתוך התחום שלו.");
-    if (n.domain !== "D") return fail("התחום נשאר D. שלילת הטענה אינה משנה את תחום הדיון.");
+    if (n.domain !== null) return fail("התחום של P(x) כבר נקבע בשאלה. כתבו את הכמת בלי הגבלה לקבוצה נוספת; בשלילה התחום נשאר קבוע.");
     if (n.type === original) return fail("בשלילה מחליפים את הכמת: ״לכל״ הופך ל״קיים״, ו״קיים״ הופך ל״לכל״.");
     if (n.body.type !== "not") return fail("הכמת הוחלף, אבל צריך גם לשלול את P(x).");
     const atom = n.body.body;
     if (atom.type !== "predicate" || atom.predicate !== "P" || atom.variables.length !== 1) return fail("כאן צריך לכתוב שלילה אחת של הפסוק הפתוח P(x).");
     if (atom.variable !== n.variable) return fail("המשתנה בתוך P צריך להיות אותו משתנה שעליו חל הכמת.");
-    return { ok: true, message: original === "∀" ? "נכון. כדי שלא כל איברי D יקיימו את P, צריך שיהיה קיים לפחות איבר אחד שאינו מקיים אותו." : "נכון. אם לא קיים איבר ב־D שמקיים את P, אז לכל איבר בתחום מתקיים ¬P." };
+    return { ok: true, message: original === "∀" ? "נכון. כדי שלא כל הערכים בתחום יקיימו את P, צריך שיהיה קיים לפחות ערך אחד שאינו מקיים אותו." : "נכון. אם לא קיים ערך בתחום שמקיים את P, אז לכל ערך בתחום מתקיים ¬P." };
   }
   function checkQuantifierWriting(input2, mode) {
     const text = normalize(input2), fail = (message4) => ({ ok: false, message: message4 });
@@ -1396,11 +1422,11 @@
       if (positive.ok) return { ok: false, partial: true, message: "זו שלילה נכונה של הטענה כולה. כעת החליפו את שני הכמתים והעבירו את השלילה עד L(x,y)." };
     }
     const kinds = negative ? ["∃", "∀"] : ["∀", "∃"];
-    if (n.type !== kinds[0]) return fail(negative ? "השלילה מתחילה בקיום של סטודנט מסוים: ∃x ∈ S." : "הטענה מתייחסת לכל סטודנט: התחילו ב־∀x ∈ S.");
-    if (n.domain !== "S") return fail("הכמת הראשון מתייחס לסטודנטים, ולכן התחום שלו הוא S.");
+    if (n.type !== kinds[0]) return fail(negative ? "השלילה מתחילה בקיום של סטודנט מסוים: ∃x." : "הטענה מתייחסת לכל סטודנט: התחילו ב־∀x.");
+    if (n.domain !== null) return fail("תחום המשתנה הראשון הוא הסטודנטים, כפי שנקבע בשאלה. כתבו את הכמת בלי הגבלה לקבוצה נוספת.");
     const inner = n.body;
     if (inner.type !== kinds[1]) return fail(negative ? "עבור הסטודנט הזה, אף פריט אינו אהוב: הכמת השני הוא ״לכל״." : "לכל סטודנט צריך להיות קיים פריט מתאים. הכמת השני הוא ״קיים״.");
-    if (inner.domain !== "M") return fail("הכמת השני מתייחס לפריטים בתפריט, ולכן התחום שלו הוא M.");
+    if (inner.domain !== null) return fail("תחום המשתנה השני הוא הפריטים בתפריט, כפי שנקבע בשאלה. כתבו את הכמת בלי הגבלה לקבוצה נוספת.");
     if (inner.variable === n.variable) return fail("השתמשו במשתנים שונים לסטודנט ולפריט; למשל x ו־y.");
     let atom = inner.body;
     if (negative) {
@@ -1415,13 +1441,13 @@
     if (box.dataset.ready) return;
     box.dataset.ready = "true";
     const original = box.dataset.quantifierNegation, mode = box.dataset.quantifierWriting, writing = Boolean(mode);
-    const el22 = (tag, cls, text) => {
+    const el23 = (tag, cls, text) => {
       const n = document.createElement(tag);
       if (cls) n.className = cls;
-      if (text) n.textContent = text;
+      if (text) n.textContent = readable(text);
       return n;
     };
-    const form = el22("form", "quantifier-negation-form"), label2 = el22("label", "", writing ? mode === "menu" ? "כתבו את הטענה: " : "כתבו את השלילה: " : "כתבו את השלילה: "), input2 = el22("input", "bk-input");
+    const form = el23("form", "quantifier-negation-form"), label2 = el23("label", "", writing ? mode === "menu" ? "כתבו את הטענה: " : "כתבו את השלילה: " : "כתבו את השלילה: "), input2 = el23("input", "bk-input");
     input2.type = "text";
     input2.dir = "ltr";
     input2.maxLength = 300;
@@ -1429,11 +1455,11 @@
     input2.spellcheck = false;
     input2.setAttribute("aria-label", writing ? mode === "menu" ? "ניסוח הטענה בשני כמתים" : "שלילת הטענה בשני כמתים" : original === "∀" ? "שלילת פסוק לכל" : "שלילת פסוק קיים");
     label2.append(input2);
-    const keys = el22("div", "quantifier-negation-keys");
+    const keys = el23("div", "quantifier-negation-keys");
     keys.hidden = true;
     contextualKeyboard(input2, keys, { shortcuts: false });
-    for (const symbol of ["∀", "∃", "∈", "¬", ...writing ? ["S", "M", "L(x,y)"] : ["P(x)"], "(", ")"]) {
-      const key3 = el22("button", "bk-btn", symbol);
+    for (const symbol of ["∀", "∃", "¬", "x", ...writing ? ["y", "L(x,y)"] : ["P(x)"], "(", ")"]) {
+      const key3 = el23("button", "bk-btn", symbol);
       key3.type = "button";
       key3.dir = "ltr";
       key3.setAttribute("aria-label", "הוספת " + symbol);
@@ -1445,17 +1471,17 @@
       });
       keys.append(key3);
     }
-    const feedback = el22("p", "bk-msg");
+    const feedback = el23("p", "bk-msg");
     feedback.setAttribute("aria-live", "polite");
     input2.addEventListener("input", () => {
       feedback.textContent = "";
       feedback.className = "bk-msg";
       input2.removeAttribute("aria-invalid");
     });
-    const check = el22("button", "bk-btn bk-main", "בדיקה");
+    const check = el23("button", "bk-btn bk-main", "בדיקה");
     check.type = "submit";
-    const hint = el22("details", "set-proof-hint");
-    hint.append(el22("summary", "", "רמז"), el22("p", "", writing ? mode === "menu" ? "התחילו בסטודנט מתוך S, ואחריו בחרו פריט מתוך M. ב־L(x,y), הסטודנט קודם לפריט." : "החליפו כל כמת בכמת האחר, השאירו את התחומים S ו־M במקומם ושללו את L(x,y)." : "החליפו ״לכל״ ב״קיים״ או להפך, השאירו את התחום D, ושללו את P(x)."));
+    const hint = el23("details", "set-proof-hint");
+    hint.append(el23("summary", "", "רמז"), el23("p", "", writing ? mode === "menu" ? "התחילו בסטודנט, ואחריו בחרו פריט בתפריט. ב־L(x,y), הסטודנט קודם לפריט." : "החליפו כל כמת בכמת האחר, שמרו על תחומי המשתנים ועל סדרם ושללו את L(x,y)." : "החליפו ״לכל״ ב״קיים״ או להפך, שמרו על התחום שנקבע ושללו את P(x)."));
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       input2.value = normalize(input2.value);
@@ -1465,7 +1491,7 @@
       input2.setAttribute("aria-invalid", String(!result.ok && !result.partial));
     });
     form.append(label2, keys, check, hint, feedback);
-    if (!writing) form.append(answerReveal((original === "∀" ? "∃" : "∀") + "x ∈ D (¬P(x))"));
+    if (!writing) form.append(answerReveal(readable((original === "∀" ? "∃" : "∀") + "x (¬P(x))")));
     box.append(answerPanel(form));
   }
   function checkQuantifierStatement(input2, mode) {
@@ -1485,25 +1511,26 @@
       return { ...n2, negative: negative2 };
     }
     const n = normal(tree2), negative = mode === "not-all";
-    if (n.type !== (negative ? "∃" : "∀") || n.domain !== "D" || n.body.type !== "predicate" || n.body.predicate !== "P" || n.body.variables.length !== 1 || n.body.variable !== n.variable || n.body.negative !== negative)
-      return fail(negative ? "הנוסחה צריכה לומר שיש לפחות סטודנט אחד שלא החזיר. ״אף אחד לא החזיר״ היא טענה חזקה יותר. בדקו גם את התחום ואת המשתנה." : "הנוסחה צריכה לחול על כל הסטודנטים בתחום D ולקבוע שכל אחד מהם מקיים את P.");
-    return { ok: true, message: negative ? "נכון. לא כולם החזירו: קיים לפחות סטודנט אחד שלא החזיר. ייתכן שהאחרים כן החזירו." : "נכון. הנוסחה אומרת שכל סטודנט בתחום D החזיר את הספר." };
+    if (n.domain != null) return fail("תחום המשתנה הוא הסטודנטים בכיתה. כתבו את הכמת בלי הגבלה לקבוצה נוספת.");
+    if (n.type !== (negative ? "∃" : "∀") || n.body.type !== "predicate" || n.body.predicate !== "P" || n.body.variables.length !== 1 || n.body.variable !== n.variable || n.body.negative !== negative)
+      return fail(negative ? "הנוסחה צריכה לומר שיש לפחות סטודנט אחד שלא החזיר. ״אף אחד לא החזיר״ היא טענה חזקה יותר. בדקו גם את המשתנה." : "הנוסחה צריכה לחול על כל הסטודנטים בכיתה ולקבוע שכל אחד מהם מקיים את P.");
+    return { ok: true, message: negative ? "נכון. לא כולם החזירו: קיים לפחות סטודנט אחד שלא החזיר. ייתכן שהאחרים כן החזירו." : "נכון. הנוסחה אומרת שכל סטודנט בכיתה החזיר את הספר." };
   }
   function initQuantifierStatement(box) {
     if (box.dataset.ready) return;
     box.dataset.ready = "true";
     box.replaceChildren();
     const mode = box.dataset.quantifierStatement;
-    const el22 = (tag, text = "", attrs = {}) => {
+    const el23 = (tag, text = "", attrs = {}) => {
       const n = document.createElement(tag);
-      n.textContent = text;
+      n.textContent = readable(text);
       for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
       return n;
     };
-    const form = el22("form", "", { class: "quantifier-negation-form" }), input2 = el22("input", "", { type: "text", dir: "ltr", maxlength: "300", class: "bk-input", "aria-label": mode === "all" ? "ניסוח כל הסטודנטים החזירו" : "ניסוח לא כל הסטודנטים החזירו", autocomplete: "off", spellcheck: "false" });
-    const keys = el22("div", "", { class: "quantifier-negation-keys" });
-    for (const symbol of ["∀", "∃", "¬", "∄", "x", "∈", "D", "P(x)", "(", ")"]) {
-      const b = el22("button", symbol, { type: "button", class: "bk-btn", dir: "ltr", "aria-label": "הוספת " + symbol });
+    const form = el23("form", "", { class: "quantifier-negation-form" }), input2 = el23("input", "", { type: "text", dir: "ltr", maxlength: "300", class: "bk-input", "aria-label": mode === "all" ? "ניסוח כל הסטודנטים החזירו" : "ניסוח לא כל הסטודנטים החזירו", autocomplete: "off", spellcheck: "false" });
+    const keys = el23("div", "", { class: "quantifier-negation-keys" });
+    for (const symbol of ["∀", "∃", "¬", "∄", "x", "P(x)", "(", ")"]) {
+      const b = el23("button", symbol, { type: "button", class: "bk-btn", dir: "ltr", "aria-label": "הוספת " + symbol });
       b.onclick = () => {
         input2.setRangeText(symbol, input2.selectionStart, input2.selectionEnd, "end");
         input2.focus();
@@ -1512,7 +1539,7 @@
       keys.append(b);
     }
     contextualKeyboard(input2, keys, { shortcuts: false });
-    const feedback = el22("p", "", { class: "bk-msg", "aria-live": "polite" }), submit = el22("button", "בדיקה", { type: "submit", class: "bk-btn" });
+    const feedback = el23("p", "", { class: "bk-msg", "aria-live": "polite" }), submit = el23("button", "בדיקה", { type: "submit", class: "bk-btn" });
     input2.oninput = () => {
       feedback.textContent = "";
       input2.removeAttribute("aria-invalid");
@@ -1521,11 +1548,11 @@
       e.preventDefault();
       input2.value = normalize(input2.value);
       const result = checkQuantifierStatement(input2.value, mode);
-      feedback.textContent = result.message;
+      feedback.textContent = readable(result.message);
       feedback.className = "bk-msg " + (result.ok ? "bk-good" : "bk-bad");
       input2.setAttribute("aria-invalid", String(!result.ok));
     };
-    form.append(input2, keys, el22("p", "אפשר להקליד forall, exists, not. הסימן ∄ פירושו ״לא קיים״."), submit, feedback, answerReveal(mode === "all" ? "∀x ∈ D (P(x))  ⇔  ¬∃x ∈ D (¬P(x))" : "¬∀x ∈ D (P(x))  ⇔  ∃x ∈ D (¬P(x))"));
+    form.append(input2, keys, el23("p", "אפשר להקליד forall, exists, not. הסימן ∄ פירושו ״לא קיים״."), submit, feedback, answerReveal(readable(mode === "all" ? "∀x (P(x))  ⇔  ¬∃x (¬P(x))" : "¬∀x (P(x))  ⇔  ∃x (¬P(x))")));
     box.append(answerPanel(form));
   }
 
@@ -1995,11 +2022,12 @@
         "assume",
         "eq:replacements",
         "conditional",
+        "case-close",
         "cases"
       ],
       "hints": [
         "חלקו לפי השאלה אם המדפסת פועלת. בכל מקרה צריך להגיע לאותה מסקנה, גם אם דרך הביניים שונה.",
-        "במקרה הראשון עוברים דרך העותק המודפס; בשני דרך העותק הדיגיטלי. סגרו כל מקרה כגרירה לפני שתאחדו אותם."
+        "במקרה הראשון עוברים דרך העותק המודפס; בשני דרך העותק הדיגיטלי. סיימו כל מקרה במסקנה המשותפת, ואז אחדו את המקרים."
       ],
       "solution": [
         {
@@ -2024,8 +2052,8 @@
           ]
         },
         {
-          "formula": "A -> D",
-          "rule": "conditional",
+          "formula": "D",
+          "rule": "case-close",
           "refs": [
             5,
             7
@@ -2054,8 +2082,8 @@
           ]
         },
         {
-          "formula": "!A -> D",
-          "rule": "conditional",
+          "formula": "D",
+          "rule": "case-close",
           "refs": [
             9,
             11
@@ -2115,6 +2143,7 @@
         "assume",
         "eq:replacements",
         "conditional",
+        "case-close",
         "cases"
       ],
       "hints": [
@@ -2136,8 +2165,8 @@
           ]
         },
         {
-          "formula": "A -> (B & C)",
-          "rule": "conditional",
+          "formula": "B & C",
+          "rule": "case-close",
           "refs": [
             4,
             5
@@ -2174,8 +2203,8 @@
           ]
         },
         {
-          "formula": "!A -> (B & C)",
-          "rule": "conditional",
+          "formula": "B & C",
+          "rule": "case-close",
           "refs": [
             7,
             10
@@ -2568,6 +2597,8 @@
       if (rule === "and-in") candidates.push({ type: "and", args: [a, b] }, { type: "and", args: [b, a] });
       if (rule === "false" && opposite(a, b)) candidates.push({ type: "const", value: false });
       if (rule === "raa" && b.type === "const" && !b.value) candidates.push(a.type === "not" ? a.arg : neg(a));
+      if (rule === "case-close") candidates.push(b);
+      if (rule === "cases" && same2(a, b)) candidates.push(a);
       if (rule === "conditional") candidates.push({ type: "imp", left: a, right: b });
       for (const [p, q] of [[a, b], [b, a]]) {
         if (p.type === "imp") {
@@ -2741,17 +2772,17 @@
     const match2 = exact.find((item) => rename(item.formula, mapping) === normalized);
     if (match2) return text(match2.text);
     const names = Object.fromEntries(exercise.atoms.map((a) => [mapping[a.id], text(a.text)]));
-    function say6(n) {
+    function say7(n) {
       if (n.type === "var") return names[n.name] || n.name;
       if (n.type === "const") return n.value ? "אמת" : "שקר";
-      if (n.type === "not") return `לא נכון ש־(${say6(n.arg)})`;
-      if (n.type === "and") return n.args.map((a) => `(${say6(a)})`).join(" וגם ");
-      if (n.type === "or") return n.args.map((a) => `(${say6(a)})`).join(" או ") + " (לפחות אחד)";
-      if (n.type === "imp") return `אם (${say6(n.left)}), אז (${say6(n.right)})`;
-      if (n.type === "iff") return `(${say6(n.left)}) אם ורק אם (${say6(n.right)})`;
-      if (n.type === "xor") return `בדיוק אחד משני המשפטים: (${say6(n.left)}) או (${say6(n.right)})`;
+      if (n.type === "not") return `לא נכון ש־(${say7(n.arg)})`;
+      if (n.type === "and") return n.args.map((a) => `(${say7(a)})`).join(" וגם ");
+      if (n.type === "or") return n.args.map((a) => `(${say7(a)})`).join(" או ") + " (לפחות אחד)";
+      if (n.type === "imp") return `אם (${say7(n.left)}), אז (${say7(n.right)})`;
+      if (n.type === "iff") return `(${say7(n.left)}) אם ורק אם (${say7(n.right)})`;
+      if (n.type === "xor") return `בדיוק אחד משני המשפטים: (${say7(n.left)}) או (${say7(n.right)})`;
     }
-    return say6(parse2(formula4, { flatten: false }));
+    return say7(parse2(formula4, { flatten: false }));
   }
   function argumentLines(exercise, mapping, premises, steps) {
     const numbers = new Map(premises.map((_, i) => [`p${i + 1}`, i + 1]));
@@ -3002,7 +3033,8 @@
     "and-out": [["P & Q"], "P"],
     "iff-use": [["P <-> Q", "P"], "Q"],
     false: [["P", "!P"], "F"],
-    cases: [["P -> R", "!P -> R"], "R"],
+    cases: [[{ formula: "Q", label: "במקרה P" }, { formula: "Q", label: "במקרה ¬P" }], "Q"],
+    "case-close": [[{ formula: "P", label: "הנחת המקרה" }, { formula: "Q", label: "הוכח תחת ההנחה" }], "Q"],
     raa: [[{ formula: "P", label: "הנחה זמנית" }, { formula: "F", label: "תחת ההנחה" }], "!P"],
     conditional: [[{ formula: "P", label: "הנחה זמנית" }, { formula: "Q", label: "תחת ההנחה" }], "P -> Q"]
   };
@@ -3013,6 +3045,8 @@
   function ruleFormulaLabel(rule) {
     const form = forms[rule.id];
     if (!form) return rule.name + (rule.id === "assume" ? " — P" : "");
+    if (rule.id === "case-close") return rule.name + " — מסקנה Q תחת הנחת המקרה";
+    if (rule.id === "cases") return rule.name + " — אותה מסקנה Q בשני המקרים";
     if (rule.id === "raa") return rule.name + " — ⁦(P → F) → ¬P⁩";
     if (rule.id === "conditional") return rule.name + " — ⁦P … Q; P → Q⁩";
     const premises = form[0].map((s) => typeof s === "string" ? s : s.formula);
@@ -3387,7 +3421,8 @@
     { id: "false", name: "קבלת סתירה", count: 2, help: "מן השורות P ו־¬P מסיקים F. יש לציין את שתי השורות שסותרות זו את זו." },
     { id: "raa", name: "סגירת הנחה — דרך השלילה", count: 2, help: "מציינים את שורת ההנחה הזמנית ואת שורת הסתירה F שבתוכה. מסיקים את שלילת ההנחה וסוגרים אותה. מהנחה ¬P וסתירה אפשר להסיק P." },
     { id: "conditional", name: "סגירת הנחה — הוכחת גרירה", count: 2, help: "אם תחת הנחה זמנית P הוכחנו Q, מסיקים P → Q וסוגרים את ההנחה. מציינים את שורת ההנחה ואת השורה שבה הוכחנו Q." },
-    { id: "cases", name: "איחוד מקרים", count: 2, help: "מ־P → R ומ־¬P → R מסיקים R. הוכחנו אותה מסקנה בשני מקרים שמכסים את כל האפשרויות." },
+    { id: "case-close", name: "סיום מקרה", count: 2, help: "מציינים את ההנחה ואת המסקנה שהוכחה תחתיה. כותבים את המסקנה עצמה. היא נשארת תלויה במקרה עד לאיחוד המקרים." },
+    { id: "cases", name: "איחוד מקרים", count: 2, help: "אם במקרה P ובמקרה ¬P הוכחנו אותה מסקנה Q, מסיקים Q. אפשר גם לצטט שתי גרירות מתאימות שכבר הוכחו." },
     { id: "table", name: "הסקה בעזרת טבלת אמת", count: null, help: "מציינים את שורות המקור. בודקים שבכל הצבה שבה כולן אמת גם המסקנה אמת. הטבלה המלאה מוצגת לצד הנימוק לאחר הבדיקה." },
     { id: "eq:replacements", name: "החלפות מפורטות", count: 1, help: "בחרו שורת מקור, ובתוכה את החלקים שתרצו לשנות. לכל חלק בחרו חוק שקילות וכתבו את הביטוי שיחליף אותו. שאר הנוסחה נשאר ללא שינוי. לבסוף אפשר ללחוץ על ״הרכבת הנוסחה מן ההחלפות״ כדי לקבל את השורה החדשה." },
     ...RULES.map((r) => ({ id: "eq:" + r.id, name: r.name, count: 1, help: "מחליפים בשורת המקור חלק אחד לפי חוק השקילות שבחרתם. מותר להשתמש בחוק בשני הכיוונים." }))
@@ -3418,12 +3453,12 @@
     var _a;
     const prior = lines.filter((line) => line.number < beforeNumber), open = ((_a = prior.at(-1)) == null ? void 0 : _a.scope) || [];
     if (rule === "assume" || !rule) return [];
-    const available = prior.filter((line) => prefix(line.scope, open));
-    if (["raa", "conditional"].includes(rule)) {
+    const available = prior.filter((line) => prefix(line.scope, open) && (!line.caseBranch || rule === "cases"));
+    if (["raa", "conditional", "case-close"].includes(rule)) {
       const assumption = open.at(-1);
       if (!assumption) return [];
       if (slot === 0) return available.filter((line) => line.number === assumption);
-      return available.filter((line) => line.number > assumption && line.scope.includes(assumption) && (rule !== "raa" || line.tree.type === "const" && !line.tree.value));
+      return available.filter((line) => line.number >= assumption && line.scope.includes(assumption) && (rule !== "raa" || line.tree.type === "const" && !line.tree.value));
     }
     return available;
   }
@@ -3439,23 +3474,36 @@
         let tree2 = step2.rule === "eq:replacements" ? null : read(step2.formula, allowed);
         const refs = step2.refs || [], sources = refs.map((n) => known[n - 1]);
         if (!rule) throw Error("בחרו נימוק לצעד.");
-        if (rule.count !== null && refs.length !== rule.count || rule.count === null && !refs.length || new Set(refs).size !== refs.length) throw Error(rule.count === 0 ? "להנחה זמנית לא בוחרים שורות מקור." : `בחרו ${rule.count === null ? "לפחות שורת מקור אחת" : rule.count === 1 ? "שורת מקור אחת" : "שתי שורות מקור שונות"}.`);
+        if (rule.count !== null && refs.length !== rule.count || rule.count === null && !refs.length || !["conditional", "case-close"].includes(step2.rule) && new Set(refs).size !== refs.length) throw Error(rule.count === 0 ? "להנחה זמנית לא בוחרים שורות מקור." : `בחרו ${rule.count === null ? "לפחות שורת מקור אחת" : rule.count === 1 ? "שורת מקור אחת" : "שתי שורות מקור שונות"}.`);
         if (refs.some((n) => !Number.isInteger(n) || n < 1 || n >= number)) throw Error("בחרו רק שורות קודמות. אי אפשר להשתמש בשורה עצמה או בשורה עתידית.");
-        let scope = [...stack], valid = false, evidence = null, doubleNegationNote = "";
+        let scope = [...stack], valid = false, evidence = null, doubleNegationNote = "", caseBranch = null;
         if (step2.rule === "assume") {
           scope.push(number);
           valid = true;
-        } else if (["raa", "conditional"].includes(step2.rule)) {
+        } else if (["raa", "conditional", "case-close"].includes(step2.rule)) {
           const assumption = known[stack.at(-1) - 1];
           if (!assumption || refs[0] !== assumption.number) throw Error("מציינים תחילה את ההנחה הזמנית האחרונה שעדיין פתוחה, ואחריה את שורת הסיום שלה.");
           const end = sources[1];
+          if (end.caseBranch) throw Error("מסקנה של מקרה שנסגר אינה טענה בלתי מותנית. יש לאחד את המקרים תחילה.");
           if (end.number < assumption.number || !prefix(end.scope, stack) || !end.scope.includes(assumption.number)) throw Error("שורת הסיום צריכה להיות בתוך ההנחה שסוגרים, ולא מתוך מקרה אחר שכבר נסגר.");
           if (step2.rule === "raa") valid = end.tree.type === "const" && !end.tree.value && same4(tree2, negate(assumption.tree));
-          else valid = tree2.type === "imp" && same4(tree2.left, assumption.tree) && same4(tree2.right, end.tree);
+          else if (step2.rule === "case-close") {
+            if (!same4(tree2, end.tree)) throw Error("בסיום המקרה כותבים את המסקנה שהוכחה בו: ⁦" + format(end.tree) + "⁩. אין להחליף אותה בגרירה או במסקנה אחרת.");
+            valid = true;
+            caseBranch = { assumption: assumption.tree, opening: assumption.number };
+          } else valid = tree2.type === "imp" && same4(tree2.left, assumption.tree) && same4(tree2.right, end.tree);
           scope = stack.slice(0, -1);
         } else {
           if (sources.some((s) => !prefix(s.scope, stack))) throw Error("אחת השורות שייכת להנחה שכבר נסגרה. מחוץ להנחה משתמשים רק במסקנה שהתקבלה בסגירתה.");
-          if (step2.rule.startsWith("eq:")) {
+          if (sources.some((s) => s.caseBranch) && step2.rule !== "cases") throw Error("זו מסקנה תחת הנחת מקרה. השתמשו בה רק באיחוד מקרים המכסים את כל האפשרויות.");
+          if (step2.rule === "cases" && sources.some((s) => s.caseBranch)) {
+            if (!sources.every((s) => s.caseBranch)) throw Error("בחרו שתי מסקנות של מקרים, או שתי גרירות.");
+            const [a, b] = sources;
+            if (!opposite2(a.caseBranch.assumption, b.caseBranch.assumption)) throw Error("המקרים אינם מכסים את כל האפשרויות. כאן צריך מקרה P ומקרה ¬P.");
+            if (!same4(a.tree, b.tree)) throw Error("בשני המקרים צריך להוכיח את אותה מסקנה.");
+            if (!same4(tree2, a.tree)) throw Error("איחוד המקרים נותן את המסקנה המשותפת ⁦" + format(a.tree) + "⁩, ללא הנחות המקרים.");
+            valid = true;
+          } else if (step2.rule.startsWith("eq:")) {
             const rewrite = step2.rule === "eq:replacements" ? checkReplacements(sources[0].formula, step2.formula, step2.replacements || [], allowed) : checkStep(sources[0].formula, step2.formula, step2.rule.slice(3), allowed);
             if (rewrite.kind !== "valid") throw Object.assign(Error(rewrite.message), { feedback: rewrite });
             tree2 = read(step2.formula, allowed);
@@ -3486,11 +3534,11 @@
           const counter2 = evidence == null ? void 0 : evidence.counterexample;
           result = { ok: false, message: counter2 ? "המעבר אינו נובע משורות המקור: בהצבה המוצגת כל שורות המקור אמת והמסקנה שקר." : "הנוסחה אינה מתקבלת מן השורות האלה לפי הכלל שנבחר. בדקו את תזכורת הכלל ואת שורות המקור.", evidence };
         } else {
-          const line = { number, formula: step2.formula.trim().toUpperCase(), tree: tree2, scope, rule: step2.rule, refs: [...refs], evidence, replacements: step2.replacements };
+          const line = { number, formula: step2.formula.trim().toUpperCase(), tree: tree2, scope, caseBranch, rule: step2.rule, refs: [...refs], evidence, replacements: step2.replacements };
           known.push(line);
           stack.splice(0, stack.length, ...scope);
-          if (stack.length === 0 && compare(line.formula, target).equal) goalLine = line.number;
-          result = { ok: true, line, message: step2.rule === "assume" ? "ההנחה נפתחה. היא זמנית ואינה נתון." : "הצעד מוצדק." + doubleNegationNote };
+          if (!caseBranch && stack.length === 0 && compare(line.formula, target).equal) goalLine = line.number;
+          result = { ok: true, line, message: step2.rule === "assume" ? "ההנחה נפתחה. היא זמנית ואינה נתון." : caseBranch ? "המקרה הסתיים. המסקנה תלויה בהנחתו; לאחר המקרה השני אפשר לאחד את המקרים." : "הצעד מוצדק." + doubleNegationNote };
         }
       } catch (error) {
         result = error.feedback ? { ...error.feedback, ok: false } : failure(error.message);
@@ -3637,10 +3685,10 @@
     }
     return walk(parse2(src));
   }
-  var ruleSections = { mp: "box-thm-mp", mt: "box-thm-mt", hs: "box-thm-hs", "and-out": "rule-and-parts", "and-in": "rule-and-join", "iff-use": "rule-iff-use", assume: "sec-proof-contradiction", false: "rule-contradiction-steps", raa: "rule-contradiction-steps", conditional: "rule-cases-steps", cases: "rule-cases-steps", table: "box-def-valid" };
+  var ruleSections = { mp: "box-thm-mp", mt: "box-thm-mt", hs: "box-thm-hs", "and-out": "rule-and-parts", "and-in": "rule-and-join", "iff-use": "rule-iff-use", assume: "sec-proof-contradiction", false: "rule-contradiction-steps", raa: "rule-contradiction-steps", "case-close": "rule-cases-steps", conditional: "rule-cases-steps", cases: "rule-cases-steps", table: "box-def-valid" };
   function knightEditorRules(config) {
     if (config.rules) return DEDUCTION_RULES.filter((r) => config.rules.includes(r.id));
-    return DEDUCTION_RULES.filter((r) => r.id !== "copy" && (!r.id.startsWith("eq:") || r.id === "eq:replacements") && (config.allowCases || !["conditional", "cases"].includes(r.id)));
+    return DEDUCTION_RULES.filter((r) => r.id !== "copy" && (!r.id.startsWith("eq:") || r.id === "eq:replacements") && (config.allowCases || !["conditional", "case-close", "cases"].includes(r.id)));
   }
   function mountKnightProof(box, level, config) {
     var _a;
@@ -3651,12 +3699,12 @@
     const legend = el7("div", { class: "kw-meanings" });
     level.people.forEach((p) => legend.append(el7("div", {}, [el7("bdi", { text: p.id }), el7("span", { text: exercise ? exercise.atoms.find((a) => a.id === p.id).text : p.name + " " + roleWord(p, true) })])));
     box.append(legend);
-    const help = el7("details", { class: "activity-help" }, [el7("summary", { text: "איך כותבים ובודקים את ההוכחה?" }), el7("p", { text: "תרגמו את האמירות. העורך מצרף לכל אמירה את כלל האי: הדובר אביר אם ורק אם אמירתו אמת. אלה הנתונים להוכחה." }), el7("p", { text: "בחרו נימוק ושורות מקור מתוך הרשימות. בכל אפשרות מופיעים מספר השורה והנוסחה שלה. לאחר מכן כתבו מה מתקבל. אפשר לבחור דרך משלכם; אין רשימת צעדים שחייבים לשחזר. אפשר גם להחליף כמה חלקים נפרדים לפי חוקי שקילות." }), el7("p", { text: "להוכחה בדרך השלילה פותחים ״הנחה זמנית״. בסגירתה מציינים תחילה את מספר ההנחה ואחריו את שורת הסתירה. אי אפשר להשתמש בשורות מתוך הנחה שנסגרה; משתמשים במסקנה שהוכחה בסגירה." }), ...config.allowCases ? [el7("p", { text: "בהוכחה לפי מקרים מוכיחים את אותה מסקנה תחת שתי הנחות מנוגדות. סוגרים כל הנחה כגרירה, ואז משתמשים ב״איחוד מקרים״." })] : [], el7("p", { text: "הנימוק ״הסקה בעזרת טבלת אמת״ בודק את כל ההצבות של שורות המקור ומציג את הטבלה. הוא דרך הוכחה בפני עצמו, ולא קיצור דרך שמצדיק שימוש בכלל אחר." }), el7("p", { text: "בסיום כתבו נוסחה שמסכמת את כל האפשרויות שנותרו. כשאין פתרון, הגיעו ל־F. הנתונים והצעדים שאושרו מופיעים ברצף, ולצד כל צעד אפשרות לעריכה. נסו לכתוב את ההוכחה גם על דף." })]);
+    const help = el7("details", { class: "activity-help" }, [el7("summary", { text: "איך כותבים ובודקים את ההוכחה?" }), el7("p", { text: "תרגמו את האמירות. העורך מצרף לכל אמירה את כלל האי: הדובר אביר אם ורק אם אמירתו אמת. אלה הנתונים להוכחה." }), el7("p", { text: "בחרו נימוק ושורות מקור מתוך הרשימות. בכל אפשרות מופיעים מספר השורה והנוסחה שלה. לאחר מכן כתבו מה מתקבל. אפשר לבחור דרך משלכם; אין רשימת צעדים שחייבים לשחזר. אפשר גם להחליף כמה חלקים נפרדים לפי חוקי שקילות." }), el7("p", { text: "להוכחה בדרך השלילה פותחים ״הנחה זמנית״. בסגירתה מציינים תחילה את מספר ההנחה ואחריו את שורת הסתירה. אי אפשר להשתמש בשורות מתוך הנחה שנסגרה; משתמשים במסקנה שהוכחה בסגירה." }), ...config.allowCases ? [el7("p", { text: "בהוכחה לפי מקרים מוכיחים את אותה מסקנה תחת שתי הנחות מנוגדות. מסיימים כל מקרה במסקנה עצמה באמצעות ״סיום מקרה״. אחרי ששני המקרים הושלמו, משתמשים ב״איחוד מקרים״ ומסיקים את המסקנה המשותפת." })] : [], el7("p", { text: "הנימוק ״הסקה בעזרת טבלת אמת״ בודק את כל ההצבות של שורות המקור ומציג את הטבלה. הוא דרך הוכחה בפני עצמו, ולא קיצור דרך שמצדיק שימוש בכלל אחר." }), el7("p", { text: "בסיום כתבו נוסחה שמסכמת את כל האפשרויות שנותרו. כשאין פתרון, הגיעו ל־F. הנתונים והצעדים שאושרו מופיעים ברצף, ולצד כל צעד אפשרות לעריכה. נסו לכתוב את ההוכחה גם על דף." })]);
     if (exercise) help.replaceChildren(
       el7("summary", { text: "איך כותבים ובודקים את ההוכחה?" }),
       el7("p", { text: (((_a = config.fixedSteps) == null ? void 0 : _a.length) ? "תחילת ההוכחה כבר כתובה וקבועה. המשיכו מן הצעד הבא. " : "") + "הנתונים והמטרה מוצגים בסימנים. בכל צעד בחרו כלל, ציינו את המקורות וכתבו את המסקנה. אפשר לבחור סדר צעדים משלכם; פתרון לדוגמה זמין בסוף." }),
       el7("p", { text: "להנחה זמנית אין מקור. כדי לסגור אותה, בחרו קודם את שורת ההנחה ואז את שורת הסיום שלה. מסקנות שתלויות בהנחה אינן זמינות אחרי סגירתה; אפשר להשתמש בתוצאה שהוכחה בסגירה." }),
-      el7("p", { text: exercise.method === "raa" ? "בדרך השלילה: הוכיחו פסוק ואת שלילתו, כתבו F לפי ״קבלת סתירה״, ואז סגרו את ההנחה הזמנית." : "לפי מקרים: סגרו כל מקרה כגרירה. אחר כך בחרו ״איחוד מקרים״ והפנו לשתי הגרירות שהוכחתם." }),
+      el7("p", { text: exercise.method === "raa" ? "בדרך השלילה: הוכיחו פסוק ואת שלילתו, כתבו F לפי ״קבלת סתירה״, ואז סגרו את ההנחה הזמנית." : "לפי מקרים: בכל מקרה הסיקו את אותה מסקנה. בחרו ״סיום מקרה״, ציינו את ההנחה ואת שורת המסקנה, וכתבו את המסקנה עצמה. אחר כך בחרו ״איחוד מקרים״ והפנו לשני המקרים שהסתיימו. המסקנה המשותפת מתקבלת ללא הנחות המקרים." }),
       el7("p", { text: "בסיום לחצו ״סיימתי את ההוכחה — בדקו״. כתבו את ההוכחה גם על דף, עם הנתונים, המטרה ונימוק לכל מעבר." })
     );
     box.append(help);
@@ -3772,9 +3820,9 @@
         r.sources.forEach((select2, j) => {
           const value = sourceValue(select2), choices3 = deductionSourceChoices(state.lines, number, r.rule.value, j), preview = r.sourcePreviews[j];
           delete select2.dataset.pendingValue;
-          const others = refs(r).filter((_, k) => k !== j);
+          const others = ["case-close", "conditional"].includes(r.rule.value) ? [] : refs(r).filter((_, k) => k !== j);
           select2.replaceChildren(el7("option", { value: "", text: choices3.length ? "בחרו שורת מקור…" : "אין שורה זמינה — השלימו קודם את הצעדים הקודמים" }), ...choices3.map((line) => {
-            const option = el7("option", { value: String(line.number), text: `${sourceLabel(line.number)} — ⁦${proofFormula(line.formula)}⁩` });
+            const option = el7("option", { value: String(line.number), text: `${sourceLabel(line.number)}${line.caseBranch ? " (במקרה " + proofFormula(line.caseBranch.assumption) + ")" : ""} — ⁦${proofFormula(line.formula)}⁩` });
             option.disabled = others.includes(line.number);
             return option;
           }));
@@ -3809,7 +3857,7 @@
       row.noSources.textContent = rule ? "זו הנחה זמנית, ולכן אין לה שורת מקור. כתבו את ההנחה בשדה שלמטה." : "בחרו נימוק כדי לראות כמה שורות מקור דרושות.";
       row.addSource.hidden = count !== null;
       for (let i = 0; i < size; i++) {
-        const label2 = ["raa", "conditional"].includes(row.rule.value) ? i === 0 ? "שורת ההנחה הזמנית" : row.rule.value === "raa" ? "שורת הסתירה" : "שורת המסקנה" : "מקור " + (i + 1);
+        const label2 = ["raa", "conditional", "case-close"].includes(row.rule.value) ? i === 0 ? "שורת ההנחה הזמנית" : row.rule.value === "raa" ? "שורת הסתירה" : "שורת המסקנה" : "מקור " + (i + 1);
         const input2 = el7("select", { class: "kp-sources", "aria-label": label2 }), preview = el7("bdi", { class: "kp-source-preview", dir: "ltr", "aria-live": "polite" });
         input2.dataset.pendingValue = previous[i] || "";
         input2.addEventListener("change", () => clearResults(rows2.indexOf(row)));
@@ -3858,7 +3906,7 @@
         if (rule.value === "assume") return { message: "הנחה זמנית בוחרים לפי דרך ההוכחה. היא אינה מסקנה שנקבעת ממקורות קודמים." };
         if (rule.value === "table") return { message: "טבלת אמת מאפשרת לבדוק מסקנה שתציעו. אין כאן רשימה סופית של כל הנוסחאות שאפשר להסיק; כתבו מסקנה ובדקו אותה." };
         const references = refs(row);
-        if (!references.length || references.some((n) => !source(n)) || new Set(references).size !== references.length) return { message: "בחרו תחילה את המקורות הדרושים לכלל." };
+        if (!references.length || references.some((n) => !source(n)) || !["case-close", "conditional"].includes(rule.value) && new Set(references).size !== references.length) return { message: "בחרו תחילה את המקורות הדרושים לכלל." };
         const prefix2 = rows2.slice(0, rows2.indexOf(row)).map((r) => ({ formula: r.input.value, rule: r.rule.value, refs: refs(r), replacements: r.replace.get() }));
         const options = deductionCandidates(rule.value, references.map(source)).filter((formula4) => checkDeduction(premises, [...prefix2, { formula: formula4, rule: rule.value, refs: references }], allowed, target).ok);
         return { options, message: "אין מסקנה ישירה לפי הכלל והמקורות שבחרתם. בדקו גם שהמקורות זמינים ושהצעדים הקודמים מוצדקים." };
@@ -3924,7 +3972,7 @@
         if (r.ok) {
           const row = rows2[i], ruleName2 = (_a3 = DEDUCTION_RULES.find((rule) => rule.id === row.rule.value)) == null ? void 0 : _a3.name;
           const reason = ["mp", "mt", "hs", "and-in", "and-out", "iff-use"].includes(row.rule.value) ? inferenceView(ruleName2, refs(row).map((n) => ({ label: sourceLabel(n), formula: source(n) })), row.input.value) : (row.rule.value === "eq:replacements" ? stepRuleNames({ replacements: row.replace.get() }) : ruleName2 + (row.fixed ? " — תחילת ההוכחה" : "")) + (refs(row).length ? " — " + refs(row).map((n) => sourceCitation(sourceLabel(n), source(n))).join("; ") : "");
-          row.compact.accept(proofFormula(row.input.value), reason, words2(row.input.value, level) + (((_b2 = result.lines[premises.length + i]) == null ? void 0 : _b2.scope.length) ? " (תחת " + result.lines[premises.length + i].scope.map(sourceLabel).join(", ") + ")" : ""), row.rule.value === "eq:replacements" ? stepReason({ rule: row.rule.value, replacements: row.replace.get() }) : "");
+          row.compact.accept(proofFormula(row.input.value), reason, words2(row.input.value, level) + (r.line.caseBranch ? " (במקרה " + proofFormula(r.line.caseBranch.assumption) + ")" : "") + (((_b2 = result.lines[premises.length + i]) == null ? void 0 : _b2.scope.length) ? " (תחת " + result.lines[premises.length + i].scope.map(sourceLabel).join(", ") + ")" : ""), row.rule.value === "eq:replacements" ? stepReason({ rule: row.rule.value, replacements: row.replace.get() }) : "");
           if (r.evidence) row.node.querySelector(".step-compact").append(evidenceTable(r.evidence, refs(row), row.input.value));
         }
       });
@@ -3952,29 +4000,51 @@
       return details;
     }
     function proofDocument(lines, complete) {
+      var _a2;
       const section = el7("section", { class: "kp-document" }, [el7("strong", { text: complete ? "ההוכחה המלאה" : "ההוכחה עד כאן" })]);
-      const conclusion = lines.filter((l) => l.scope.length === 0 && l.rule !== "given").find((l) => compare(l.formula, target).equal);
+      const conclusion = lines.filter((l) => !l.caseBranch && l.scope.length === 0 && l.rule !== "given").find((l) => compare(l.formula, target).equal);
       section.append(el7("p", { text: exercise ? "נוכיח: " + exercise.goal.text : conclusion ? target === "F" ? "נראה שהנתונים מובילים לסתירה." : "נוכיח: " + words2(conclusion.formula, level) : "המטרה: לקבוע אילו אפשרויות מתאימות לכל האמירות." }));
+      const prose = el7("div", { class: "kp-proof-prose" });
+      for (const line of lines) {
+        if (line.rule === "given") continue;
+        const p = el7("p"), sources = line.refs.map((n) => lines.find((l) => l.number === n));
+        if (line.rule === "assume") p.append("נניח ש־", formula2(line.formula), ".");
+        else if (line.caseBranch) p.append("לכן במקרה ", formula2(line.caseBranch.assumption), " קיבלנו ", formula2(line.formula), ".");
+        else if (line.rule === "cases") p.append("שני המקרים מכסים את כל האפשרויות, ובשניהם התקבלה המסקנה ", formula2(line.formula), ". לכן ", formula2(line.formula), ".");
+        else if (line.rule === "raa") p.append("ההנחה ", formula2(sources[0].formula), " הובילה לסתירה. לכן ", formula2(line.formula), ".");
+        else if (line.rule === "conditional") p.append("מן ההנחה ", formula2(sources[0].formula), " הסקנו ", formula2(sources[1].formula), ". לכן ", formula2(line.formula), ".");
+        else {
+          p.append("מן הטענות ");
+          sources.forEach((source2, i) => {
+            if (i) p.append(i === sources.length - 1 ? " ו־" : ", ");
+            p.append(formula2(source2.formula));
+          });
+          p.append(" נקבל ", formula2(line.formula), ", לפי ", line.rule === "eq:replacements" ? stepRuleNames(line) : (_a2 = DEDUCTION_RULES.find((r) => r.id === line.rule)) == null ? void 0 : _a2.name, ".");
+        }
+        prose.append(p);
+      }
+      section.append(prose);
       const table = el7("table", { class: "kp-proof-table", dir: "rtl" }), body2 = el7("tbody");
       table.append(el7("thead", {}, [el7("tr", {}, ["מקור", "טענה", "נימוק"].map((text) => el7("th", { text })))]), body2);
       const modelLabel = (n) => {
-        var _a2;
-        return proofSourceLabel(n, premises.length, ((_a2 = lines.find((l) => l.number === n)) == null ? void 0 : _a2.rule) === "assume");
+        var _a3;
+        return proofSourceLabel(n, premises.length, ((_a3 = lines.find((l) => l.number === n)) == null ? void 0 : _a3.rule) === "assume");
       };
       lines.forEach((l) => {
-        var _a2;
-        const reason = l.rule === "given" ? exercise ? "נתון" : "כלל האי" : l.rule === "eq:replacements" ? stepReason(l) : (_a2 = DEDUCTION_RULES.find((r) => r.id === l.rule)) == null ? void 0 : _a2.name;
+        var _a3;
+        const reason = l.rule === "given" ? exercise ? "נתון" : "כלל האי" : l.rule === "eq:replacements" ? stepReason(l) : (_a3 = DEDUCTION_RULES.find((r) => r.id === l.rule)) == null ? void 0 : _a3.name;
         const text = reason + (l.refs.length ? " — " + l.refs.map((n) => sourceCitation(modelLabel(n), lines.find((line) => line.number === n).formula)).join("; ") : "");
         const claim = el7("td", {}, [formula2(l.formula)]), verbal = el7("details", {}, [el7("summary", { text: "במילים" }), el7("p", { text: words2(l.formula, level) })]);
         claim.append(verbal);
+        if (l.caseBranch) claim.append(el7("small", { class: "kp-scope", text: "מסקנה במקרה " + proofFormula(l.caseBranch.assumption) }));
         if (l.scope.length) claim.append(el7("small", { class: "kp-scope", text: "תחת " + l.scope.map(modelLabel).join(", ") }));
         const why = el7("td");
         if (["mp", "mt", "hs", "and-in", "and-out", "iff-use"].includes(l.rule)) why.append(inferenceView(reason, l.refs.map((n) => ({ label: modelLabel(n), formula: lines.find((line) => line.number === n).formula })), l.formula));
         else why.textContent = text;
-        body2.append(el7("tr", { class: l.rule === "assume" ? "kp-assumption" : l.scope.length ? "kp-under-assumption" : ["raa", "conditional", "cases"].includes(l.rule) ? "kp-discharge" : "" }, [el7("th", { scope: "row", text: l.number <= premises.length ? modelLabel(l.number) : `צעד ${l.number - premises.length}` }), claim, why]));
+        body2.append(el7("tr", { class: l.rule === "assume" ? "kp-assumption" : l.scope.length ? "kp-under-assumption" : ["raa", "conditional", "case-close", "cases"].includes(l.rule) ? "kp-discharge" : "" }, [el7("th", { scope: "row", text: l.number <= premises.length ? modelLabel(l.number) : `צעד ${l.number - premises.length}` }), claim, why]));
         if (l.evidence) body2.append(el7("tr", { class: "kp-evidence-row" }, [el7("td", { colspan: "3" }, [evidenceTable(l.evidence, l.refs, l.formula)])]));
       });
-      section.append(el7("div", { class: "kw-table-scroll" }, [table]));
+      section.append(el7("details", {}, [el7("summary", { text: "פירוט הצעדים והנימוקים" }), el7("div", { class: "kw-table-scroll" }, [table])]));
       if (complete && exercise) section.append(el7("p", { class: "kp-conclusion", text: exercise.goal.text + " מש״ל." }));
       if (complete && !exercise) {
         const solutions2 = solutions(level);
@@ -4129,13 +4199,13 @@
     controls.append(next, skip, reset);
     box.replaceChildren(nav.root, title, prompt, formula4, first, stage, choices3, status, answers, feedback, controls);
     for (const [text, answer] of [["פסוק פתוח — עדיין חסרה הצבה", null], ["פסוק אמת", true], ["פסוק שקר", false]]) {
-      const button9 = make("button", "bk-btn", text);
-      button9.type = "button";
-      button9.dataset.answer = String(answer);
-      button9.addEventListener("click", () => check(answer));
-      answers.append(button9);
+      const button10 = make("button", "bk-btn", text);
+      button10.type = "button";
+      button10.dataset.answer = String(answer);
+      button10.addEventListener("click", () => check(answer));
+      answers.append(button10);
     }
-    function say6(text, kind) {
+    function say7(text, kind) {
       feedback.textContent = text;
       feedback.className = "bk-msg bk-" + kind;
     }
@@ -4180,19 +4250,19 @@
     function check(answer) {
       if (phase === "done") return;
       if (phase === "classify") {
-        if (answer !== null) return say6("עדיין לא בחרנו ערכים לאותיות. הביטוי הוא פסוק פתוח; אי אפשר לקבוע לו כאן אמת או שקר לפני ההצבה. נסו שוב.", "bad");
+        if (answer !== null) return say7("עדיין לא בחרנו ערכים לאותיות. הביטוי הוא פסוק פתוח; אי אפשר לקבוע לו כאן אמת או שקר לפני ההצבה. נסו שוב.", "bad");
         phase = "choose";
         draw();
-        say6("נכון. זהו פסוק פתוח. כעת בחרו ערך לכל אות ובדקו את התוצאה.", "good");
+        say7("נכון. זהו פסוק פתוח. כעת בחרו ערך לכל אות ובדקו את התוצאה.", "good");
         choices3.querySelector("input").focus();
         return;
       }
       const round = SUBSTITUTION_ROUNDS[index], state = read2();
-      if (!state) return say6("בדקו את השדות המסומנים. בפעילות הזאת בוחרים מספרים שלמים בלבד.", "bad");
-      if (state.missing.length) return say6(answer === null ? `נכון, עדיין חסר ערך ל־${state.missing.join(" ול־")}. השלימו את ההצבה כדי להמשיך.` : `עדיין חסר ערך ל־${state.missing.join(" ול־")}. השלימו את ההצבה לפני שקובעים אמת או שקר.`, answer === null ? "info" : "bad");
-      if (answer === null) return say6("כל האותיות כבר הוחלפו במספרים. התקבל פסוק; כעת בדקו אם הוא אמת או שקר.", "bad");
+      if (!state) return say7("בדקו את השדות המסומנים. בפעילות הזאת בוחרים מספרים שלמים בלבד.", "bad");
+      if (state.missing.length) return say7(answer === null ? `נכון, עדיין חסר ערך ל־${state.missing.join(" ול־")}. השלימו את ההצבה כדי להמשיך.` : `עדיין חסר ערך ל־${state.missing.join(" ול־")}. השלימו את ההצבה לפני שקובעים אמת או שקר.`, answer === null ? "info" : "bad");
+      if (answer === null) return say7("כל האותיות כבר הוחלפו במספרים. התקבל פסוק; כעת בדקו אם הוא אמת או שקר.", "bad");
       const parsed = Object.fromEntries(round.vars.map((v) => [v, integerValue(values[v])]));
-      if (answer !== state.truth) return say6(`בדקו שוב: ${round.explain(parsed)} לכן הפסוק ${state.truth ? "אמת" : "שקר"}.`, "bad");
+      if (answer !== state.truth) return say7(`בדקו שוב: ${round.explain(parsed)} לכן הפסוק ${state.truth ? "אמת" : "שקר"}.`, "bad");
       if (phase === "choose") {
         firstTruth = state.truth;
         first.replaceChildren(document.createTextNode("ההצבה הראשונה: "));
@@ -4202,14 +4272,14 @@
         phase = "opposite";
         for (const input2 of choices3.querySelectorAll("input")) input2.value = "";
         draw();
-        say6("נכון! עכשיו נסו לקבל את ערך האמת ההפוך באמצעות הצבה אחרת.", "good");
+        say7("נכון! עכשיו נסו לקבל את ערך האמת ההפוך באמצעות הצבה אחרת.", "good");
         choices3.querySelector("input").focus();
         return;
       }
-      if (state.truth === firstTruth) return say6(`סיווגתם נכון, אבל שוב התקבל פסוק ${firstTruth ? "אמת" : "שקר"}. האתגר הוא לקבל הפעם פסוק ${firstTruth ? "שקר" : "אמת"}. שנו את ההצבה.`, "info");
+      if (state.truth === firstTruth) return say7(`סיווגתם נכון, אבל שוב התקבל פסוק ${firstTruth ? "אמת" : "שקר"}. האתגר הוא לקבל הפעם פסוק ${firstTruth ? "שקר" : "אמת"}. שנו את ההצבה.`, "info");
       phase = "done";
       draw();
-      say6(`נכון! ${round.explain(parsed)} מצאתם שתי הצבות שנותנות ערכי אמת שונים.`, "good");
+      say7(`נכון! ${round.explain(parsed)} מצאתם שתי הצבות שנותנות ערכי אמת שונים.`, "good");
     }
     function start() {
       phase = "classify";
@@ -4249,7 +4319,7 @@
       if (phase === "opposite") {
         phase = "done";
         draw();
-        say6("ההצבה הראשונה נבדקה. דילגתם על מציאת ההצבה הנוספת.", "info");
+        say7("ההצבה הראשונה נבדקה. דילגתם על מציאת ההצבה הנוספת.", "info");
       }
     });
     reset.addEventListener("click", () => {
@@ -5786,9 +5856,9 @@
           stage2.hidden = false;
           translationFields.at(-1).input.focus();
         }));
-        [...reference.querySelectorAll(".bk-btn"), goalView.querySelector(".bk-btn")].forEach((button9) => {
-          button9.setAttribute("aria-label", button9.textContent);
-          button9.textContent = "עריכה";
+        [...reference.querySelectorAll(".bk-btn"), goalView.querySelector(".bk-btn")].forEach((button10) => {
+          button10.setAttribute("aria-label", button10.textContent);
+          button10.textContent = "עריכה";
         });
         refreshReferences();
       }
@@ -5958,14 +6028,14 @@
       ]);
       row.sources = [el9("select", { class: "argument-source" }), el9("select", { class: "argument-source" })];
       row.sourcePreviews = row.sources.map(() => el9("bdi", { class: "argument-source-preview", dir: "ltr", "aria-live": "polite" }));
-      const labels = row.sources.map((select2, i) => el9("label", { class: "proof-field" }, [el9("span", { text: `מקור ${i + 1}` }), el9("span", { class: "argument-source-pair" }, [select2, row.sourcePreviews[i]])]));
-      labels.forEach((label2) => label2.hidden = true);
+      const labels2 = row.sources.map((select2, i) => el9("label", { class: "proof-field" }, [el9("span", { text: `מקור ${i + 1}` }), el9("span", { class: "argument-source-pair" }, [select2, row.sourcePreviews[i]])]));
+      labels2.forEach((label2) => label2.hidden = true);
       const reminder = el9("details", { class: "argument-rule-help" });
       reminder.hidden = true;
       row.rule.addEventListener("change", () => {
         clearResults(rows2.indexOf(row));
         const rewrite = row.rule.value.startsWith("eq:");
-        labels.forEach((label2, i) => label2.hidden = !row.rule.value || i >= sourceCount(row.rule.value));
+        labels2.forEach((label2, i) => label2.hidden = !row.rule.value || i >= sourceCount(row.rule.value));
         row.replacements.activate(row.rule.value === "eq:replacements");
         reminder.replaceChildren(el9("summary", { text: "הכלל בכתיבה פורמלית" }));
         reminder.hidden = !row.rule.value || rewrite;
@@ -6017,7 +6087,7 @@
         row.legend,
         el9("label", { class: "proof-field" }, [el9("span", { text: "לפי איזה כלל?" }), row.rule]),
         reminder,
-        ...labels,
+        ...labels2,
         row.replacements.box,
         row.hint.box,
         el9("label", { class: "proof-field" }, [el9("span", { text: "המסקנה לפי הכלל והמקורות שבחרתם" }), row.input]),
@@ -6483,17 +6553,17 @@
       level: "lecture-robot",
       allowCases: true,
       premises: ["A <-> (A & B)", "B <-> (A & B)"],
-      hints: ["אפשר לחלק לפי A ו־¬A. בכל מקרה נסו להוכיח A ↔ B.", "מתוך ההנחה A וכלל האי של אלון מסיקים A ∧ B.", "מתוך ¬A מסיקים שהאמירה A ∧ B שקרית. מה נובע מכך על בתיה? סגרו כל מקרה כגרירה לפני איחוד המקרים."],
+      hints: ["אפשר לחלק לפי A ו־¬A. בכל מקרה נסו להוכיח A ↔ B.", "מתוך ההנחה A וכלל האי של אלון מסיקים A ∧ B.", "מתוך ¬A מסיקים שהאמירה A ∧ B שקרית. מה נובע מכך על בתיה? סיימו כל מקרה במסקנה A ↔ B, ואז אחדו את המקרים."],
       model: [
         { formula: "A", rule: "assume", refs: [] },
         { formula: "A & B", rule: "iff-use", refs: [1, 3] },
         { formula: "A <-> B", rule: "table", refs: [4] },
-        { formula: "A -> (A <-> B)", rule: "conditional", refs: [3, 5] },
+        { formula: "A <-> B", rule: "case-close", refs: [3, 5] },
         { formula: "!A", rule: "assume", refs: [] },
         { formula: "!(A & B)", rule: "iff-use", refs: [1, 7] },
         { formula: "!B", rule: "iff-use", refs: [2, 8] },
         { formula: "A <-> B", rule: "table", refs: [7, 9] },
-        { formula: "!A -> (A <-> B)", rule: "conditional", refs: [7, 10] },
+        { formula: "A <-> B", rule: "case-close", refs: [7, 10] },
         { formula: "A <-> B", rule: "cases", refs: [6, 11] }
       ]
     },
@@ -6749,25 +6819,25 @@
     function disclosure(container, list, label2, chapter = false) {
       const id = `toc-branch-${controls.length}`;
       list.id = list.id || id;
-      const button9 = document.createElement("button");
-      button9.type = "button";
-      button9.className = chapter ? "toc-chapter-toggle" : "toc-branch-toggle";
-      button9.setAttribute("aria-controls", list.id);
-      button9.setAttribute("aria-expanded", "false");
+      const button10 = document.createElement("button");
+      button10.type = "button";
+      button10.className = chapter ? "toc-chapter-toggle" : "toc-branch-toggle";
+      button10.setAttribute("aria-controls", list.id);
+      button10.setAttribute("aria-expanded", "false");
       const arrow = document.createElement("span");
       arrow.className = "toc-disclosure-arrow";
       arrow.textContent = "◂";
       arrow.setAttribute("aria-hidden", "true");
-      button9.append(arrow);
+      button10.append(arrow);
       const set = (open) => {
         container.classList.toggle("toc-open", open);
-        button9.setAttribute("aria-expanded", String(open));
-        button9.setAttribute("aria-label", `${open ? "קיפול" : "פתיחה"}: ${label2}`);
+        button10.setAttribute("aria-expanded", String(open));
+        button10.setAttribute("aria-label", `${open ? "קיפול" : "פתיחה"}: ${label2}`);
       };
-      button9.addEventListener("click", () => set(button9.getAttribute("aria-expanded") !== "true"));
+      button10.addEventListener("click", () => set(button10.getAttribute("aria-expanded") !== "true"));
       set(false);
       controls.push({ list, set });
-      return button9;
+      return button10;
     }
     for (const link of sidebar.querySelectorAll(".sidebar-menu-container a.sidebar-link")) {
       const url = new URL(link.href), file = url.pathname.split("/").pop();
@@ -6777,7 +6847,7 @@
       const toc = isCurrent && currentToc ? currentToc : document.createElement("div");
       if (toc !== currentToc) {
         toc.innerHTML = chapter.html;
-        toc.querySelectorAll("[id]").forEach((el22) => el22.removeAttribute("id"));
+        toc.querySelectorAll("[id]").forEach((el23) => el23.removeAttribute("id"));
         toc.querySelectorAll("a").forEach((a) => {
           a.href = new URL(file + a.getAttribute("href"), location.href).href;
           a.removeAttribute("data-scroll-target");
@@ -6818,7 +6888,7 @@
     if (!Number.isInteger(given) || given < 1) return;
     box.dataset.lectureTableReady = "true";
     const cells = [];
-    const typeset2 = () => {
+    const typeset3 = () => {
       var _a, _b;
       return (_b = (_a = window.MathJax) == null ? void 0 : _a.typesetPromise) == null ? void 0 : _b.call(_a, [box]).catch(() => {
       });
@@ -6840,7 +6910,7 @@
           content.hidden = false;
           trigger.setAttribute("aria-expanded", "true");
           trigger.hidden = true;
-          typeset2();
+          typeset3();
         };
         trigger.addEventListener("click", () => {
           reveal();
@@ -6861,12 +6931,12 @@
         trigger.setAttribute("aria-expanded", "false");
       })]
     ]) {
-      const button9 = document.createElement("button");
-      button9.type = "button";
-      button9.className = "bk-btn bk-quiet";
-      button9.textContent = label2;
-      button9.addEventListener("click", action);
-      controls.append(button9);
+      const button10 = document.createElement("button");
+      button10.type = "button";
+      button10.className = "bk-btn bk-quiet";
+      button10.textContent = label2;
+      button10.addEventListener("click", action);
+      controls.append(button10);
     }
     box.append(controls);
   }
@@ -6900,7 +6970,7 @@
     const boxes = new Map([...main.querySelectorAll(".thmbox[id], .equivalence-law[id]")].map((n) => [n.id, n.cloneNode(true)]));
     const root = new URL("./", location.href), current = new URL(location.href);
     current.hash = "";
-    let loading, serial7 = 0, opened = [];
+    let loading, serial8 = 0, opened = [];
     const skip = (a) => a.matches(".anchorjs-link,.footnote-ref,.footnote-back,[download]") || !a.getAttribute("href") || a.getAttribute("href") === "#";
     function newTabLinks(container) {
       container.querySelectorAll("a[href]").forEach((a) => {
@@ -7003,7 +7073,7 @@
       }
       const panel = document.createElement("aside");
       panel.className = "xref-panel";
-      panel.id = `xref-preview-${++serial7}`;
+      panel.id = `xref-preview-${++serial8}`;
       panel.setAttribute("aria-label", "תוכן ההפניה");
       const head2 = document.createElement("div");
       head2.className = "xref-head";
@@ -7013,15 +7083,15 @@
       jump.target = "_blank";
       jump.rel = "noopener";
       jump.textContent = "פתיחת המקור בלשונית חדשה";
-      const button9 = document.createElement("button");
-      button9.className = "xref-close";
-      button9.type = "button";
-      button9.textContent = "סגירה";
+      const button10 = document.createElement("button");
+      button10.className = "xref-close";
+      button10.type = "button";
+      button10.textContent = "סגירה";
       const body2 = document.createElement("div");
       body2.className = "xref-body";
       body2.setAttribute("aria-live", "polite");
       body2.textContent = "טוען…";
-      head2.append(jump, button9);
+      head2.append(jump, button10);
       panel.append(head2, body2);
       let block = link.closest("p,li,td,th,dd,figcaption") || link.parentElement;
       if (block.matches("td,th")) block = block.closest("table");
@@ -7031,7 +7101,7 @@
       link.classList.add("xref-open");
       link.setAttribute("aria-expanded", "true");
       link.setAttribute("aria-controls", panel.id);
-      button9.addEventListener("click", () => close(entry, true));
+      button10.addEventListener("click", () => close(entry, true));
       try {
         let source = local;
         if (!source) {
@@ -7304,15 +7374,25 @@
   var node = (type, ...args) => ({ type, args });
   var same5 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   var neg3 = (a) => a.type === "not" ? a.args[0] : node("not", a);
+  var variableName = /^[a-z][a-z0-9_]{0,7}$/;
+  function parseBinder(value) {
+    if (typeof value !== "string") return value;
+    const text = value.trim();
+    if (variableName.test(text)) return { type: "name", name: text };
+    const pair = text.match(/^\(\s*([a-z][a-z0-9_]{0,7})\s*,\s*([a-z][a-z0-9_]{0,7})\s*\)$/);
+    if (pair && pair[1] !== pair[2]) return node("pair", ...pair.slice(1).map((name) => ({ type: "name", name })));
+    throw Error("בחרו שם לאיבר, למשל x, או שני שמות שונים לזוג סדור, למשל (a,b).");
+  }
+  var boundNames = (binder) => binder.type === "name" ? [binder.name] : binder.type === "pair" ? binder.args.map((a) => a.name) : [];
   function normalizeInput(s) {
-    return s.replace(/[\u2066-\u2069]/g, "").replace(/\\forall\b|\bforall\b/g, "∀").replace(/\\colon\b/g, ":").replace(/\\(?:subseteq|subset)\b|\bsubset(?:eq)?\b/g, "⊆").replace(/\\(?:supseteq|supset)\b|\bsupset(?:eq)?\b/g, "⊇").replace(/\\notin\b|\bnotin\b/g, "∉").replace(/\\in\b|\bin\b/g, "∈").replace(/\\cap\b|\bintersect\b/g, "∩").replace(/\\cup\b|\bunion\b/g, "∪").replace(/\\(?:setminus|smallsetminus)\b/g, "∖").replace(/\\(?:varnothing|emptyset)\b|\bempty\b|\{\s*\}/g, "∅").replace(/\\neg\b|\bnot\b|!/g, "¬").replace(/\\land\b|\band\b|&/g, "∧").replace(/\\lor\b|\bor\b|\|/g, "∨").replace(/<->|\\leftrightarrow\b/g, "↔").replace(/->|\\to\b/g, "→").replace(/\\triangle\b|Δ/g, "△").replace(/\\/g, "∖").replace(/\^c\b|\^\{c\}/g, "ᶜ");
+    return s.replace(/[\u2066-\u2069]/g, "").replace(/\\forall\b|\bforall\b/g, "∀").replace(/\\colon\b/g, ":").replace(/\\(?:subseteq|subset)\b|\bsubset(?:eq)?\b/g, "⊆").replace(/\\(?:supseteq|supset)\b|\bsupset(?:eq)?\b/g, "⊇").replace(/\\notin\b|\bnotin\b/g, "∉").replace(/\\in\b|\bin\b/g, "∈").replace(/\\cap\b|\bintersect\b/g, "∩").replace(/\\cup\b|\bunion\b/g, "∪").replace(/\\times\b|\b(?:cross|times|product)\b/g, "×").replace(/\\(?:setminus|smallsetminus)\b/g, "∖").replace(/\\(?:varnothing|emptyset)\b|\bempty\b|\{\s*\}/g, "∅").replace(/\\neg\b|\bnot\b|!/g, "¬").replace(/\\land\b|\band\b|&/g, "∧").replace(/\\lor\b|\bor\b|\|/g, "∨").replace(/<->|\\leftrightarrow\b/g, "↔").replace(/->|\\to\b/g, "→").replace(/\\triangle\b|Δ/g, "△").replace(/\\/g, "∖").replace(/\^c\b|\^\{c\}/g, "ᶜ");
   }
   function parseStatement(src, { preserveDirection = false } = {}) {
     if (typeof src !== "string") return src;
     if (src.length > 500) throw Error("הטענה ארוכה מדי. פצלו אותה לצעדים קצרים.");
     const s = normalizeInput(src), tokens2 = [];
     let pos = 0;
-    const re = /\s*([A-Za-z][A-Za-z0-9_]*|[∀:∈∉⊆⊈⊇⊉=≠∩∪∖△ᶜ∅¬∧∨→↔(){}])/y;
+    const re = /\s*([A-Za-z][A-Za-z0-9_]*|[∀:,∈∉⊆⊈⊇⊉=≠∩∪∖△×ᶜ∅¬∧∨→↔(){}])/y;
     while (pos < s.length) {
       if (!s.slice(pos).trim()) break;
       re.lastIndex = pos;
@@ -7329,7 +7409,11 @@
       const t = take();
       if (t === "(") {
         v = setExpr();
-        if (take() !== ")") throw Error("חסר סוגר ימני בביטוי הקבוצה.");
+        if (peek() === ",") {
+          take();
+          v = node("pair", v, setExpr());
+        }
+        if (take() !== ")") throw Error("חסר סוגר ימני. בזוג סדור כותבים בדיוק שני רכיבים.");
       } else if (t === "∅") v = node("empty");
       else if (t === "{") {
         v = node("singleton", term());
@@ -7347,11 +7431,19 @@
       depth--;
       return v;
     }
-    function meet() {
+    function product() {
       let a = term();
+      while (peek() === "×") {
+        take();
+        a = node("product", a, term());
+      }
+      return a;
+    }
+    function meet() {
+      let a = product();
       while (["∩", "∖"].includes(peek())) {
         const t = take();
-        a = node(t === "∩" ? "intersection" : "difference", a, term());
+        a = node(t === "∩" ? "intersection" : "difference", a, product());
       }
       return a;
     }
@@ -7366,12 +7458,19 @@
     function atom() {
       if (peek() === "∀") {
         take();
-        const variable = take();
-        if (!/^[a-z][a-z0-9_]{0,7}$/.test(variable || "")) throw Error("אחרי ∀ כתבו שם משתנה, למשל x.");
+        let variable = take();
+        if (variable === "(") {
+          const a = take();
+          if (take() !== ",") throw Error("בזוג סדור מפרידים בין שני השמות בפסיק.");
+          const b = take();
+          if (take() !== ")") throw Error("חסר סוגר בזוג הסדור.");
+          variable = `(${a},${b})`;
+        }
+        const binder = parseBinder(variable || "");
         if (take() !== "∈") throw Error("ציינו את התחום: למשל ∀x ∈ A (x ∈ B).");
         const domain = setExpr();
         if (peek() === ":") take();
-        return node("forall", { type: "name", name: variable }, domain, iff());
+        return node("forall", binder, domain, iff());
       }
       if (peek() === "¬") {
         take();
@@ -7420,10 +7519,11 @@
     if (i !== tokens2.length) throw Error("נשאר חלק שלא נקרא. השתמשו בסוגריים סביב טענות השייכות.");
     return result;
   }
-  var symbols2 = { intersection: "∩", union: "∪", difference: "∖", symmetric: "△", member: "∈", subset: "⊆", superset: "⊇", equal: "=", and: "∧", or: "∨", imp: "→", iff: "↔" };
+  var symbols2 = { intersection: "∩", union: "∪", difference: "∖", symmetric: "△", product: "×", member: "∈", subset: "⊆", superset: "⊇", equal: "=", and: "∧", or: "∨", imp: "→", iff: "↔" };
   function show2(n) {
     if (typeof n === "string") n = parseStatement(n);
     if (n.type === "name") return n.name;
+    if (n.type === "pair") return `(${n.args.map(show2).join(", ")})`;
     if (n.type === "forall") return `∀${show2(n.args[0])} ∈ ${show2(n.args[1])} (${show2(n.args[2])})`;
     if (n.type === "empty") return "∅";
     if (n.type === "true") return "T";
@@ -7435,12 +7535,12 @@
       const a = n.args[0], op = { member: "∉", subset: "⊈", superset: "⊉", equal: "≠" }[a.type];
       return op ? `${show2(a.args[0])} ${op} ${show2(a.args[1])}` : `¬(${show2(a)})`;
     }
-    if (["intersection", "union", "difference", "symmetric"].includes(n.type)) return n.args.map(wrapSet).join(` ${symbols2[n.type]} `);
+    if (["intersection", "union", "difference", "symmetric", "product"].includes(n.type)) return n.args.map(wrapSet).join(` ${symbols2[n.type]} `);
     if (["member", "subset", "superset", "equal"].includes(n.type)) return n.args.map(show2).join(` ${symbols2[n.type]} `);
     return n.args.map((a) => ["and", "or", "imp", "iff", "forall"].includes(a.type) ? `(${show2(a)})` : show2(a)).join(` ${symbols2[n.type]} `);
   }
   var showWritten = (s) => show2(parseStatement(s, { preserveDirection: true }));
-  var wrapSet = (n) => ["intersection", "union", "difference", "symmetric"].includes(n.type) ? `(${show2(n)})` : show2(n);
+  var wrapSet = (n) => ["intersection", "union", "difference", "symmetric", "product"].includes(n.type) ? `(${show2(n)})` : show2(n);
   function validateTypes(n, config) {
     const sets = new Set(config.sets || ["A", "B", "C", "U"]), objects = new Set(config.objects || ["x"]);
     const set = (t) => {
@@ -7453,21 +7553,25 @@
         object(t.args[0]);
         return;
       }
-      if (!["union", "intersection", "difference", "symmetric", "power", "complement"].includes(t.type)) throw Error("במקום הזה נדרש ביטוי של קבוצה.");
+      if (!["union", "intersection", "difference", "symmetric", "product", "power", "complement"].includes(t.type)) throw Error("במקום הזה נדרש ביטוי של קבוצה.");
       if (t.type === "complement" && config.explicitComplement && !config.universe) throw Error("בתרגיל הזה יש לציין את הקבוצה האוניברסלית של המשלים.");
       t.args.forEach(set);
     };
     const object = (t) => {
       if (t.type === "name" && objects.has(t.name)) return;
+      if (t.type === "pair") {
+        t.args.forEach(object);
+        return;
+      }
       set(t);
     };
     const formula4 = (t) => {
       if (t.type === "forall") {
         set(t.args[1]);
-        const name = t.args[0].name, had = objects.has(name);
-        objects.add(name);
+        const added = boundNames(t.args[0]).filter((name) => !objects.has(name));
+        added.forEach((name) => objects.add(name));
         formula4(t.args[2]);
-        if (!had) objects.delete(name);
+        added.forEach((name) => objects.delete(name));
       } else if (t.type === "member") {
         object(t.args[0]);
         set(t.args[1]);
@@ -7488,6 +7592,7 @@
       const [x, a] = t.args, m2 = (s) => node("member", x, s);
       if (a.type !== kind) return t;
       if (kind === "intersection") return node("and", m2(a.args[0]), m2(a.args[1]));
+      if (kind === "product" && x.type === "pair") return node("and", node("member", x.args[0], a.args[0]), node("member", x.args[1], a.args[1]));
       if (kind === "union") return node("or", m2(a.args[0]), m2(a.args[1]));
       if (kind === "difference") return node("and", m2(a.args[0]), node("not", m2(a.args[1])));
       if (kind === "symmetric") return node("or", node("and", m2(a.args[0]), node("not", m2(a.args[1]))), node("and", node("not", m2(a.args[0])), m2(a.args[1])));
@@ -7511,31 +7616,57 @@
   function alpha(n, bindings = /* @__PURE__ */ new Map(), depth = 0) {
     if (n.type === "name") return bindings.has(n.name) ? { ...n, name: bindings.get(n.name) } : n;
     if (n.type === "forall") {
-      const [v, d, b] = n.args, next = new Map(bindings), name = "@bound" + depth;
-      next.set(v.name, name);
-      return node("forall", { type: "name", name }, alpha(d, bindings, depth), alpha(b, next, depth + 1));
+      const [v, d, b] = n.args, next = new Map(bindings), variables2 = boundNames(v);
+      variables2.forEach((name, i) => next.set(name, "@bound" + (depth + i)));
+      return node("forall", alpha(v, next, depth), alpha(d, bindings, depth), alpha(b, next, depth + variables2.length));
     }
     return n.args ? { ...n, args: n.args.map((a) => alpha(a, bindings, depth)) } : n;
   }
   var equivalentShape = (a, b) => same5(canonical(alpha(a)), canonical(alpha(b)));
   function freeNames(n, bound = /* @__PURE__ */ new Set()) {
     if (n.type === "name") return bound.has(n.name) ? [] : [n.name];
-    if (n.type === "forall") return [...freeNames(n.args[1], bound), ...freeNames(n.args[2], /* @__PURE__ */ new Set([...bound, n.args[0].name]))];
+    if (n.type === "forall") return [...freeNames(n.args[1], bound), ...freeNames(n.args[2], /* @__PURE__ */ new Set([...bound, ...boundNames(n.args[0])]))];
     return (n.args || []).flatMap((a) => freeNames(a, bound));
   }
   function substituteName(n, from, to) {
-    if (n.type === "name") return n.name === from ? to : n;
+    return substituteMany(n, /* @__PURE__ */ new Map([[from, to]]));
+  }
+  function substituteMany(n, replacements) {
+    if (n.type === "name") return replacements.get(n.name) || n;
     if (n.type === "forall") {
-      const [v, d, b] = n.args;
-      if (v.name === from) return node("forall", v, substituteName(d, from, to), b);
-      if (to.type === "name" && v.name === to.name && freeNames(b).includes(from)) throw Error("ההצבה תגרום לערבוב משתנים. בחרו שם אחר.");
+      const [v, d, b] = n.args, variables2 = boundNames(v), inner = new Map(replacements);
+      variables2.forEach((name) => inner.delete(name));
+      for (const [from, to] of inner) if (freeNames(b).includes(from) && variables2.some((name) => freeNames(to).includes(name))) throw Error("ההצבה תגרום לערבוב משתנים. בחרו שם אחר.");
+      return node("forall", v, substituteMany(d, replacements), substituteMany(b, inner));
     }
-    return n.args ? { ...n, args: n.args.map((a) => substituteName(a, from, to)) } : n;
+    return n.args ? { ...n, args: n.args.map((a) => substituteMany(a, replacements)) } : n;
+  }
+  function substituteBinder(n, binder, value) {
+    if (binder.type === "name") return substituteName(n, binder.name, value);
+    if (binder.type !== "pair" || value.type !== "pair") throw Error("לטענה על זוגות סדורים יש להציב זוג סדור, למשל (a,b).");
+    return substituteMany(n, new Map(binder.args.map((v, i) => [v.name, value.args[i]])));
   }
   function expandSubset(n, variable = "x") {
     if (n.type !== "subset") throw Error("הפתיחה הזאת מיועדת לטענת הכלה.");
-    const x = { type: "name", name: variable };
+    const x = parseBinder(variable);
     return node("forall", x, n.args[0], node("member", x, n.args[1]));
+  }
+  function isPairDomain(domain, config = {}, seen = /* @__PURE__ */ new Set()) {
+    const key3 = JSON.stringify(domain);
+    if (seen.has(key3)) return false;
+    const next = new Set(seen);
+    next.add(key3);
+    if (domain.type === "product" || domain.type === "empty") return true;
+    if (domain.type === "singleton") return domain.args[0].type === "pair";
+    if (domain.type === "intersection") return domain.args.some((a) => isPairDomain(a, config, next));
+    if (domain.type === "difference") return isPairDomain(domain.args[0], config, next);
+    if (["union", "symmetric"].includes(domain.type)) return domain.args.every((a) => isPairDomain(a, config, next));
+    return (config.givens || []).some((text) => {
+      const given = parseStatement(text);
+      if (given.type === "subset" && same5(given.args[0], domain)) return isPairDomain(given.args[1], config, next);
+      if (given.type === "equal") return [given.args, [...given.args].reverse()].some(([a, b]) => same5(a, domain) && isPairDomain(b, config, next));
+      return false;
+    });
   }
   function propStrings(formulas) {
     const atoms = [];
@@ -7565,11 +7696,11 @@
     { id: "methods", label: "הנחות, מקרים וסתירה" }
   ];
   function setRuleCategory(id) {
-    if (["subset-definition", "intersection", "union", "difference", "complement", "empty", "power", "symmetric"].includes(id)) return "definitions";
+    if (["subset-definition", "intersection", "union", "difference", "complement", "empty", "power", "symmetric", "product"].includes(id)) return "definitions";
     if (id.startsWith("set-") || ["subset-use", "subset-negative", "equal-use", "subset-chain", "double-inclusion", "universe-member"].includes(id)) return "sets";
     if (id === "goal-chain" || id.startsWith("eq:")) return "equivalence";
     if (id === "forall-use") return "quantifiers";
-    if (["open-forall", "close-forall", "assume", "conditional", "raa", "cases"].includes(id)) return "methods";
+    if (["open-forall", "close-forall", "assume", "conditional", "raa", "case-close", "cases"].includes(id)) return "methods";
     if (["and-out", "and-in", "or-in", "or-out", "mp", "mt", "hs", "iff-use", "false"].includes(id)) return "inference";
     throw Error("Uncategorized set proof rule: " + id);
   }
@@ -7578,7 +7709,7 @@
     ["open-forall", "הנחה — יהי", 0, 0],
     ["close-forall", "סגירת הנחה — הכללה לכל איברי התחום", 2, 2],
     ["subset-definition", "הגדרת ההכלה — X⊆Y ⇔ ∀x∈X (x∈Y)", 1, 1],
-    ["forall-use", "שימוש בטענה לכל איבר — הצבה של איבר מן התחום", 2, 2],
+    ["forall-use", "שימוש בטענה לכל איבר — הצבה; ללא שייכות נתונה מתקבלת גרירה", 1, 2],
     ["universe-member", "התחום U — איבר בקבוצה הנדונה שייך גם ל־U", 1, 1],
     ["intersection", "הגדרת החיתוך — שייכות לשתי הקבוצות", 1, 2],
     ["union", "הגדרת האיחוד — שייכות לפחות לאחת הקבוצות", 1, 1],
@@ -7587,6 +7718,7 @@
     ["empty", "הקבוצה הריקה — אין בה איברים", 1, 1],
     ["power", "קבוצת החזקה — X ∈ P(Y) אם ורק אם X ⊆ Y", 1, 1],
     ["symmetric", "הפרש סימטרי — שייך בדיוק לאחת", 1, 1],
+    ["product", "הגדרת המכפלה הקרטזית — (a,b) ∈ A×B ⇔ a ∈ A וגם b ∈ B", 1, 2],
     ["subset-use", "שימוש בהכלה — x ∈ X ו־X ⊆ Y נותנים x ∈ Y", 2, 2],
     ["subset-negative", "שימוש בהכלה ובגרירה נגדית — x ∉ Y נותן x ∉ X", 2, 2],
     ["equal-use", "שימוש בשוויון — החלפת קבוצה בקבוצה שווה", 2, 2],
@@ -7604,7 +7736,8 @@
     ["false", "קבלת סתירה — P₁ ו־¬P₁ (או P₁ ∧ ¬P₁) נותנים F", 1, 2],
     ["conditional", "סגירת הנחה כגרירה — בהנחה P₁ הוכחנו P₂, לכן P₁ → P₂", 2, 2],
     ["raa", "סגירת הנחה בדרך השלילה — בהנחה P₁ הגענו ל־F, לכן ¬P₁", 2, 2],
-    ["cases", "סיום מקרים — שני ענפים המוכיחים אותה מסקנה", 2, 3],
+    ["case-close", "סיום מקרה — רישום המסקנה שהוכחה בהנחת המקרה", 2, 2],
+    ["cases", "איחוד מקרים — מסקנה משותפת ממקרים המכסים את האפשרויות", 2, 3],
     ["set-commute", "חילוף בקבוצות — החלפת סדר באיחוד או בחיתוך", 1, 1],
     ["set-associate", "קיבוץ בקבוצות — שינוי סוגריים באותה פעולה", 1, 1],
     ["set-distribute", "פילוג בקבוצות — חיתוך על איחוד, או איחוד על חיתוך", 1, 1],
@@ -7614,8 +7747,15 @@
     ...RULES.map((r) => ["eq:" + r.id, r.name + " — " + r.pairs.map((pair) => pair.map((s) => format(parse2(s)).replace(/\bA\b/g, "P₁").replace(/\bB\b/g, "P₂").replace(/\bC\b/g, "P₃")).join(" ≡ ")).join("; "), 1, 1])
   ].map(([id, label2, min, max]) => ({ id, label: label2, min, max }));
   var ruleById = (id) => SET_PROOF_RULES.find((r) => r.id === id);
-  var BASIC_RULES = ["open-forall", "close-forall", "subset-definition", "forall-use", "subset-use", "subset-negative", "equal-use", "subset-chain", "double-inclusion", "and-out", "and-in", "or-in", "or-out", "mp", "mt", "hs", "iff-use", "assume", "false", "conditional", "raa", "cases", ...RULES.map((r) => "eq:" + r.id)];
-  var definitions = ["intersection", "union", "difference", "complement", "empty", "power", "symmetric"];
+  var BASIC_RULES = ["open-forall", "close-forall", "subset-definition", "forall-use", "subset-use", "subset-negative", "equal-use", "subset-chain", "double-inclusion", "and-out", "and-in", "or-in", "or-out", "mp", "mt", "hs", "iff-use", "assume", "false", "conditional", "raa", "case-close", "cases", ...RULES.map((r) => "eq:" + r.id)];
+  var definitions = ["intersection", "union", "difference", "complement", "empty", "power", "symmetric", "product"];
+  function subsetExpansionMatches(subset2, quantified, config) {
+    if (subset2.type !== "subset" || quantified.type !== "forall") return false;
+    const binder = quantified.args[0];
+    if (boundNames(binder).some((name) => freeNames(subset2).includes(name))) return false;
+    if (binder.type === "pair" && !isPairDomain(subset2.args[0], config)) return false;
+    return equivalentShape(expandSubset(subset2, binder), quantified);
+  }
   var lawStrings = {
     "set-commute": [["J ∪ K", "K ∪ J"], ["J ∩ K", "K ∩ J"]],
     "set-associate": [["(J ∪ K) ∪ L", "J ∪ (K ∪ L)"], ["(J ∩ K) ∩ L", "J ∩ (K ∩ L)"]],
@@ -7682,11 +7822,19 @@
     return permutations(sources).some(([e, s]) => {
       if (e.type !== "equal") return false;
       for (const [a, b] of [e.args, [...e.args].reverse()]) {
-        if (equivalentShape(mapTree(s, (n) => same5(n, a) ? b : n), target)) return true;
-        const variants = (n) => {
-          const out = same5(n, a) ? [b] : [];
+        const safe = (bound) => ![...freeNames(a), ...freeNames(b)].some((name) => bound.has(name));
+        const childScope = (n, i, bound) => n.type === "forall" && i === 2 ? /* @__PURE__ */ new Set([...bound, ...boundNames(n.args[0])]) : bound;
+        const replaceAll = (n, bound = /* @__PURE__ */ new Set()) => {
+          if (same5(n, a) && safe(bound)) return b;
+          if (!n.args) return n;
+          return { ...n, args: n.args.map((c, i) => n.type === "forall" && i === 0 ? c : replaceAll(c, childScope(n, i, bound))) };
+        };
+        if (equivalentShape(replaceAll(s), target)) return true;
+        const variants = (n, bound = /* @__PURE__ */ new Set()) => {
+          const out = same5(n, a) && safe(bound) ? [b] : [];
           (n.args || []).forEach((child, i) => {
-            for (const v of variants(child)) {
+            if (n.type === "forall" && i === 0) return;
+            for (const v of variants(child, childScope(n, i, bound))) {
               const args = [...n.args];
               args[i] = v;
               out.push({ ...n, args });
@@ -7700,7 +7848,7 @@
     });
   }
   function checkLocal(rule, sources, target, config = {}) {
-    var _a;
+    var _a, _b;
     if (rule === "false") {
       if (target.type !== "false") return false;
       const facts = sources.flatMap((s) => {
@@ -7709,13 +7857,27 @@
       });
       return facts.some((a, i) => facts.slice(i + 1).some((b) => opposite3(a, b)));
     }
-    if (rule === "subset-definition") return permutations([sources[0], target]).some(([a, b]) => a.type === "subset" && b.type === "forall" && !freeNames(a).includes(b.args[0].name) && equivalentShape(expandSubset(a, b.args[0].name), b));
-    if (rule === "forall-use") return permutations(sources).some(([a, b]) => a.type === "forall" && b.type === "member" && same5(a.args[1], b.args[1]) && equivalentShape(substituteName(a.args[2], a.args[0].name, b.args[0]), target));
-    if (rule === "universe-member") return !!config.universe && sources[0].type === "member" && equivalentShape(target, node("member", sources[0].args[0], { type: "name", name: config.universe }));
+    if (rule === "subset-definition") return permutations([sources[0], target]).some(([a, b]) => subsetExpansionMatches(a, b, config));
+    if (rule === "forall-use" && sources.length === 1) {
+      const a = sources[0], membership2 = target.type === "imp" ? target.args[0] : null;
+      if (a.type !== "forall" || (membership2 == null ? void 0 : membership2.type) !== "member" || !same5(a.args[1], membership2.args[1])) return false;
+      if (a.args[0].type === "pair" && membership2.args[0].type !== "pair") return false;
+      return equivalentShape(substituteBinder(a.args[2], a.args[0], membership2.args[0]), target.args[1]);
+    }
+    if (rule === "forall-use") return permutations(sources).some(([a, b]) => {
+      if (a.type !== "forall" || b.type !== "member" || !same5(a.args[1], b.args[1])) return false;
+      if (a.args[0].type === "pair" && b.args[0].type !== "pair") return false;
+      return equivalentShape(substituteBinder(a.args[2], a.args[0], b.args[0]), target);
+    });
+    if (rule === "universe-member") {
+      const source = sources[0], object = source.type === "member" ? source.args[0] : null;
+      const ambientSet = (n) => n.type === "name" || n.type === "empty" || ["union", "intersection", "difference", "symmetric", "complement"].includes(n.type) && n.args.every(ambientSet);
+      return !!config.universe && (object == null ? void 0 : object.type) === "name" && !((_a = config.sets) == null ? void 0 : _a.includes(object.name)) && ambientSet(source.args[1]) && equivalentShape(target, node("member", object, { type: "name", name: config.universe }));
+    }
     if (laws[rule]) return setLawApplies(rule, sources[0], target);
     if (definitions.includes(rule)) {
       if (!definitionCheck(rule, sources, target, config)) return false;
-      if (((_a = config.explicitDefinitions) == null ? void 0 : _a.includes(rule)) && (sources.length !== 1 || !definitionCheck(rule, [target], sources[0], config))) return false;
+      if (((_b = config.explicitDefinitions) == null ? void 0 : _b.includes(rule)) && (sources.length !== 1 || !definitionCheck(rule, [target], sources[0], config))) return false;
       if (config.mode !== "equivalence") return true;
       const givens = (config.givens || []).map(parseStatement), main = sources.filter((s) => !givens.some((g) => equivalentShape(g, s))), facts = sources.filter((s) => givens.some((g) => equivalentShape(g, s)));
       return main.length === 1 && definitionCheck(rule, [target, ...facts], main[0], config);
@@ -7747,7 +7909,7 @@
       const walk = (a, b) => {
         var _a, _b, _c;
         if (same5(a, b)) return true;
-        if (permutations([a, b]).some(([p, q]) => p.type === "subset" && q.type === "forall" && !freeNames(p).includes(q.args[0].name) && equivalentShape(expandSubset(p, q.args[0].name), q))) return true;
+        if (permutations([a, b]).some(([p, q]) => subsetExpansionMatches(p, q, config))) return true;
         return a.type === b.type && ((_a = a.args) == null ? void 0 : _a.length) === ((_b = b.args) == null ? void 0 : _b.length) && !!((_c = a.args) == null ? void 0 : _c.length) && a.args.every((n, i) => walk(n, b.args[i]));
       };
       return !same5(before, after) && walk(before, after);
@@ -7767,7 +7929,8 @@
       return (!same5(a, before) || !same5(b, after)) && !same5(before, after) && equivalentShape(a, b);
     }
     if (rule.startsWith("eq:") && before.type === "forall" && after.type === "forall" && same5(before.args[1], after.args[1])) {
-      const body2 = substituteName(after.args[2], after.args[0].name, before.args[0]);
+      if (before.args[0].type !== after.args[0].type) return false;
+      const body2 = substituteBinder(after.args[2], after.args[0], before.args[0]);
       return checkSetEquivalence(rule, before.args[2], body2, config);
     }
     return checkLocal(rule, [before], after, { ...config, mode: "equivalence" });
@@ -7782,10 +7945,11 @@
       }
       if (rule === "subset-definition") {
         if (n.type === "subset") {
-          const variable = ["x", "y", "z", "x1"].find((v) => !freeNames(n).includes(v));
+          const preferred = config.pairVariable && isPairDomain(n.args[0], config) ? config.pairVariable : null;
+          const variable = [preferred, "x", "y", "z", "x1"].filter(Boolean).find((v) => !boundNames(parseBinder(v)).some((name) => freeNames(n).includes(name)));
           if (variable) out.push(expandSubset(n, variable));
         }
-        if (n.type === "forall" && n.args[2].type === "member" && same5(n.args[0], n.args[2].args[0]) && !freeNames(n.args[2].args[1]).includes(n.args[0].name)) out.push(node("subset", n.args[1], n.args[2].args[1]));
+        if (n.type === "forall" && n.args[2].type === "member" && same5(n.args[0], n.args[2].args[0]) && !boundNames(n.args[0]).some((name) => freeNames(n.args[2].args[1]).includes(name))) out.push(node("subset", n.args[1], n.args[2].args[1]));
       }
       if (rule.startsWith("eq:") && ["not", "and", "or", "imp", "iff", "true", "false"].includes(n.type)) {
         const { strings, atoms } = propStrings([n]);
@@ -7833,10 +7997,10 @@
   }
   var visible = (scope, stack) => scope.every((id, i) => stack[i] === id);
   function checkSetProof(config, steps) {
-    var _a, _b, _c, _d;
+    var _a, _b, _c, _d, _e;
     const rows2 = [], stack = [], frames = [];
     let error = null;
-    const parse3 = (s) => validateTypes(parseStatement(s), { ...config, objects: [...config.objects || ["x"], ...frames.filter((f) => f.kind === "forall").map((f) => f.variable)] });
+    const parse3 = (s) => validateTypes(parseStatement(s), { ...config, objects: [...config.objects || ["x"], ...frames.filter((f) => f.kind === "forall").flatMap((f) => f.variables || [f.variable])] });
     const goal = parse3(config.goal), rootGoal = { original: goal, current: goal, changes: [] };
     const goalOwner = () => {
       var _a2;
@@ -7855,17 +8019,23 @@
           if (step2.rule !== "open-forall") throw Error("לפתיחת ״יהי״ בחרו בכלל פתיחת ההנחה.");
           const owner = goalOwner().current;
           const text = (step2.assumption || "").trim().replace(/^יהי\s+/, "").trim();
-          const bare = /^[a-z][a-z0-9_]{0,7}$/.test(text);
+          let bare = false;
+          try {
+            parseBinder(text);
+            bare = true;
+          } catch {
+          }
           const membership2 = bare ? null : parseStatement(text);
-          if (!bare && (membership2.type !== "member" || membership2.args[0].type !== "name")) throw Error("כתבו שייכות אחרי ״יהי״, למשל x ∈ A.");
-          const variable = bare ? text : membership2.args[0].name;
-          const quantified = owner.type === "subset" ? expandSubset(owner, variable) : owner;
+          if (!bare && (membership2.type !== "member" || !["name", "pair"].includes(membership2.args[0].type))) throw Error("כתבו שייכות אחרי ״יהי״, למשל x ∈ A או (a,b) ∈ R.");
+          const binder = parseBinder(bare ? text : show2(membership2.args[0])), variable = show2(binder), variables2 = boundNames(binder);
+          const quantified = owner.type === "subset" ? expandSubset(owner, binder) : owner;
           if (quantified.type !== "forall") throw Error("פתיחת ״יהי״ מתאימה כאן למטרת הכלה או לטענה לכל איברי תחום.");
-          const localConfig = { ...config, objects: [...config.objects || ["x"], ...frames.filter((f) => f.kind === "forall").map((f) => f.variable), variable] };
+          if (binder.type === "pair" && (owner.type === "subset" || quantified.args[0].type !== "pair") && !isPairDomain(quantified.args[1], config)) throw Error("כדי לבחור זוג סדור שרירותי צריך לדעת שכל איבר בתחום הוא זוג סדור. השתמשו בנתוני היחסים או בחרו איבר x.");
+          const localConfig = { ...config, objects: [...config.objects || ["x"], ...frames.filter((f) => f.kind === "forall").flatMap((f) => f.variables || [f.variable]), ...variables2] };
           if (membership2) validateTypes(membership2, localConfig);
           if (membership2 && !same5(membership2.args[1], quantified.args[1])) throw Error(`ההנחה צריכה להיות שייכות ל־⁦${show2(quantified.args[1])}⁩, התחום שבמטרה.`);
-          const x = { type: "name", name: variable }, body2 = substituteName(quantified.args[2], quantified.args[0].name, x);
-          const expected = bare ? node("imp", node("member", x, quantified.args[1]), body2) : body2;
+          const body2 = substituteBinder(quantified.args[2], quantified.args[0], binder);
+          const expected = bare ? node("imp", node("member", binder, quantified.args[1]), body2) : body2;
           if (!((_a = step2.formula) == null ? void 0 : _a.trim())) throw Error("כתבו גם מה נוכיח עבור האיבר הזה.");
           const local = validateTypes(parseStatement(step2.formula), localConfig);
           if (!equivalentShape(local, expected)) throw Error(`המטרה עבור האיבר שבחרתם היא ⁦${show2(expected)}⁩. אפשר לשנות את ניסוחה בצעד שקילות נפרד.`);
@@ -7873,7 +8043,7 @@
         }
         let target = parse3(step2.formula);
         const refs = step2.sources || [];
-        let declaration = false, opens = null, closes = null, goalLinks = [];
+        let declaration = false, opens = null, closes = null, caseBranch = null, goalLinks = [];
         if (restating) {
           if (refs.length) throw Error("ניסוח מחדש של מטרה אינו משתמש בה כנתון. בחרו כלל שקילות בלבד.");
           if (((_b = frames.at(-1)) == null ? void 0 : _b.kind) === "assume") throw Error("סגרו תחילה את ההנחה הפנימית, ואז שנו את ניסוח המטרה.");
@@ -7887,10 +8057,11 @@
         }
         if (refs.length < rule.min || refs.length > rule.max) throw Error(`לכלל הזה מציינים ${rule.min === rule.max ? rule.min : `${rule.min}–${rule.max}`} מקורות.`);
         const sources = refs.map((ref) => {
-          const r = ref === "R" ? rows2.find((r2) => !r2.goalOnly && !r2.declaration && !r2.scope.length && equivalentShape(r2.formula, goal)) : rows2.find((r2) => r2.id === ref);
+          const r = ref === "R" ? rows2.find((r2) => !r2.goalOnly && !r2.declaration && !r2.caseBranch && !r2.scope.length && equivalentShape(r2.formula, goal)) : rows2.find((r2) => r2.id === ref);
           if (ref === "R" && !r) throw Error("R היא עדיין המטרה בלבד. אפשר לצטט אותה רק אחרי שהוכחה בלי הנחות זמניות פתוחות.");
           if (!r) throw Error(`המקור ${ref} עדיין אינו קיים בהוכחה.`);
           if (r.goalOnly) throw Error("זהו ניסוח של המטרה, לא טענה שהוכחה. אי אפשר לצטט אותו כנתון.");
+          if (r.caseBranch && step2.rule !== "cases") throw Error("זוהי מסקנה של מקרה אחד בלבד. אי אפשר להשתמש בה כטענה כללית לפני איחוד המקרים.");
           if (r.declaration && step2.rule !== "close-forall") throw Error("מתן שם לאיבר אינו טענה שאפשר להשתמש בה כנתון.");
           if (!visible(r.scope, stack)) throw Error(`המקור ${ref} שייך לענף שנסגר. השתמשו במסקנה שהתקבלה בסגירתו.`);
           return r;
@@ -7905,18 +8076,22 @@
           } else if (!checkSetEquivalence(step2.rule, sources[0].formula, owner.original, config)) throw Error("הצעד שנבחר אינו שקול למטרה לפי הכלל הזה. בחרו כלל מתאים או הוסיפו מעבר ביניים.");
         } else if (step2.rule === "open-forall") {
           if (target.type !== "forall") throw Error("לפתיחת הוכחה לכל איבר, כתבו טענה מהצורה ∀x ∈ A (x ∈ B).");
-          const variable = step2.variable || target.args[0].name;
-          if (!/^[a-z][a-z0-9_]{0,7}$/.test(variable) || ((_c = config.sets) == null ? void 0 : _c.includes(variable))) throw Error("בחרו שם קצר לאיבר, למשל x או y.");
-          const forbidden = [goal, target, ...rows2.filter((r) => visible(r.scope, stack) && !r.declaration && !r.goalOnly).map((r) => r.formula)];
-          if (forbidden.some((n) => freeNames(n).includes(variable)) || frames.some((f) => f.variable === variable)) throw Error(`השם ${variable} כבר משמש באחת הטענות הפתוחות. בחרו שם חדש לאיבר הכלשהו.`);
-          const x = { type: "name", name: variable }, membership2 = node("member", x, target.args[1]), body2 = substituteName(target.args[2], target.args[0].name, x);
+          const binder = parseBinder(step2.variable || show2(target.args[0])), variable = show2(binder), variables2 = boundNames(binder);
+          if (variables2.some((v) => {
+            var _a2;
+            return (_a2 = config.sets) == null ? void 0 : _a2.includes(v);
+          })) throw Error("בחרו שמות לאיברים שאינם משמשים כשמות קבוצות.");
+          if (binder.type === "pair" && target.args[0].type !== "pair" && !isPairDomain(target.args[1], config)) throw Error("לא ידוע שכל איברי התחום הם זוגות סדורים. אי אפשר להוכיח טענה על כל האיברים באמצעות זוגות בלבד.");
+          const forbidden = [goal, target, ...rows2.filter((r) => visible(r.scope, stack) && !r.declaration && !r.goalOnly).flatMap((r) => r.caseBranch ? [r.formula, r.caseBranch.assumption] : [r.formula])];
+          if (forbidden.some((n) => variables2.some((v) => freeNames(n).includes(v))) || frames.some((f) => (f.variables || [f.variable]).some((v) => variables2.includes(v)))) throw Error(`השם ${variable} כבר משמש באחת הטענות הפתוחות. בחרו שמות חדשים לאיברים השרירותיים.`);
+          const membership2 = node("member", binder, target.args[1]), body2 = substituteBinder(target.args[2], target.args[0], binder);
           const conditional = step2.style === "conditional", innerGoal = conditional ? node("imp", membership2, body2) : body2;
-          opens = { id, kind: "forall", variable, quantified: target, innerGoal, goalState: { original: innerGoal, current: innerGoal, changes: [] }, style: conditional ? "conditional" : "member", membership: membership2 };
+          opens = { id, kind: "forall", variable, variables: variables2, quantified: target, innerGoal, goalState: { original: innerGoal, current: innerGoal, changes: [] }, style: conditional ? "conditional" : "member", membership: membership2 };
           frames.push(opens);
           stack.push(id);
           scope = [...stack];
           declaration = conditional;
-          target = conditional ? x : membership2;
+          target = conditional ? binder : membership2;
         } else if (step2.rule === "close-forall") {
           const frame = frames.at(-1);
           if ((frame == null ? void 0 : frame.kind) !== "forall") throw Error("סגרו תחילה את ההנחה הזמנית הפתוחה. לאחר מכן אפשר לסיים את ההוכחה לאיבר הכלשהו.");
@@ -7934,7 +8109,7 @@
           scope = [...stack];
         } else if (["conditional", "raa"].includes(step2.rule)) {
           const assumption = sources.find((s) => s.id === stack.at(-1)), result = sources.find((s) => s !== assumption) || assumption;
-          if (!assumption || ((_d = frames.at(-1)) == null ? void 0 : _d.kind) !== "assume") throw Error("כדי לסגור הנחה, ציינו את ההנחה הזמנית הפתוחה האחרונה ואת המסקנה שהגעתם אליה.");
+          if (!assumption || ((_c = frames.at(-1)) == null ? void 0 : _c.kind) !== "assume") throw Error("כדי לסגור הנחה, ציינו את ההנחה הזמנית הפתוחה האחרונה ואת המסקנה שהגעתם אליה.");
           const expected = step2.rule === "raa" ? neg3(assumption.formula) : node("imp", assumption.formula, result.formula);
           if (step2.rule === "raa" && result.formula.type !== "false") throw Error("לפני סגירה בדרך השלילה צריך להסיק סתירה (F).");
           if (step2.rule === "conditional" && result.formula.type === "false" && equivalentShape(neg3(assumption.formula), target)) throw Error("כדי להסיק את שלילת ההנחה לאחר סתירה, בחרו ״סגירת הנחה בדרך השלילה״. סגירה כגרירה נותנת רק גרירה אל F.");
@@ -7942,47 +8117,67 @@
           closes = stack.pop();
           frames.pop();
           scope = [...stack];
+        } else if (step2.rule === "case-close") {
+          const assumption = sources.find((s) => s.id === stack.at(-1)), result = sources.find((s) => s !== assumption) || assumption;
+          if (!assumption || ((_d = frames.at(-1)) == null ? void 0 : _d.kind) !== "assume") throw Error("לסיום מקרה צטטו את ההנחה הזמנית הפתוחה האחרונה ואת השורה שבה הוכחה מסקנת המקרה.");
+          if (result.declaration || !equivalentShape(result.formula, target)) throw Error(`המסקנה שהוכחה במקרה הזה היא ⁦${show2(result.formula)}⁩. סיום המקרה שומר על מסקנה זו; הוא אינו מוסיף גרירה ואינו משנה אותה.`);
+          caseBranch = { assumption: assumption.formula, opening: assumption.id };
+          closes = stack.pop();
+          frames.pop();
+          scope = [...stack];
         } else if (step2.rule === "cases") {
-          const forms2 = sources.map((s) => s.formula), imps = forms2.filter((s) => s.type === "imp");
-          if (imps.length !== 2 || !imps.every((s) => equivalentShape(s.args[1], target))) throw Error("נדרשים שני ענפים סגורים שמגיעים לאותה מסקנה. סגרו כל ענף כגרירה.");
-          const [p, q] = imps.map((s) => s.args[0]), disjunction = forms2.find((s) => s.type === "or");
-          if (forms2.length === 2 ? !opposite3(p, q) : !disjunction || !equivalentShape(disjunction, node("or", p, q))) throw Error("המקרים צריכים לכסות את האפשרויות: צטטו גם את טענת ה״או״, או השתמשו בטענה ובשלילתה.");
+          const branches = sources.filter((s) => s.caseBranch || s.formula.type === "imp");
+          if (branches.length !== 2) throw Error("לכלל איחוד המקרים צטטו שתי מסקנות של מקרים שהסתיימו, או שתי גרירות שכבר הוכחו.");
+          const conclusions = branches.map((s) => s.caseBranch ? s.formula : s.formula.args[1]);
+          if (!conclusions.every((q2) => equivalentShape(q2, target))) throw Error("איחוד המקרים נותן את המסקנה המשותפת שהוכחה בשניהם. שתי מסקנות המקרים והטענה בשורה הזאת חייבות להיות אותה טענה.");
+          const [p, q] = branches.map((s) => s.caseBranch ? s.caseBranch.assumption : s.formula.args[0]);
+          const remaining = sources.filter((s) => !branches.includes(s)), disjunction = (_e = remaining[0]) == null ? void 0 : _e.formula;
+          if (sources.length === 2 ? !opposite3(p, q) : remaining.length !== 1 || (disjunction == null ? void 0 : disjunction.type) !== "or" || !(equivalentShape(disjunction, node("or", p, q)) || equivalentShape(disjunction, node("or", q, p)))) throw Error("המקרים צריכים לכסות את האפשרויות: צטטו גם את טענת ה״או״ המתאימה, או השתמשו בטענה ובשלילתה.");
         } else if (step2.rule === "goal-chain") throw Error("בחרו בפעולה של קישור צעד למטרה.");
         else if (!checkLocal(step2.rule, sources.map((s) => s.formula), target, config)) {
-          const possible = config.rules.filter((r) => !["goal-chain", "open-forall", "close-forall", "assume", "conditional", "raa", "cases"].includes(r)).find((r) => {
+          const possible = config.rules.filter((r) => !["goal-chain", "open-forall", "close-forall", "assume", "conditional", "raa", "case-close", "cases"].includes(r)).find((r) => {
             const info = ruleById(r);
             return info && refs.length >= info.min && refs.length <= info.max && checkLocal(r, sources.map((s) => s.formula), target, config);
           });
           throw Error(possible ? `הטענה נובעת מן המקורות, אבל לפי כלל אחר: ${ruleById(possible).label}. שנו את הנימוק או הוסיפו צעד ביניים.` : `הכלל ״${rule.label.split(" — ")[0]}״ אינו נותן את הטענה הזאת מן המקורות שבחרתם. בדקו את כיוון ההכלה, השלילות והאיבר שעליו מדברים. אם דרושים שני כללים, כתבו צעד ביניים.`);
         }
-        rows2.push({ id, index: i, kind: step2.kind, goalLinks, formula: target, written: step2.rule === "open-forall" ? show2(target) : showWritten(step2.formula), scope, opens, closes, rule: step2.rule, sources: sources.map((s) => s.id), note: step2.note || "", assumption: step2.rule === "assume" || step2.rule === "open-forall" && !declaration, declaration, variable: step2.variable || void 0 });
+        rows2.push({ id, index: i, kind: step2.kind, goalLinks, formula: target, written: step2.rule === "open-forall" ? show2(target) : showWritten(step2.formula), scope, opens, closes, caseBranch, rule: step2.rule, sources: sources.map((s) => s.id), note: step2.note || "", assumption: step2.rule === "assume" || step2.rule === "open-forall" && !declaration, declaration, variable: step2.variable || void 0 });
       } catch (e) {
         error = { index: i, message: e.message };
         break;
       }
     }
-    const reached = !error && !stack.length && rows2.some((r) => !r.goalOnly && !r.declaration && !r.scope.length && equivalentShape(r.formula, goal));
+    const reached = !error && !stack.length && rows2.some((r) => !r.goalOnly && !r.declaration && !r.caseBranch && !r.scope.length && equivalentShape(r.formula, goal));
     return { ok: !error, error, rows: rows2, stack, frames, reached, rootGoal, currentGoal: goalOwner(), nextStep: stepNumber + 1, available: rows2.filter((r) => !r.goalOnly && visible(r.scope, stack)) };
   }
   function setStepHints(config, steps, rule, refs) {
     var _a;
     const state = checkSetProof(config, steps);
     if (!state.ok) return [];
-    const sources = refs.map((id) => {
-      var _a2;
-      return (_a2 = state.available.find((r) => r.id === id)) == null ? void 0 : _a2.formula;
-    });
-    if (sources.some((s) => !s)) return [];
+    const sourceRows = refs.map((id) => state.available.find((r) => r.id === id));
+    if (sourceRows.some((s) => !s)) return [];
+    const sources = sourceRows.map((r) => r.formula);
     const candidates = [];
     const add = (n) => {
       if (n) candidates.push(n);
     };
     if (rule === "false") add(node("false"));
+    if (rule === "case-close") sources.forEach(add);
+    if (rule === "cases") sourceRows.filter((r) => r.caseBranch || r.formula.type === "imp").forEach((r) => add(r.caseBranch ? r.formula : r.formula.args[1]));
     if (rule === "close-forall" && ((_a = state.frames.at(-1)) == null ? void 0 : _a.kind) === "forall") add(state.frames.at(-1).quantified);
     for (const s of sources) {
       if (rule === "subset-definition") {
-        if (s.type === "subset") add(expandSubset(s));
+        if (s.type === "subset") add(expandSubset(s, config.pairVariable && isPairDomain(s.args[0], config) ? config.pairVariable : "x"));
         if (s.type === "forall" && s.args[2].type === "member" && same5(s.args[0], s.args[2].args[0])) add(node("subset", s.args[1], s.args[2].args[1]));
+      }
+      if (rule === "forall-use" && s.type === "forall") {
+        const names = [...config.objects || ["x"], ...state.frames.filter((f) => f.kind === "forall").map((f) => f.variable)];
+        for (const name of [...new Set(names)]) try {
+          const binder = parseBinder(name);
+          if (s.args[0].type === "pair" && binder.type !== "pair") continue;
+          add(node("imp", node("member", binder, s.args[1]), substituteBinder(s.args[2], s.args[0], binder)));
+        } catch {
+        }
       }
       if (rule === "universe-member" && s.type === "member" && config.universe) add(node("member", s.args[0], { type: "name", name: config.universe }));
       if (definitions.includes(rule)) {
@@ -7998,7 +8193,7 @@
       for (const [p, q] of permutations(sources)) {
         if (p.type === "forall" && q.type === "member" && same5(p.args[1], q.args[1])) {
           try {
-            add(substituteName(p.args[2], p.args[0].name, q.args[0]));
+            add(substituteBinder(p.args[2], p.args[0], q.args[0]));
           } catch {
           }
         }
@@ -8035,8 +8230,54 @@
     complement: "x ∉ A ⇔ x ∈ Aᶜ",
     difference: "x ∈ (C ∖ D) ⇔ ((x ∈ C) ∧ (x ∉ D))",
     intersection: "x ∈ (C ∩ D) ⇔ ((x ∈ C) ∧ (x ∈ D))",
-    union: "x ∈ (C ∪ D) ⇔ ((x ∈ C) ∨ (x ∈ D))"
+    union: "x ∈ (C ∪ D) ⇔ ((x ∈ C) ∨ (x ∈ D))",
+    product: "(a, b) ∈ A × B ⇔ ((a ∈ A) ∧ (b ∈ B))"
   };
+  function proofStepNarrative(row, rows2 = []) {
+    var _a;
+    const sources = (row.sources || []).map((id) => rows2.find((r) => r.id === id)).filter(Boolean);
+    const formula4 = (r) => show2(r.formula), result = formula4(row), premises = sources.map(formula4).join(" וגם ");
+    const name = ((_a = ruleById(row.rule)) == null ? void 0 : _a.label.split(" — ")[0]) || "כלל ההיסק שנבחר";
+    let text;
+    if (row.given) text = `נתון כי ${result}.`;
+    else if (row.fixed) text = `נבחן את הטענה ${result}.`;
+    else if (row.goalOnly) text = `לפי ${name}, הטענה ${show2(row.previous)} שקולה לטענה ${result}. לכן מספיק להוכיח ${result}.`;
+    else if (row.rule === "open-forall") text = row.declaration ? `יהי ${result} איבר כלשהו בתחום הדיון. נוכיח ${show2(row.opens.innerGoal)}.` : `יהי ${result}. נוכיח ${show2(row.opens.innerGoal)}.`;
+    else if (row.rule === "assume") text = `נניח כי ${result}. זוהי הנחה זמנית, והמסקנות התלויות בה תקפות במסגרת ההנחה.`;
+    else if (row.caseBranch) text = `במקרה שבו ${show2(row.caseBranch.assumption)} הוכחנו ${result}. בכך הסתיים מקרה זה.`;
+    else if (row.rule === "cases") {
+      const branches = sources.filter((r) => r.caseBranch || r.formula.type === "imp");
+      const assumptions = branches.map((r) => show2(r.caseBranch ? r.caseBranch.assumption : r.formula.args[0]));
+      const disjunction = sources.find((r) => !branches.includes(r));
+      const cover = disjunction ? `ידוע כי ${formula4(disjunction)}, ולכן המקרים ${assumptions.join(" וכן ")} מכסים את האפשרויות.` : `המקרים ${assumptions.join(" וכן ")} הם טענה ושלילתה, ולכן מכסים את כל האפשרויות.`;
+      text = branches.every((r) => !r.caseBranch) ? `ידועות הגרירות ${branches.map(formula4).join(" וגם ")}. ${cover} לכן ${result}, לפי כלל איחוד המקרים.` : `${cover} בשני המקרים הוכחנו ${result}. לכן ${result}.`;
+    } else if (row.rule === "subset-use") {
+      const inclusion2 = sources.find((r) => r.formula.type === "subset"), member = sources.find((r) => r !== inclusion2);
+      text = `מכיוון ש־${formula4(inclusion2)}, כל איבר של ${show2(inclusion2.formula.args[0])} שייך ל־${show2(inclusion2.formula.args[1])}. בפרט, מן ${formula4(member)} נובע ${result}.`;
+    } else if (row.rule === "forall-use") {
+      const universal = sources.find((r) => r.formula.type === "forall"), member = sources.find((r) => r !== universal);
+      text = member ? `הטענה ${formula4(universal)} חלה על כל איברי ${show2(universal.formula.args[1])}. מכיוון ש־${formula4(member)}, מתקבל ${result}.` : `נציב בטענה ${formula4(universal)} את ${show2(row.formula.args[0].args[0])}. תנאי השייכות נשאר תנאי בגרירה: ${result}.`;
+    } else if (row.rule === "close-forall") {
+      const opening = sources.find((r) => {
+        var _a2;
+        return ((_a2 = r.opens) == null ? void 0 : _a2.kind) === "forall";
+      }), frame = opening == null ? void 0 : opening.opens;
+      text = frame ? `האיבר ${frame.variable} נבחר באופן שרירותי, והוכחנו עבורו ${show2(frame.innerGoal)}. לכן ${result}.` : `הוכחנו את הטענה לאיבר שרירותי בתחום. לכן ${result}.`;
+    } else if (row.rule === "conditional") {
+      const assumption = rows2.find((r) => r.id === row.closes);
+      text = `תחת ההנחה ${formula4(assumption)} הוכחנו ${show2(row.formula.args[1])}. לכן ${result}, ואפשר לסיים את ההנחה הזמנית.`;
+    } else if (row.rule === "raa") {
+      const assumption = rows2.find((r) => r.id === row.closes);
+      text = `ההנחה ${formula4(assumption)} הובילה לסתירה. לכן ${result}, ואפשר לסיים את ההנחה הזמנית.`;
+    } else if (row.rule === "false") text = `קיבלנו ${premises}. הטענה ושלילתה אינן יכולות להתקיים יחד, ולכן התקבלה סתירה.`;
+    else if (row.rule === "and-out") text = `הטענה ${premises} קובעת ששני התנאים מתקיימים. בפרט, ${result}.`;
+    else if (row.rule === "and-in") text = `הוכחנו ${premises}. לכן שני התנאים מתקיימים יחד: ${result}.`;
+    else if (row.rule === "mp") text = `מן ${premises} נובע ${result}, לפי כלל הניתוק.`;
+    else if (row.rule === "subset-definition") text = `לפי הגדרת ההכלה, הטענה ${premises} שקולה לטענה ${result}. לכן ${result}.`;
+    else if (row.rule === "goal-chain") text = `הוכחנו ${premises}. הטענה שקולה למטרה לפי הניסוחים שנבדקו, ולכן ${result}.`;
+    else text = `מן ${premises} מתקבל ${result}, לפי ${name}.`;
+    return readable(text);
+  }
   function setProofJustification(row) {
     var _a;
     if (row.given) return "הטענה נתונה בשאלה.";
@@ -8057,7 +8298,7 @@
     summary.setAttribute("aria-label", setProofJustification(row) + " לחצו לפירוט.");
     const content = el13("div");
     content.className = "set-proof-rule-content";
-    content.append(el13("p", rule.label));
+    content.append(el13("p", rule.label), el13("p", proofStepNarrative(row, rows2)));
     if (definitions2[row.rule]) content.append(math2(definitions2[row.rule]));
     if (row.rule === "difference") content.append(el13("p", "C ו־D מציינות כאן קבוצות כלשהן, גם כשהן ביטויים מורכבים. פתיחת ההגדרה נותנת את שני התנאים יחד. כדי להסיק אחד מהם בלבד משתמשים גם בהוצאת חלק מ״וגם״; אי־שייכות להפרש היא שלילת התנאי המלא."));
     if ((_a = row.sources) == null ? void 0 : _a.length) {
@@ -8099,11 +8340,23 @@
     };
   }
   var withComplement = { universe: "U", rules: [...defaults.rules, "complement"] };
+  var relationConfig = { sets: ["A", "B", "R", "S"], objects: ["x"], rules: [...defaults.rules, "product", "symmetric"], explicitDefinitions: ["product"], intro: "נוכיח שכל איבר x של הקבוצה המתקבלת שייך ל־A × B. בכך נראה שכל איבר שלה הוא זוג סדור עם רכיב ראשון ב־A ורכיב שני ב־B." };
+  var relationGivens = ["R ⊆ A × B", "S ⊆ A × B"];
+  var productSwapGivens = ["A × B = B × A", "a0 ∈ A", "b0 ∈ B"];
+  var productSwapConfig = { sets: ["A", "B"], objects: ["x", "a0", "b0"], rules: [...BASIC_RULES, "product"], explicitDefinitions: ["product"], intro: "מכיוון ששתי הקבוצות אינן ריקות, נבחר איברים קבועים a0 ∈ A ו־b0 ∈ B. אין מניחים שהם שווים. בהוכחת כל הכלה בוחרים איבר שרירותי נוסף, למשל x." };
   var SET_PROOFS = {
-    "relation-union": inclusion("איחוד יחסים", ["R ⊆ P", "S ⊆ P"], "R ∪ S", "P", "כאן P = A × B. פתחו שני מקרים לפי השייכות ל־R או ל־S. בכל מקרה השתמשו בהכלה המתאימה.", { sets: ["R", "S", "P"] }),
+    "product-commutation": { title: "שוויון קבוצות משוויון המכפלות בסדר הפוך", target: "A = B", hint: "להוכחת A ⊆ B, קחו x ∈ A וצרפו אליו את b0 ∈ B. השתמשו בשוויון המכפלות ובדקו לאיזו קבוצה שייך הרכיב הראשון. להכלה השנייה השתמשו ב־a0 ∈ A ובאיבר שרירותי של B.", parts: [
+      inc(productSwapGivens, "A", "B", { ...productSwapConfig, title: "ההכלה הראשונה" }),
+      inc(productSwapGivens, "B", "A", { ...productSwapConfig, title: "ההכלה השנייה" })
+    ] },
+    "relation-union": inclusion("איחוד יחסים", relationGivens, "R ∪ S", "A × B", "יהי x ∈ R ∪ S. לפי הגדרת האיחוד x ∈ R או x ∈ S. בכל מקרה, ההכלה הנתונה המתאימה נותנת x ∈ A × B.", relationConfig),
+    "relation-intersection": inclusion("חיתוך יחסים", relationGivens, "R ∩ S", "A × B", "איבר ששייך לחיתוך שייך בפרט ל־R. השתמשו בכך ש־R מוכל במכפלה A × B.", relationConfig),
+    "relation-difference": inclusion("הפרש יחסים", relationGivens, "R ∖ S", "A × B", "פתחו את הגדרת ההפרש. השייכות ל־R וההכלה הנתונה נותנות שייכות למכפלה.", relationConfig),
+    "relation-complement": inclusion("משלים יחס ביחס למכפלה", ["R ⊆ A × B"], "(A × B) ∖ R", "A × B", "לפי הגדרת ההפרש, כל איבר ב־(A × B) ∖ R כבר שייך למכפלה. המשלים כאן נלקח ביחס ל־A × B.", relationConfig),
+    "relation-symmetric-difference": inclusion("הפרש סימטרי של יחסים", relationGivens, "R △ S", "A × B", "איבר בהפרש הסימטרי שייך ל־R ולא ל־S, או ל־S ולא ל־R. בכל מקרה השתמשו בשייכות ובהכלה המתאימות.", relationConfig),
     "inclusion-chain": inclusion("שרשרת הכלות", ["A ⊆ B", "B ⊆ C"], "A", "C", "פתחו את הגדרת ההכלה במטרה. עקבו אחר איבר כלשהו באמצעות שתי ההכלות הנתונות."),
     "intersection-target": inclusion("שתי דרישות לאותו איבר", ["A ⊆ B", "A ⊆ C"], "A", "B ∩ C", "כדי להגיע לחיתוך, הראו בנפרד שייכות ל־B ול־C."),
-    "union-target": inclusion("שתי דרכים לאותה קבוצה", ["A ⊆ C", "B ⊆ C"], "A ∪ B", "C", "פתחו שני מקרים על פי השייכות לאיחוד. סגרו כל ענף כגרירה, ואז השתמשו בכלל המקרים."),
+    "union-target": inclusion("הכלת איחוד בקבוצה", ["A ⊆ C", "B ⊆ C"], "A ∪ B", "C", "לפי הגדרת האיחוד, x שייך ל־A או ל־B. בכל מקרה הוכיחו x ∈ C. סיימו כל מקרה עם אותה מסקנה, ואז הסיקו x ∈ C באיחוד המקרים. אפשר גם להשתמש בגרירות שמתקבלות מההכלות הנתונות."),
     "mixed-union": inclusion("וגם, ואז או", [], "A ∩ (B ∪ C)", "(A ∩ B) ∪ C", "פצלו את השייכות לחיתוך. מן השייכות לאיחוד מתקבלים שני מקרים."),
     "double-difference": equality("הפרש בתוך הפרש", [], "A ∖ (A ∖ B)", "A ∩ B", "פתחו את הגדרת ההפרש לתנאי השייכות המלא: שייכות לראשונה וגם אי־שייכות לשנייה. חילוץ אחד החלקים הוא צעד נפרד של הוצאת חלק מ״וגם״.", { explicitDefinitions: ["difference"] }),
     "proof-union": inclusion("מהאיחוד אל איחוד גדול יותר", ["A ⊆ B"], "A ∪ C", "B ∪ C", "בשני המקרים אפשר להגיע לאיחוד המבוקש, אך לאותו מקור אין תפקיד בשניהם."),
@@ -8137,12 +8390,15 @@
   // games/shared/set-proof-models.js
   var step = (rule, formula4, ...sources) => ({ rule, formula: formula4, sources });
   var MODELS = {
-    "relation-union": [[step("union", "(x ∈ R) ∨ (x ∈ S)", "S1"), step("assume", "x ∈ R"), step("subset-use", "x ∈ P", "G1", "S3"), step("conditional", "(x ∈ R) → (x ∈ P)", "S3", "S4"), step("assume", "x ∈ S"), step("subset-use", "x ∈ P", "G2", "S6"), step("conditional", "(x ∈ S) → (x ∈ P)", "S6", "S7"), step("cases", "x ∈ P", "S2", "S5", "S8")]],
+    "product-commutation": [
+      [step("and-in", "(x ∈ A) ∧ (b0 ∈ B)", "S1", "G3"), step("product", "(x,b0) ∈ A × B", "S2"), step("equal-use", "(x,b0) ∈ B × A", "G1", "S3"), step("product", "(x ∈ B) ∧ (b0 ∈ A)", "S4"), step("and-out", "x ∈ B", "S5")],
+      [step("and-in", "(a0 ∈ A) ∧ (x ∈ B)", "G2", "S1"), step("product", "(a0,x) ∈ A × B", "S2"), step("equal-use", "(a0,x) ∈ B × A", "G1", "S3"), step("product", "(a0 ∈ B) ∧ (x ∈ A)", "S4"), step("and-out", "x ∈ A", "S5")]
+    ],
     "inclusion-chain": [[step("subset-use", "x ∈ B", "G1", "S1"), step("subset-use", "x ∈ C", "G2", "S2")]],
     "hw-intersection": [[step("intersection", "x ∈ B", "G1"), step("subset-use", "x ∈ C", "G2", "S1"), step("intersection", "x ∈ A", "G1"), step("intersection", "x ∈ A ∩ C", "S2", "S3")]],
     "intersection-target": [[step("subset-use", "x ∈ B", "G1", "S1"), step("subset-use", "x ∈ C", "G2", "S1"), step("intersection", "x ∈ B ∩ C", "S2", "S3")]],
     "hw-union": [[step("intersection", "x ∈ A", "S1"), step("union", "x ∈ A ∪ C", "S2")]],
-    "union-target": [[step("union", "(x ∈ A) ∨ (x ∈ B)", "S1"), step("assume", "x ∈ A"), step("subset-use", "x ∈ C", "G1", "S3"), step("conditional", "(x ∈ A) → (x ∈ C)", "S3", "S4"), step("assume", "x ∈ B"), step("subset-use", "x ∈ C", "G2", "S6"), step("conditional", "(x ∈ B) → (x ∈ C)", "S6", "S7"), step("cases", "x ∈ C", "S2", "S5", "S8")]],
+    "union-target": [[step("union", "(x ∈ A) ∨ (x ∈ B)", "S1"), step("assume", "x ∈ A"), step("subset-use", "x ∈ C", "G1", "S3"), step("case-close", "x ∈ C", "S3", "S4"), step("assume", "x ∈ B"), step("subset-use", "x ∈ C", "G2", "S6"), step("case-close", "x ∈ C", "S6", "S7"), step("cases", "x ∈ C", "S2", "S5", "S8")]],
     "hw-difference": [[step("difference", "x ∈ C", "S1"), step("difference", "x ∉ B", "S1"), step("subset-negative", "x ∉ A", "G1", "S3"), step("difference", "x ∈ C ∖ A", "S2", "S4")]],
     "double-difference": [
       [
@@ -8150,10 +8406,11 @@
         step("and-out", "x ∈ A", "S2"),
         step("and-out", "x ∉ (A ∖ B)", "S2"),
         step("difference", "¬((x ∈ A) ∧ (x ∉ B))", "S4"),
-        step("eq:demorgan", "(x ∉ A) ∨ (x ∈ B)", "S5"),
-        step("or-out", "x ∈ B", "S6", "S3"),
-        step("and-in", "(x ∈ A) ∧ (x ∈ B)", "S3", "S7"),
-        step("intersection", "x ∈ A ∩ B", "S8")
+        step("eq:demorgan", "(x ∉ A) ∨ ¬¬(x ∈ B)", "S5"),
+        step("eq:double", "(x ∉ A) ∨ (x ∈ B)", "S6"),
+        step("or-out", "x ∈ B", "S7", "S3"),
+        step("and-in", "(x ∈ A) ∧ (x ∈ B)", "S3", "S8"),
+        step("intersection", "x ∈ A ∩ B", "S9")
       ],
       [
         step("intersection", "(x ∈ A) ∧ (x ∈ B)", "S1"),
@@ -8184,28 +8441,51 @@
     fn(add);
     return steps;
   }
+  MODELS["relation-union"] = [build((add) => {
+    const disj = add("union", "(x ∈ R) ∨ (x ∈ S)", "S1");
+    const r = add("assume", "x ∈ R"), p = add("subset-use", "x ∈ A × B", "G1", r), first = add("case-close", "x ∈ A × B", r, p);
+    const s = add("assume", "x ∈ S"), q = add("subset-use", "x ∈ A × B", "G2", s), second = add("case-close", "x ∈ A × B", s, q);
+    add("cases", "x ∈ A × B", disj, first, second);
+  })];
+  MODELS["relation-intersection"] = [build((add) => {
+    const r = add("intersection", "x ∈ R", "S1");
+    add("subset-use", "x ∈ A × B", "G1", r);
+  })];
+  MODELS["relation-difference"] = [build((add) => {
+    const r = add("difference", "x ∈ R", "S1");
+    add("subset-use", "x ∈ A × B", "G1", r);
+  })];
+  MODELS["relation-complement"] = [build((add) => {
+    add("difference", "x ∈ A × B", "S1");
+  })];
+  MODELS["relation-symmetric-difference"] = [build((add) => {
+    const disj = add("symmetric", "((x ∈ R) ∧ (x ∉ S)) ∨ ((x ∉ R) ∧ (x ∈ S))", "S1");
+    const r = add("assume", "(x ∈ R) ∧ (x ∉ S)"), inR = add("and-out", "x ∈ R", r), p = add("subset-use", "x ∈ A × B", "G1", inR), first = add("case-close", "x ∈ A × B", r, p);
+    const s = add("assume", "(x ∉ R) ∧ (x ∈ S)"), inS = add("and-out", "x ∈ S", s), q = add("subset-use", "x ∈ A × B", "G2", inS), second = add("case-close", "x ∈ A × B", s, q);
+    add("cases", "x ∈ A × B", disj, first, second);
+  })];
   MODELS["proof-union"] = [build((add) => {
     const disj = add("union", "(x ∈ A) ∨ (x ∈ C)", "S1");
-    const a = add("assume", "x ∈ A"), b = add("subset-use", "x ∈ B", "G1", a), c = add("union", "x ∈ B ∪ C", b), first = add("conditional", "(x ∈ A) → (x ∈ B ∪ C)", a, c);
-    const d = add("assume", "x ∈ C"), e = add("union", "x ∈ B ∪ C", d), second = add("conditional", "(x ∈ C) → (x ∈ B ∪ C)", d, e);
+    const a = add("assume", "x ∈ A"), b = add("subset-use", "x ∈ B", "G1", a), c = add("union", "x ∈ B ∪ C", b), first = add("case-close", "x ∈ B ∪ C", a, c);
+    const d = add("assume", "x ∈ C"), e = add("union", "x ∈ B ∪ C", d), second = add("case-close", "x ∈ B ∪ C", d, e);
     add("cases", "x ∈ B ∪ C", disj, first, second);
   })];
   MODELS["mixed-union"] = [build((add) => {
     const a = add("intersection", "x ∈ A", "S1"), bc = add("intersection", "x ∈ B ∪ C", "S1"), disj = add("union", "(x ∈ B) ∨ (x ∈ C)", bc);
-    const b = add("assume", "x ∈ B"), ab = add("intersection", "x ∈ A ∩ B", a, b), out = add("union", "x ∈ (A ∩ B) ∪ C", ab), first = add("conditional", "(x ∈ B) → (x ∈ (A ∩ B) ∪ C)", b, out);
-    const c = add("assume", "x ∈ C"), out2 = add("union", "x ∈ (A ∩ B) ∪ C", c), second = add("conditional", "(x ∈ C) → (x ∈ (A ∩ B) ∪ C)", c, out2);
+    const b = add("assume", "x ∈ B"), ab = add("intersection", "x ∈ A ∩ B", a, b), out = add("union", "x ∈ (A ∩ B) ∪ C", ab), first = add("case-close", "x ∈ (A ∩ B) ∪ C", b, out);
+    const c = add("assume", "x ∈ C"), out2 = add("union", "x ∈ (A ∩ B) ∪ C", c), second = add("case-close", "x ∈ (A ∩ B) ∪ C", c, out2);
     add("cases", "x ∈ (A ∩ B) ∪ C", disj, first, second);
   })];
   MODELS["hw-union-diff"] = [build((add) => {
     const ab = add("difference", "x ∈ A ∪ B", "S1"), nc = add("difference", "x ∉ C", "S1"), disj = add("union", "(x ∈ A) ∨ (x ∈ B)", ab);
-    const a = add("assume", "x ∈ A"), r = add("union", "x ∈ A ∪ (B ∖ C)", a), first = add("conditional", "(x ∈ A) → (x ∈ A ∪ (B ∖ C))", a, r);
-    const b = add("assume", "x ∈ B"), d = add("difference", "x ∈ B ∖ C", b, nc), r2 = add("union", "x ∈ A ∪ (B ∖ C)", d), second = add("conditional", "(x ∈ B) → (x ∈ A ∪ (B ∖ C))", b, r2);
+    const a = add("assume", "x ∈ A"), r = add("union", "x ∈ A ∪ (B ∖ C)", a), first = add("case-close", "x ∈ A ∪ (B ∖ C)", a, r);
+    const b = add("assume", "x ∈ B"), d = add("difference", "x ∈ B ∖ C", b, nc), r2 = add("union", "x ∈ A ∪ (B ∖ C)", d), second = add("case-close", "x ∈ A ∪ (B ∖ C)", b, r2);
     add("cases", "x ∈ A ∪ (B ∖ C)", disj, first, second);
   })];
   MODELS["hw-difference-cases"] = [build((add) => {
     const a = add("difference", "x ∈ A", "S1"), nc = add("difference", "x ∉ C", "S1");
-    const b = add("assume", "x ∈ B"), bc = add("difference", "x ∈ B ∖ C", b, nc), r = add("union", "x ∈ (A ∖ B) ∪ (B ∖ C)", bc), first = add("conditional", "(x ∈ B) → (x ∈ (A ∖ B) ∪ (B ∖ C))", b, r);
-    const nb = add("assume", "x ∉ B"), ab = add("difference", "x ∈ A ∖ B", a, nb), r2 = add("union", "x ∈ (A ∖ B) ∪ (B ∖ C)", ab), second = add("conditional", "(x ∉ B) → (x ∈ (A ∖ B) ∪ (B ∖ C))", nb, r2);
+    const b = add("assume", "x ∈ B"), bc = add("difference", "x ∈ B ∖ C", b, nc), r = add("union", "x ∈ (A ∖ B) ∪ (B ∖ C)", bc), first = add("case-close", "x ∈ (A ∖ B) ∪ (B ∖ C)", b, r);
+    const nb = add("assume", "x ∉ B"), ab = add("difference", "x ∈ A ∖ B", a, nb), r2 = add("union", "x ∈ (A ∖ B) ∪ (B ∖ C)", ab), second = add("case-close", "x ∈ (A ∖ B) ∪ (B ∖ C)", nb, r2);
     add("cases", "x ∈ (A ∖ B) ∪ (B ∖ C)", first, second);
   })];
   MODELS["hw-demorgan"] = [build((add) => {
@@ -8230,11 +8510,23 @@
     add("difference", "x ∈ (A ∖ B) ∖ C", ab, nc);
   })];
   MODELS["complement-inclusion"] = [build((add) => {
-    const a = add("assume", "x ∈ A"), b = add("subset-use", "x ∈ B", "G1", a), contradiction = add("false", "F", b, "S1");
+    const notB = add("complement", "x ∉ B", "S1");
+    const a = add("assume", "x ∈ A"), b = add("subset-use", "x ∈ B", "G1", a), contradiction = add("false", "F", b, notB);
     const na = add("raa", "x ∉ A", a, contradiction);
     add("complement", "x ∈ Aᶜ", na);
   })];
   function wrapInclusion(config, body2, variable = "x") {
+    if (config.pairVariable) {
+      const quantified2 = expandSubset(parseStatement(config.goal), config.pairVariable), components = show2(unfold(quantified2, "product"));
+      return [
+        { kind: "restate-goal", rule: "subset-definition", formula: show2(quantified2), sources: [] },
+        { kind: "restate-goal", rule: "product", formula: components, sources: [] },
+        { rule: "open-forall", formula: components, variable: config.pairVariable, style: "member", sources: [] },
+        ...body2,
+        step("close-forall", components, "S1", "S" + (body2.length + 1)),
+        { kind: "match-goal", target: "R", rule: "goal-chain", formula: config.goal, sources: ["S" + (body2.length + 2)] }
+      ];
+    }
     const quantified = show2(expandSubset(parseStatement(config.goal), variable));
     return [
       { rule: "open-forall", formula: quantified, variable, style: "member", sources: [] },
@@ -8253,6 +8545,79 @@
       step("intersection", "x ∈ Aᶜ ∩ Bᶜ", "S5")
     ]]
   };
+  var ALTERNATIVE_MODELS = {
+    "union-target": [{ id: "given-implications", title: "שימוש בגרירות ללא פתיחת מקרים", models: [build((add) => {
+      const either = add("union", "(x ∈ A) ∨ (x ∈ B)", "S1");
+      const allA = add("subset-definition", "∀t ∈ A (t ∈ C)", "G1"), fromA = add("forall-use", "(x ∈ A) → (x ∈ C)", allA);
+      const allB = add("subset-definition", "∀t ∈ B (t ∈ C)", "G2"), fromB = add("forall-use", "(x ∈ B) → (x ∈ C)", allB);
+      add("cases", "x ∈ C", either, fromA, fromB);
+    })] }, { id: "implications", title: "הגדרת ההכלה ושקילויות לוגיות", models: [build((add) => {
+      const either = add("union", "(x ∈ A) ∨ (x ∈ B)", "S1");
+      const allA = add("subset-definition", "∀t ∈ A (t ∈ C)", "G1"), fromA = add("forall-use", "(x ∈ A) → (x ∈ C)", allA);
+      const allB = add("subset-definition", "∀t ∈ B (t ∈ C)", "G2"), fromB = add("forall-use", "(x ∈ B) → (x ∈ C)", allB);
+      const both = add("and-in", "((x ∈ A) → (x ∈ C)) ∧ ((x ∈ B) → (x ∈ C))", fromA, fromB);
+      const ors = add("eq:implication", "((x ∉ A) ∨ (x ∈ C)) ∧ ((x ∉ B) ∨ (x ∈ C))", both);
+      const reordered = add("eq:commute", "((x ∈ C) ∨ (x ∉ A)) ∧ ((x ∈ C) ∨ (x ∉ B))", ors);
+      const factored = add("eq:distribute", "(x ∈ C) ∨ ((x ∉ A) ∧ (x ∉ B))", reordered);
+      const left = add("eq:commute", "((x ∉ A) ∧ (x ∉ B)) ∨ (x ∈ C)", factored);
+      const negated = add("eq:demorgan", "¬((x ∈ A) ∨ (x ∈ B)) ∨ (x ∈ C)", left);
+      const implication = add("eq:implication", "((x ∈ A) ∨ (x ∈ B)) → (x ∈ C)", negated);
+      add("mp", "x ∈ C", implication, either);
+    })] }],
+    "complement-inclusion": [{ id: "contrapositive", title: "שימוש בגרירה הנגדית", models: [build((add) => {
+      const notB = add("complement", "x ∉ B", "S1");
+      const all = add("subset-definition", "∀t ∈ A (t ∈ B)", "G1"), implication = add("forall-use", "(x ∈ A) → (x ∈ B)", all);
+      const contraposition = add("eq:contrapositive", "(x ∉ B) → (x ∉ A)", implication), notA = add("mp", "x ∉ A", contraposition, notB);
+      add("complement", "x ∈ Aᶜ", notA);
+    })] }, { id: "negated-complement", title: "הנחת אי־שייכות למשלים והגעה לסתירה", models: [build((add) => {
+      const notB = add("complement", "x ∉ B", "S1"), notComplement = add("assume", "x ∉ Aᶜ");
+      const doubleNegative = add("complement", "¬¬(x ∈ A)", notComplement), inA = add("eq:double", "x ∈ A", doubleNegative);
+      const all = add("subset-definition", "∀t ∈ A (t ∈ B)", "G1"), inB = add("forall-use", "x ∈ B", all, inA);
+      const contradiction = add("false", "F", inB, notB);
+      add("raa", "x ∈ Aᶜ", notComplement, contradiction);
+    })] }],
+    "hw-difference": [{ id: "contradiction", title: "הוכחה בדרך השלילה לאי־השייכות", models: [build((add) => {
+      const inC = add("difference", "x ∈ C", "S1"), notB = add("difference", "x ∉ B", "S1");
+      const inA = add("assume", "x ∈ A"), inB = add("subset-use", "x ∈ B", "G1", inA), contradiction = add("false", "F", inB, notB);
+      const notA = add("raa", "x ∉ A", inA, contradiction);
+      add("difference", "x ∈ C ∖ A", inC, notA);
+    })] }]
+  };
+  for (const [id, variants] of Object.entries(ALTERNATIVE_MODELS)) for (const variant of variants) {
+    variant.models = variant.models.map((body2, i) => SET_PROOFS[id].parts[i].flow === "goals" ? wrapInclusion(SET_PROOFS[id].parts[i], body2) : body2);
+  }
+  EQUIVALENCE_MODELS["double-difference"] = [[
+    step("difference", "(x ∈ A) ∧ ¬((x ∈ A) ∧ (x ∉ B))", "S1"),
+    step("eq:demorgan", "(x ∈ A) ∧ ((x ∉ A) ∨ ¬¬(x ∈ B))", "S2"),
+    step("eq:double", "(x ∈ A) ∧ ((x ∉ A) ∨ (x ∈ B))", "S3"),
+    step("eq:distribute", "((x ∈ A) ∧ (x ∉ A)) ∨ ((x ∈ A) ∧ (x ∈ B))", "S4"),
+    step("eq:contradiction", "F ∨ ((x ∈ A) ∧ (x ∈ B))", "S5"),
+    step("eq:identity", "(x ∈ A) ∧ (x ∈ B)", "S6"),
+    step("intersection", "x ∈ A ∩ B", "S7")
+  ]];
+  EQUIVALENCE_MODELS["hw-association"] = [[
+    step("difference", "((x ∈ A) ∧ (x ∉ B)) ∧ (x ∉ C)", "S1"),
+    step("eq:associate", "(x ∈ A) ∧ ((x ∉ B) ∧ (x ∉ C))", "S2"),
+    step("eq:demorgan", "(x ∈ A) ∧ ¬((x ∈ B) ∨ (x ∈ C))", "S3"),
+    step("union", "(x ∈ A) ∧ (x ∉ B ∪ C)", "S4"),
+    step("difference", "x ∈ A ∖ (B ∪ C)", "S5")
+  ]];
+  var defaultTitles = {
+    "union-target": "הוכחה לפי מקרים",
+    "relation-union": "הוכחה לפי מקרים",
+    "relation-symmetric-difference": "הוכחה לפי מקרים",
+    "mixed-union": "הוכחה לפי מקרים",
+    "proof-union": "הוכחה לפי מקרים",
+    "hw-union-diff": "הוכחה לפי מקרים",
+    "hw-difference-cases": "הוכחה לפי שייכות או אי־שייכות ל־B",
+    "complement-inclusion": "הוכחה בדרך השלילה לאי־השייכות",
+    "hw-difference": "שימוש בגרירה הנגדית"
+  };
+  function getSetProofVariants(id, method = "inclusions") {
+    const models = method === "equivalence" ? EQUIVALENCE_MODELS[id] : MODELS[id];
+    if (!models) return [];
+    return [{ id: "default", title: method === "equivalence" ? "שקילות של תנאי השייכות" : defaultTitles[id] || "הוכחה ישירה", models }, ...method === "equivalence" ? [] : ALTERNATIVE_MODELS[id] || []];
+  }
 
   // games/shared/set-proof-model-view.js
   var el14 = (tag, cls, text) => {
@@ -8273,63 +8638,78 @@
     let built = false;
     return { panel, build() {
       if (built) return;
+      const methods = exercise.defaultMethod === "equivalence" ? ["equivalence", "inclusions"] : ["inclusions", "equivalence"];
+      const solutions2 = methods.flatMap((method) => (method === "equivalence" && !exercise.equivalence ? [] : getSetProofVariants(id, method)).map((variant) => ({ ...variant, method, key: method + ":" + variant.id })));
+      if (!solutions2.length) throw Error("Missing model solutions: " + id);
       built = true;
-      panel.append(el14("h4", "set-model-heading", "פתרון לדוגמה"), el14("p", "set-model-intro", "זו דרך אפשרית אחת. גם דרך אחרת מתקבלת, כל עוד כל צעד מנומק והמטרה הוכחה."));
-      const equivalence = exercise.defaultMethod === "equivalence";
-      const parts2 = equivalence ? exercise.equivalence : exercise.parts, models = equivalence ? EQUIVALENCE_MODELS[id] : MODELS[id];
-      parts2.forEach((config, i) => {
-        var _a, _b;
-        const result = checkSetProof(config, models[i]);
-        if (!result.ok || !result.reached) throw Error(`Invalid model solution: ${id}/${i}: ${((_a = result.error) == null ? void 0 : _a.message) || "target not reached"}`);
-        const section = el14("section", "set-model-part");
-        if (parts2.length > 1) section.append(el14("h5", "", config.title || `חלק ${i + 1}`));
-        const target = el14("p", "set-model-target", "נראה ש־");
-        target.append(math3(showWritten(config.goal)));
-        section.append(target);
-        if (config.universe) section.append(el14("p", "set-model-intro", "כל המשלים נלקחים ביחס לאותו עולם דיון."));
-        if (config.mode === "equivalence") section.append(el14("p", "set-model-intro", "יהי x עצם שרירותי בעולם הדיון. כל שורה שקולה לשורה שלפניה; לכן השייכות לשתי הקבוצות שקולה לכל x."));
-        const blocks = /* @__PURE__ */ new Map();
-        for (const r of result.rows) {
-          const row = el14("div", "set-model-row"), label2 = el14("b", "set-proof-row-id", r.id);
-          label2.dir = "ltr";
-          const statement = el14("div", "set-model-statement");
-          if (r.rule === "open-forall") statement.append(document.createTextNode("יהי "));
-          else if (r.rule === "assume") statement.append(document.createTextNode("נניח ש־"));
-          if (config.mode === "equivalence" && !r.fixed && !r.given) statement.append(math3("⇔ "));
-          statement.append(math3(r.written || show2(r.formula)));
-          const reason = el14("div", "set-model-reason", setProofJustification(r));
-          if (!r.given && !r.fixed) {
-            const details = setProofRuleView(r, result.rows);
-            if (details) reason.replaceChildren(details);
-          }
-          if ((_b = r.sources) == null ? void 0 : _b.length) {
-            reason.title = r.sources.map((ref) => {
-              const source = result.rows.find((s) => s.id === ref);
-              return ref + ": " + show2(source.formula);
-            }).join("\n");
-          }
-          row.append(label2, statement, reason);
-          const parent = blocks.get(r.opens ? r.scope.at(-2) : r.scope.at(-1)) || section;
-          if (r.opens) {
-            const block = el14("div", "set-model-block");
-            block.append(row);
-            parent.append(block);
-            blocks.set(r.id, block);
-            if (r.opens.innerGoal) {
-              const local = el14("p", "set-proof-local-goal", "נוכיח ש־");
-              local.append(math3(show2(r.opens.innerGoal)));
-              block.append(local);
+      panel.append(el14("h4", "set-model-heading", solutions2.length > 1 ? "פתרונות לדוגמה" : "פתרון לדוגמה"), el14("p", "set-model-intro", "כל פתרון מציג דרך מנומקת. אפשר להוכיח גם בדרך אחרת באמצעות הכללים שנלמדו. בחירת פתרון כאן אינה משנה את ההוכחה שלכם."));
+      const choices3 = el14("div", "set-model-choices"), body2 = el14("div", "set-model-body");
+      choices3.setAttribute("role", "group");
+      choices3.setAttribute("aria-label", "בחירת פתרון לדוגמה");
+      const buttons = /* @__PURE__ */ new Map();
+      function draw(solution) {
+        body2.replaceChildren();
+        buttons.forEach((button10, key3) => button10.setAttribute("aria-pressed", String(key3 === solution.key)));
+        const equivalence = solution.method === "equivalence", parts2 = equivalence ? exercise.equivalence : exercise.parts;
+        body2.append(el14("h5", "set-model-method", solution.title));
+        parts2.forEach((config, i) => {
+          var _a;
+          const result = checkSetProof(config, solution.models[i]);
+          if (!result.ok || !result.reached) throw Error(`Invalid model solution: ${id}/${solution.key}/${i}: ${((_a = result.error) == null ? void 0 : _a.message) || "target not reached"}`);
+          const section = el14("section", "set-model-part");
+          if (parts2.length > 1) section.append(el14("h5", "", config.title || `חלק ${i + 1}`));
+          const target = el14("p", "set-model-target", "נראה ש־");
+          target.append(math3(showWritten(config.goal)));
+          section.append(target);
+          if (config.universe) section.append(el14("p", "set-model-intro", "כל המשלים נלקחים ביחס לאותו עולם דיון."));
+          if (config.mode === "equivalence") section.append(el14("p", "set-model-intro", "יהי x עצם שרירותי בעולם הדיון. נוכיח שתנאי השייכות לשתי הקבוצות שקולים באמצעות ההגדרות וחוקי השקילות."));
+          const blocks = /* @__PURE__ */ new Map();
+          for (const row of result.rows) {
+            const line = el14("div", "set-model-row" + (row.goalOnly ? " set-proof-goal-row" : "") + (row.caseBranch ? " set-proof-case-conclusion" : ""));
+            line.dataset.row = row.id;
+            const label2 = el14("b", "set-proof-row-id", row.id);
+            label2.dir = "ltr";
+            const statement = el14("p", "set-model-statement set-proof-prose", proofStepNarrative(row, result.rows));
+            line.append(label2, statement);
+            if (!row.given && !row.fixed) {
+              const reason = el14("div", "set-model-reason"), details = setProofRuleView(row, result.rows);
+              if (details) reason.append(details);
+              line.append(reason);
             }
-          } else parent.append(row);
+            const parent = blocks.get(row.caseBranch ? row.closes : row.opens ? row.scope.at(-2) : row.scope.at(-1)) || section;
+            if (row.opens) {
+              const block = el14("div", "set-model-block");
+              block.dataset.assumption = row.id;
+              block.append(line);
+              parent.append(block);
+              blocks.set(row.id, block);
+              if (row.opens.innerGoal) {
+                const local = el14("p", "set-proof-local-goal", "נוכיח ש־");
+                local.append(math3(show2(row.opens.innerGoal)));
+                block.append(local);
+              }
+            } else parent.append(line);
+          }
+          section.append(el14("p", "set-proof-qed", "מש״ל"));
+          body2.append(section);
+        });
+        if (parts2.length > 1 || equivalence) {
+          const final = el14("p", "set-model-target", equivalence ? "תנאי השייכות שקולים לכל x, ולכן " : parts2.length === 2 ? "הוכחנו את שתי ההכלות, ולכן " : "הוכחנו כל אחד מכיווני הטענה, ולכן ");
+          final.append(math3(exercise.target));
+          body2.append(final);
         }
-        section.append(el14("p", "set-proof-qed", "מש״ל"));
-        panel.append(section);
-      });
-      if (parts2.length > 1 || equivalence) {
-        const final = el14("p", "set-model-target", equivalence ? "תנאי השייכות שקולים לכל x, ולכן " : "קיבלנו את שני הכיוונים, ולכן ");
-        final.append(math3(exercise.target));
-        panel.append(final);
       }
+      for (const solution of solutions2) {
+        const button10 = el14("button", "bk-btn bk-quiet", solution.title);
+        button10.type = "button";
+        button10.dataset.solution = solution.key;
+        button10.addEventListener("click", () => draw(solution));
+        choices3.append(button10);
+        buttons.set(solution.key, button10);
+      }
+      if (solutions2.length > 1) panel.append(choices3);
+      panel.append(body2);
+      draw(solutions2[0]);
     } };
   }
 
@@ -8350,7 +8730,7 @@
     return b;
   };
   var formula3 = (s) => el15("span", { class: "set-proof-formula", dir: "ltr", text: s });
-  var mathLabel = (s) => s.replace(/[A-Za-z∀¬∈∉⊆⊇⊈⊉][A-Za-z0-9₀-₉∀¬∈∉⊆⊇⊈⊉∩∪∖ᶜ∅∧∨→↔≡=(){}: ,]*/g, (m2) => "⁦" + m2.trimEnd() + "⁩" + m2.slice(m2.trimEnd().length));
+  var mathLabel = (s) => s.replace(/[A-Za-z∀¬∈∉⊆⊇⊈⊉(][A-Za-z0-9₀-₉∀¬∈∉⊆⊇⊈⊉∩∪∖×△ᶜ∅∧∨→↔≡=(){}: ,]*/g, (m2) => "⁦" + m2.trimEnd() + "⁩" + m2.slice(m2.trimEnd().length));
   var rowText = (r) => r.written || show2(r.formula);
   var label = (text, input2) => el15("label", {}, [el15("span", { text }), input2]);
   function report(n, text, bad = false) {
@@ -8375,7 +8755,7 @@
         draft = null;
       }
     }
-    const help = el15("details", { class: "set-proof-help" }, [el15("summary", { text: "הוראות וסימנים" }), el15("p", { text: "כתבו טענה ונמקו אותה בעזרת כלל ומקורות. G מסמן נתון, S מסמן צעד, ו־R היא הטענה המבוקשת. היא מופיעה כמסקנה בסוף ההוכחה. לפני שהוכחה, אי אפשר להסתמך עליה כמקור." }), el15("p", { text: "אפשר לנסח מחדש את המטרה: כותבים נוסחה שקולה ובוחרים הגדרה או חוק שקילות. הניסוח נבדק ומוצג בהוכחה, אך אינו נוסף לנתונים. אפשר גם לבחור צעד שכבר הוכח ולהצדיק מדוע הוא שקול למטרה. רמזים מציעים ניסוחים שנבדקו; בזמן ההקלדה אפשר להשלים סימנים בעזרת Tab או Enter. בפעולה ״יהי״ כתבו למשל x ∈ A, ובשדה ״נוכיח״ כתבו מה רוצים להראות עבורו. זוהי הנחה זמנית; אין צורך לדעת שקיים איבר ב־A. אין לייחס ל־x תכונות נוספות שלא נובעות מההנחה ומהנתונים. לאחר שהוכחתם אותה, סוגרים את ההנחה ומסיקים טענה לכל איברי התחום. השם שנבחר אינו מציין איבר מסוים מתוך הנתונים. הצעדים שבתוך ההנחה נשארים גלויים לאחר הסגירה, אך מחוץ לה אפשר לצטט רק את המסקנה שהתקבלה בסגירה. אפשר גם להוכיח תחילה גרירה: מניחים שייכות, מסיקים את המסקנה וסוגרים את ההנחה." }), el15("p", { text: "אפשר להקליד forall, in, notin, subset, supset, intersect, union, not, and, or, ->; הם יומרו לסימנים. דוגמה: x in A. בהוכחה לפי מקרים פותחים הנחה זמנית, מסיקים מסקנה וסוגרים את ההנחה כגרירה. רק אז פותחים את הענף הבא." }), el15("p", { text: "הבודק מבין את הסימון המתמטי ואת הכללים המוצעים. כתבו את הטענה בשדה הנוסחה; ההערה המילולית מסייעת לקריאה, ואינה מחליפה נימוק מתמטי. כדאי לכתוב את ההוכחה גם על דף. לאחר הגעה ל־F, סגירה בדרך השלילה נותנת את שלילת ההנחה; סגירה כגרירה נותנת גרירה מן ההנחה אל F. אפשר לפתוח פתרון לדוגמה או להשוות אותו להוכחה שלכם בלי לשנות אותה." })]);
+    const help = el15("details", { class: "set-proof-help" }, [el15("summary", { text: "הוראות וסימנים" }), el15("p", { text: "כתבו טענה ונמקו אותה בעזרת כלל ומקורות. G מסמן נתון, S מסמן צעד, ו־R היא הטענה המבוקשת. היא מופיעה כמסקנה בסוף ההוכחה. לפני שהוכחה, אי אפשר להסתמך עליה כמקור." }), el15("p", { text: "אפשר לנסח מחדש את המטרה: כותבים נוסחה שקולה ובוחרים הגדרה או חוק שקילות. הניסוח נבדק ומוצג בהוכחה, אך אינו נוסף לנתונים. אפשר גם לבחור צעד שכבר הוכח ולהצדיק מדוע הוא שקול למטרה. רמזים מציעים ניסוחים שנבדקו; בזמן ההקלדה אפשר להשלים סימנים בעזרת Tab או Enter. בפעולה ״יהי״ כתבו למשל x ∈ A, ובשדה ״נוכיח״ כתבו מה רוצים להראות עבורו. זוהי הנחה זמנית; אין צורך לדעת שקיים איבר ב־A. אין לייחס ל־x תכונות נוספות שלא נובעות מההנחה ומהנתונים. לאחר שהוכחתם אותה, סוגרים את ההנחה ומסיקים טענה לכל איברי התחום. השם שנבחר אינו מציין איבר מסוים מתוך הנתונים. הצעדים שבתוך ההנחה נשארים גלויים לאחר הסגירה, אך מחוץ לה אפשר לצטט רק את המסקנה שהתקבלה בסגירה. אפשר גם להוכיח תחילה גרירה: מניחים שייכות, מסיקים את המסקנה וסוגרים את ההנחה." }), el15("p", { text: "אפשר להקליד forall, in, notin, subset, supset, intersect, union, not, and, or, ->; הם יומרו לסימנים. דוגמה: x in A. בהוכחה לפי מקרים מניחים את התנאי של המקרה הראשון ומוכיחים את המסקנה המבוקשת. בוחרים ״סיום מקרה״ ומשאירים את המסקנה בתוך המקרה. לאחר מכן מוכיחים אותה גם במקרה השני. ב״איחוד מקרים״ מצטטים את שני המקרים שהושלמו ואת טענת ה״או״ שמכסה את האפשרויות. אם המקרים הם טענה ושלילתה, די בשני המקרים. המסקנה המשותפת מתקבלת רק לאחר איחודם." }), el15("p", { text: "הבודק מבין את הסימון המתמטי ואת הכללים המוצעים. כתבו את הטענה בשדה הנוסחה; ההערה המילולית מסייעת לקריאה, ואינה מחליפה נימוק מתמטי. כדאי לכתוב את ההוכחה גם על דף. לאחר הגעה ל־F, סגירה בדרך השלילה נותנת את שלילת ההנחה; סגירה כגרירה נותנת גרירה מן ההנחה אל F. אפשר לפתוח פתרון לדוגמה או להשוות אותו להוכחה שלכם בלי לשנות אותה." })]);
     if (exercise.equivalence) {
       const method = el15("select", { "aria-label": "דרך ההוכחה" }, [el15("option", { value: "inclusions", text: "שתי הכלות" }), el15("option", { value: "equivalence", text: "שקילות של תנאי השייכות" })]);
       let current = exercise.defaultMethod || "inclusions";
@@ -8416,7 +8796,7 @@
     views.append(viewControls, panels);
     box.append(question, views, status);
     function render(focus = false) {
-      var _a, _b;
+      var _a, _b, _c;
       const config = parts2[active], state = states[active], checked = checkSetProof(config, state.steps);
       host.replaceChildren();
       if (parts2.length > 1) {
@@ -8435,7 +8815,7 @@
         host.append(tabs);
       }
       if (config.universe) host.append(el15("p", { class: "set-proof-intro", text: config.explicitComplement ? "המשלים נלקח ביחס ל־U. בתרגיל הזה מציינים במפורש גם שייכות ל־U." : "לפי הגדרת המשלים: x ∉ A ⇔ x ∈ Aᶜ. אפשר להשתמש בהגדרה בשני הכיוונים." }));
-      if (config.intro) host.append(el15("p", { class: "set-proof-intro", text: config.intro }));
+      if (config.intro) host.append(el15("p", { class: "set-proof-intro", text: mathLabel(config.intro) }));
       if (config.start) host.append(el15("p", {}, [el15("span", { text: "בחלק הזה נוכיח: " }), formula3(config.goal)]));
       const currentFrame = checked.frames.filter((f) => f.kind === "forall").at(-1);
       const chooseGoalRewrite = () => {
@@ -8446,13 +8826,13 @@
       if (!currentFrame) {
         const goal = el15("div", { class: "set-proof-current-goal" });
         goal.append(el15("span", { text: "המטרה בחלק הזה: " }), formula3(state.complete || !checked.rootGoal.changes.length ? showWritten(config.goal) : show2(checked.rootGoal.current)));
-        if (!state.complete) goal.append(button5("ניסוח שקול של המטרה", chooseGoalRewrite, "bk-btn bk-quiet"));
+        if (!state.complete && ((_a = checked.frames.at(-1)) == null ? void 0 : _a.kind) !== "assume") goal.append(button5("ניסוח שקול של המטרה", chooseGoalRewrite, "bk-btn bk-quiet"));
         host.append(goal);
       }
       const rows2 = el15("div", { class: "set-proof-rows", "aria-label": "ההוכחה שנכתבה" }), blocks = /* @__PURE__ */ new Map();
       checked.rows.forEach((r) => {
-        var _a2, _b2, _c;
-        const row = el15("div", { class: "set-proof-row" + (r.assumption ? " set-proof-assumption" : "") + (r.goalOnly ? " set-proof-goal-row" : ""), "data-row": r.id });
+        var _a2, _b2, _c2;
+        const row = el15("div", { class: "set-proof-row" + (r.assumption ? " set-proof-assumption" : "") + (r.goalOnly ? " set-proof-goal-row" : "") + (r.caseBranch ? " set-proof-case-conclusion" : ""), "data-row": r.id });
         row.style.setProperty("--proof-depth", 0);
         const reason = setProofJustification(r);
         const reasonNode = el15("div", { class: "set-proof-reason", text: reason });
@@ -8469,12 +8849,8 @@
             return id + ": " + rowText(source);
           }).join("\n");
         }
-        const finalRow = state.complete && parts2.length === 1 && !config.start && !r.given && !r.goalOnly && !r.scope.length && equivalentShape(r.formula, parseStatement(config.goal));
-        row.append(el15("b", { class: "set-proof-row-id", dir: "ltr", text: finalRow ? `R (${r.id})` : r.id }), r.rule === "open-forall" ? el15("span", { class: "set-proof-arbitrary" }, [
-          el15("span", { text: "יהי " }),
-          formula3(r.declaration ? r.opens.variable : rowText(r)),
-          ...r.declaration ? [el15("span", { text: "." })] : []
-        ]) : r.rule === "assume" ? el15("span", {}, [el15("span", { class: "set-proof-assume-word", text: "נניח ש־" }), formula3(rowText(r))]) : formula3(rowText(r)), reasonNode);
+        const finalRow = state.complete && parts2.length === 1 && !config.start && !r.given && !r.goalOnly && !r.caseBranch && !r.scope.length && equivalentShape(r.formula, parseStatement(config.goal));
+        row.append(el15("b", { class: "set-proof-row-id", dir: "ltr", text: finalRow ? `R (${r.id})` : r.id }), el15("p", { class: "set-proof-prose", text: proofStepNarrative(r, checked.rows) }), reasonNode);
         if (r.note) reasonNode.append(el15("span", { text: " — " + r.note }));
         if (!r.given && !r.fixed) {
           const index = r.index;
@@ -8486,7 +8862,7 @@
             render(true);
           }, "bk-btn bk-quiet"));
         }
-        const parentId = r.opens ? r.scope.at(-2) : r.scope.at(-1), parent = ((_c = blocks.get(parentId)) == null ? void 0 : _c.body) || rows2;
+        const parentId = r.caseBranch ? r.closes : r.opens ? r.scope.at(-2) : r.scope.at(-1), parent = ((_c2 = blocks.get(parentId)) == null ? void 0 : _c2.body) || rows2;
         if (r.opens) {
           const block = el15("section", { class: "set-proof-block", "data-assumption": r.id, "aria-label": "הנחה " + r.id, "data-state": "open" }), body2 = el15("div", { class: "set-proof-block-body" });
           block.append(row);
@@ -8516,7 +8892,7 @@
           return;
         }
         if (!result.reached && result.rootGoal.changes.length) {
-          const witness = result.available.find((r) => !r.scope.length && !r.declaration && equivalentShape(r.formula, result.rootGoal.current));
+          const witness = result.available.find((r) => !r.caseBranch && !r.scope.length && !r.declaration && equivalentShape(r.formula, result.rootGoal.current));
           if (witness) {
             const closing = { kind: "match-goal", target: "R", rule: "goal-chain", formula: config.goal, sources: [witness.id] };
             const verified = checkSetProof(config, [...state.steps, closing]);
@@ -8556,7 +8932,7 @@
           const info = ruleById(rule.value);
           if (!info || action.value === "restate-goal") return;
           for (let i = 0; i < (action.value === "match-goal" ? 1 : info.max); i++) {
-            const select2 = el15("select", { "aria-label": `מקור ${i + 1}` }, [el15("option", { value: "", text: i < info.min ? "בחרו מקור…" : "מקור נוסף, אם נדרש…" }), ...checked.available.filter((r) => !r.declaration || rule.value === "close-forall").map((r) => el15("option", { value: r.id, text: `${r.id}: ${rowText(r)}` }))]);
+            const select2 = el15("select", { "aria-label": `מקור ${i + 1}` }, [el15("option", { value: "", text: i < info.min ? "בחרו מקור…" : "מקור נוסף, אם נדרש…" }), ...checked.available.filter((r) => (!r.caseBranch || rule.value === "cases") && (!r.declaration || rule.value === "close-forall")).map((r) => el15("option", { value: r.id, text: mathLabel(`${r.id}: ${rowText(r)}${r.caseBranch ? " — מסקנת המקרה בלבד" : ""}`) }))]);
             select2.addEventListener("change", () => {
               hint.open = false;
               hintList.replaceChildren();
@@ -8566,6 +8942,8 @@
             sources.append(label(`מקור ${i + 1}${i >= info.min ? " (לא חובה)" : ""}`, select2));
           }
         }, syncAction = function() {
+          rewriteFrom.hidden = action.value !== "restate-goal";
+          if (!rewriteFrom.hidden) rewriteFrom.replaceChildren(el15("span", { text: "המטרה הנוכחית" + (checked.currentGoal.changes.length ? " (" + checked.currentGoal.changes.at(-1) + ")" : "") + ": " }), formula3(show2(checked.currentGoal.current)), el15("p", { text: "כתבו ניסוח שקול. אפשר לבצע כמה שינויים ברצף; כל שינוי חייב לשמור על מלוא הדרישה." }));
           assumptionField.hidden = action.value !== "let";
           if (assumptionField.hidden) assumptionKeys.hidden = true;
           rulePicker.hidden = action.value === "let";
@@ -8590,16 +8968,16 @@
             return;
           }
           state.steps.push(step2);
-          state.action = "step";
+          state.action = step2.kind === "restate-goal" ? "restate-goal" : "step";
           if (step2.rule === "open-forall") state.variable = step2.variable;
           editing = null;
           draft = null;
-          report(status, step2.kind === "restate-goal" ? "הניסוח שקול למטרה. כעת אפשר להוכיח אותו." : result.reached ? "הגעתם למטרה. אפשר לבקש בדיקת סיום." : "הצעד תקין. אפשר להמשיך.");
+          report(status, step2.kind === "restate-goal" ? "הניסוח שקול למטרה. אפשר להמשיך לשנות את המטרה, או לעבור להסקת צעדים מן הנתונים." : result.reached ? "הגעתם למטרה. אפשר לבקש בדיקת סיום." : "הצעד תקין. אפשר להמשיך.");
           render();
         };
         const pending = checked.frames.at(-1);
         if ((pending == null ? void 0 : pending.kind) === "assume") {
-          const contradiction = checked.available.find((r) => r.formula.type === "false");
+          const contradiction = checked.available.find((r) => !r.caseBranch && r.formula.type === "false");
           if (contradiction) {
             const assumed = checked.rows.find((r) => r.id === pending.id), conclusion = show2(neg3(assumed.formula));
             const close = button5("סגירת ההנחה בדרך השלילה", () => commit({ rule: "raa", formula: conclusion, sources: [pending.id, contradiction.id] }));
@@ -8607,7 +8985,7 @@
           }
         }
         if (currentFrame) {
-          const result = checked.available.find((r) => !r.declaration && (equivalentShape(r.formula, currentFrame.innerGoal) || equivalentShape(r.formula, currentFrame.goalState.current)));
+          const result = checked.available.find((r) => !r.caseBranch && !r.declaration && (equivalentShape(r.formula, currentFrame.innerGoal) || equivalentShape(r.formula, currentFrame.goalState.current)));
           const innerOpen = checked.frames.at(-1) !== currentFrame;
           const close = button5("סגירת ההנחה — הכללה", () => commit({ rule: "close-forall", formula: show2(currentFrame.quantified), sources: [currentFrame.id, result.id] }));
           close.disabled = !result || innerOpen;
@@ -8615,11 +8993,11 @@
           if (close.disabled) closing.append(el15("span", { text: innerOpen ? "סגרו תחילה את ההנחה הפנימית." : "אפשר לסגור לאחר הוכחת המטרה שבהנחה." }));
           blocks.get(currentFrame.id).body.append(closing);
         }
-        const form = el15("form", { class: "set-proof-input" }), stepNo = checked.nextStep;
+        const form = el15("form", { class: "set-proof-input", "aria-label": "הצעד הבא בהוכחה" }), stepNo = checked.nextStep;
         const action = el15("select", { "aria-label": "סוג הפעולה" }, [
           el15("option", { value: "step", text: "הסקת צעד" }),
           el15("option", { value: "let", text: "יהי — הנחה" }),
-          ...((_a = checked.frames.at(-1)) == null ? void 0 : _a.kind) === "assume" ? [] : [el15("option", { value: "restate-goal", text: "ניסוח שקול של המטרה" })],
+          ...((_b = checked.frames.at(-1)) == null ? void 0 : _b.kind) === "assume" ? [] : [el15("option", { value: "restate-goal", text: "ניסוח שקול של המטרה" })],
           el15("option", { value: "match-goal", text: "קישור צעד מוכח למטרה" })
         ]);
         action.value = (draft == null ? void 0 : draft.kind) || state.action || "step";
@@ -8636,12 +9014,12 @@
         drawRules();
         const sources = el15("div", { class: "set-proof-sources" }), input2 = el15("input", { type: "text", class: "bk-input", dir: "ltr", maxlength: "500", spellcheck: "false", autocomplete: "off", "aria-label": "הטענה בצעד החדש", placeholder: "x ∈ A" }), feedback = el15("p", { "aria-live": "polite", class: "bk-msg" });
         const note = el15("input", { type: "text", class: "bk-input", "aria-label": "הערה מילולית לא חובה", placeholder: "הערה במילים — לא חובה", maxlength: "250" });
-        const assumption = el15("input", { type: "text", class: "bk-input", dir: "ltr", maxlength: "200", autocomplete: "off", "aria-label": "יהי", placeholder: "x ∈ A" });
+        const assumption = el15("input", { type: "text", class: "bk-input", dir: "ltr", maxlength: "200", autocomplete: "off", "aria-label": "יהי", placeholder: config.pairVariable ? "(a,b) ∈ R" : "x ∈ A" });
         const assumptionField = label("יהי", assumption);
         const fields = el15("div", { class: "set-proof-writing" });
         const fieldKeys = (field) => {
           const panel = el15("div", { class: "set-proof-keyboard", role: "group", "aria-label": "סמלים לשדה הזה" });
-          for (const k of ["∀", "∈", "∉", "⊆", "⊇", "∩", "∪", "∖", "ᶜ", "∅", "¬", "∧", "∨", "→", "↔", "(", ")"]) {
+          for (const k of ["∀", "∈", "∉", "⊆", "⊇", "∩", "∪", "∖", ...config.rules.includes("product") ? ["×", ","] : [], ...config.rules.includes("symmetric") ? ["△"] : [], "ᶜ", "∅", "¬", "∧", "∨", "→", "↔", "(", ")"]) {
             const b = button5(k, () => {
               const a = field.selectionStart, z = field.selectionEnd;
               if (field.value.length - (z - a) + k.length > field.maxLength) return;
@@ -8664,9 +9042,10 @@
         const inputLabel = el15("span");
         fields.append(assumptionField, assumptionKeys, el15("label", {}, [inputLabel, input2]), keys, note);
         const stepTitle = el15("strong");
+        const rewriteFrom = el15("div", { class: "set-proof-rewrite-from" });
         const targetField = label("המטרה", targetChoice);
         const rulePicker = el15("div", { class: "set-proof-rule-picker" }, [label("תחום", category), label("כלל", rule)]);
-        form.append(stepTitle, label("פעולה", action), targetField, rulePicker, sources, fields);
+        form.append(stepTitle, label("פעולה", action), rewriteFrom, targetField, rulePicker, sources, fields);
         const refs = () => [...sources.querySelectorAll("select")].map((s) => s.value).filter(Boolean);
         category.addEventListener("change", () => {
           state.category = category.value;
@@ -8688,6 +9067,7 @@
           drawRules();
           drawSources();
           syncAction();
+          if (action.value === "restate-goal") input2.value = show2(checked.currentGoal.current);
           hint.open = false;
           hintList.replaceChildren();
           report(feedback, "");
@@ -8706,13 +9086,13 @@
           hintList.replaceChildren();
           if (action.value === "let") {
             const goal = checked.currentGoal.current;
-            const q = goal.type === "subset" ? expandSubset(goal) : goal;
+            const q = goal.type === "subset" ? expandSubset(goal, config.pairVariable || "x") : goal;
             if (q.type !== "forall") {
               hintList.append(el15("p", { text: "הפעולה מתאימה למטרת הכלה או לטענה לכל איברי תחום." }));
               return;
             }
-            for (const v of [.../* @__PURE__ */ new Set([q.args[0].name, "x", "y", "z"])]) {
-              const x = { type: "name", name: v }, a = show2(node("member", x, q.args[1])), g = show2(substituteName(q.args[2], q.args[0].name, x));
+            for (const v of [.../* @__PURE__ */ new Set([show2(q.args[0]), ...q.args[0].type === "pair" ? ["(a,b)", "(c,d)", "(u,v)"] : ["x", "y", "z"]])]) {
+              const x = parseBinder(v), a = show2(node("member", x, q.args[1])), g = show2(substituteBinder(q.args[2], q.args[0], x));
               if (!checkSetProof(config, [...state.steps, { kind: "let", rule: "open-forall", assumption: a, formula: g, sources: [] }]).ok) continue;
               hintList.append(button5("יהי ⁦" + a + "⁩; נוכיח ש־⁦" + g + "⁩", () => {
                 assumption.value = a;
@@ -8729,7 +9109,7 @@
             return;
           }
           let choices3;
-          if (action.value === "restate-goal") choices3 = setEquivalenceHints(checked.currentGoal.current, rule.value, { ...config, objects: [...config.objects || ["x"], ...checked.frames.filter((f) => f.kind === "forall").map((f) => f.variable)] }, [checked.currentGoal.original]);
+          if (action.value === "restate-goal") choices3 = setEquivalenceHints(checked.currentGoal.current, rule.value, { ...config, objects: [...config.objects || ["x"], ...checked.frames.filter((f) => f.kind === "forall").flatMap((f) => f.variables || [f.variable])] }, [checked.currentGoal.original, ...rule.value === "subset-definition" && checked.currentGoal.current.type === "subset" && config.pairVariable ? [expandSubset(checked.currentGoal.current, config.pairVariable)] : []]);
           else if (action.value === "match-goal") {
             const step2 = { kind: "match-goal", target: targetChoice.value, rule: rule.value, formula: input2.value, sources: refs() };
             choices3 = checkSetProof(config, [...state.steps, step2]).ok ? [input2.value] : [];
@@ -8750,22 +9130,31 @@
           const step2 = { kind: action.value === "step" ? void 0 : action.value, target: targetChoice.value, rule: rule.value, sources: refs(), assumption: assumption.value, formula: input2.value, note: note.value };
           const result = checkSetProof(config, [...state.steps, step2]);
           input2.setAttribute("aria-invalid", String(!result.ok));
+          form.setAttribute("aria-invalid", String(!result.ok));
           if (!result.ok) {
-            report(feedback, result.error.message, true);
+            report(feedback, "הצעד לא אושר: " + result.error.message, true);
             return;
           }
           state.steps.push(step2);
-          state.action = "step";
+          state.action = step2.kind === "restate-goal" ? "restate-goal" : "step";
           if (step2.rule === "open-forall") state.variable = step2.variable;
           editing = null;
           draft = null;
-          report(status, step2.kind === "restate-goal" ? "הניסוח שקול למטרה. כעת אפשר להוכיח אותו." : result.reached ? "הגעתם למטרה. אפשר לבקש בדיקת סיום." : "הצעד תקין. אפשר להמשיך.");
+          report(status, step2.kind === "restate-goal" ? "הניסוח שקול למטרה. אפשר להמשיך לשנות את המטרה, או לעבור להסקת צעדים מן הנתונים." : result.reached ? "הגעתם למטרה. אפשר לבקש בדיקת סיום." : "הצעד תקין. אפשר להמשיך.");
           render(!result.reached);
         });
+        const clearInvalid = () => {
+          input2.removeAttribute("aria-invalid");
+          form.removeAttribute("aria-invalid");
+          report(feedback, "");
+        };
+        form.addEventListener("input", clearInvalid);
+        form.addEventListener("change", clearInvalid);
         form.append(hint, submit, feedback);
-        (((_b = blocks.get(checked.stack.at(-1))) == null ? void 0 : _b.body) || host).append(form);
+        (((_c = blocks.get(checked.stack.at(-1))) == null ? void 0 : _c.body) || host).append(form);
         host.append(finish);
         syncAction();
+        if (!draft && action.value === "restate-goal") input2.value = show2(checked.currentGoal.current);
         if (draft) {
           rule.value = draft.rule;
           drawSources(draft.sources);
@@ -8820,19 +9209,19 @@
     }
   }
   function initDisjointCounterexample(box) {
-    const el22 = (tag, text) => {
+    const el23 = (tag, text) => {
       const n = document.createElement(tag);
       if (text) n.textContent = text;
       return n;
     };
-    const button9 = (text, fn) => {
-      const b = el22("button", text);
+    const button10 = (text, fn) => {
+      const b = el23("button", text);
       b.type = "button";
       b.className = "bk-btn";
       b.onclick = fn;
       return b;
     };
-    const verdict = el22("p"), feedback = el22("p"), explanation = el22("div"), form = el22("form"), choices3 = el22("div");
+    const verdict = el23("p"), feedback = el23("p"), explanation = el23("div"), form = el23("form"), choices3 = el23("div");
     verdict.className = feedback.className = "bk-msg";
     verdict.setAttribute("aria-live", "polite");
     feedback.setAttribute("aria-live", "polite");
@@ -8840,7 +9229,7 @@
     form.hidden = true;
     explanation.hidden = true;
     const fields = ["A", "B"].map((name) => {
-      const label2 = el22("label", `${name} = `), input2 = el22("input");
+      const label2 = el23("label", `${name} = `), input2 = el23("input");
       input2.type = "text";
       input2.dir = "ltr";
       input2.className = "bk-input";
@@ -8863,15 +9252,15 @@
       verdict.textContent = value ? "לא נכון. נסו למצוא דוגמה נגדית בעצמכם והזינו אותה בשדות שלמטה. " + hint : "כדי להצדיק שהטענה אינה נכונה, הזינו קבוצות שמקיימות A ⊆ B וגם A ∩ B = ∅.";
     };
     for (const [value, text] of [[true, "נכון"], [false, "לא נכון"]]) {
-      const b = button9(text, () => choose(value));
+      const b = button10(text, () => choose(value));
       b.dataset.verdict = String(value);
       b.setAttribute("aria-pressed", "false");
       choices3.append(b);
     }
-    const submit = el22("button", "בדיקת הדוגמה הנגדית");
+    const submit = el23("button", "בדיקת הדוגמה הנגדית");
     submit.type = "submit";
     submit.className = "bk-btn";
-    form.append(el22("p", "השתמשו בקבוצות של עד 10 מספרים שלמים בין ‎−99 ל־99. לקבוצה הריקה אפשר לכתוב {} או ∅."), submit, button9("רמז", () => {
+    form.append(el23("p", "השתמשו בקבוצות של עד 10 מספרים שלמים בין ‎−99 ל־99. לקבוצה הריקה אפשר לכתוב {} או ∅."), submit, button10("רמז", () => {
       feedback.textContent = hint;
     }), feedback);
     form.onsubmit = (e) => {
@@ -8882,7 +9271,7 @@
       explanation.hidden = !result.ok;
       if (result.ok) explanation.textContent = "הנקודה היא ש־A יכולה להיות ריקה. למשל, A = ∅ ו־B = {1}: אפילו ההכלה ממש מתקיימת, אך הקבוצות זרות. אם מוסיפים A ≠ ∅, אפשר לבחור איבר של A; מההכלה הוא שייך גם ל־B, ולכן החיתוך אינו ריק.";
     };
-    box.append(el22("p", "האם הטענה נכונה?"), choices3, verdict, form, explanation);
+    box.append(el23("p", "האם הטענה נכונה?"), choices3, verdict, form, explanation);
     fields.forEach(attachSetAnswerInput);
   }
 
@@ -9135,7 +9524,7 @@
         if (!R.items.every(inProduct)) return { ok: false, message: "כל איבר של R צריך להיות זוג שהרכיב הראשון שלו ב־A והרכיב השני שלו ב־B." };
         if (!inProduct(pair)) return { ok: false, message: "הזוג שנבחר צריך להשתייך למכפלה: הרכיב הראשון ב־A והרכיב השני ב־B." };
         if (R.items.some((p) => key(p) === w)) return { ok: false, message: "הזוג שנבחר כבר נמצא ב־R. כדי להפריך את הטענה צריך זוג מן המכפלה שאינו ב־R." };
-        return { ok: true, message: "נכון. R הוא יחס לא ריק מ־A ל־B, והזוג שכתבתם שייך למכפלה אך אינו שייך ל־R." };
+        return { ok: true, message: "נכון. R הוא יחס לא ריק בין A ל־B, והזוג שכתבתם שייך למכפלה אך אינו שייך ל־R." };
       }
       if (kind === "union-equal") {
         left = union(A, B);
@@ -9152,6 +9541,8 @@
       } else if (kind === "strict-union-diff") {
         left = difference(union(A, B), C);
         right = union(A, difference(B, C));
+        if (!right.has(w) || left.has(w)) return { ok: false, message: readable("האיבר שבחרתם צריך להשתייך לקבוצה A ∪ (B ∖ C), ולא להשתייך לקבוצה (A ∪ B) ∖ C. בדקו את הקבוצות ואת האיבר שכתבתם.") };
+        return { ok: true, message: readable("נכון. האיבר שכתבתם שייך לקבוצה A ∪ (B ∖ C), אך אינו שייך לקבוצה (A ∪ B) ∖ C. לכן שתי הקבוצות אינן שוות.") };
       } else if (kind === "difference-brackets") {
         left = difference(A, difference(B, C));
         right = difference(difference(A, B), C);
@@ -9223,8 +9614,8 @@
       nav.root,
       robotSpeech("אם לכל אחד קיים שיר אהוב, בטח קיים שיר שכולם אוהבים!"),
       task,
-      el17("p", { text: "S היא קבוצת שלושת האנשים; M היא קבוצת שלושת השירים; L(x,y) אומר ש־x אוהב את y." }),
-      el17("p", { dir: "ltr", class: "set-proof-formula", text: "∀x ∈ S (∃y ∈ M (L(x,y)))     /     ∃y ∈ M (∀x ∈ S (L(x,y)))" }),
+      el17("p", { text: "תחום המשתנה x הוא שלושת האנשים, ותחום המשתנה y הוא שלושת השירים. L(x,y) אומר ש־x אוהב את y." }),
+      el17("p", { dir: "ltr", class: "set-proof-formula", text: "∀x (∃y (L(x,y)))     /     ∃y (∀x (L(x,y)))" }),
       table,
       btn4("בדיקת הלוח", () => {
         const bad = matrix.findIndex((row) => !row.some(Boolean)), common = songs.findIndex((_, j) => matrix.every((row) => row[j]));
@@ -9274,16 +9665,16 @@
     }
     const choices3 = el17("div", { class: "set-mail-choices", role: "group", "aria-label": "בחירת הנמענים" });
     const buttons = names.map((name, i) => {
-      const button9 = btn4(name, () => {
+      const button10 = btn4(name, () => {
         const state = states[stage];
         state.chosen.has(i) ? state.chosen.delete(i) : state.chosen.add(i);
         state.text = "";
         state.solved = false;
         update();
       });
-      button9.setAttribute("aria-pressed", "false");
-      choices3.append(button9);
-      return button9;
+      button10.setAttribute("aria-pressed", "false");
+      choices3.append(button10);
+      return button10;
     });
     function go(i) {
       stage = i;
@@ -9315,7 +9706,7 @@
       "union-equal": "בנו קבוצות A ו־B שמפריכות את טענת הרובוט. כתבו גם איבר שמבדיל בין שני הצדדים.",
       "inclusion-error": "נתון A ⊆ C וגם B ⊆ C. הטענה היא ש־A ⊆ B. בנו דוגמה שמקיימת את שני הנתונים, וכתבו איבר של A שאינו ב־B.",
       "two-witnesses": "מישהו טוען: ״אם A ו־B אינן ריקות, אז קיים איבר משותף לשתיהן״. כתבו שתי קבוצות לא ריקות שמפריכות את הטענה.",
-      "strict-union-diff": "ההכלה (A ∪ B) ∖ C ⊆ A ∪ (B ∖ C) נכונה. בנו דוגמה שבה אין שוויון, וכתבו איבר שמבדיל בין הצדדים.",
+      "strict-union-diff": readable("בחרו שלוש קבוצות A, B, C שעבורן הקבוצות (A ∪ B) ∖ C ו־A ∪ (B ∖ C) אינן שוות. כתבו איבר ששייך לקבוצה A ∪ (B ∖ C), אך אינו שייך לקבוצה (A ∪ B) ∖ C."),
       "difference-brackets": "בנו דוגמה שמראה כי A ∖ (B ∖ C) אינה בהכרח שווה ל־(A ∖ B) ∖ C. כתבו גם איבר שמבדיל בין הצדדים."
     };
     if (kind === "union-equal") box.append(robotSpeech("לכל שתי קבוצות, האיחוד והחיתוך שווים!", "A ∪ B = A ∩ B"));
@@ -9326,8 +9717,9 @@
       form.append(lab(name, fields[name]));
     }
     const relation = kind === "relation-missing-pair";
-    const witness = input(relation ? "זוג במכפלה שאינו ביחס" : "איבר שמפריך את הטענה", relation ? "למשל (1,3)" : "למשל 4");
-    if (kind !== "two-witnesses") form.append(lab(relation ? "זוג ששייך למכפלה אך אינו שייך ליחס" : "איבר שמראה את הכישלון", witness));
+    const witnessLabel = kind === "strict-union-diff" ? readable("איבר ששייך לקבוצה A ∪ (B ∖ C), אך אינו שייך לקבוצה (A ∪ B) ∖ C") : null;
+    const witness = input(witnessLabel || (relation ? "זוג במכפלה שאינו ביחס" : "איבר שמפריך את הטענה"), relation ? "למשל (1,3)" : "למשל 4");
+    if (kind !== "two-witnesses") form.append(lab(witnessLabel || (relation ? "זוג ששייך למכפלה אך אינו שייך ליחס" : "איבר שמראה את הכישלון"), witness));
     const check = () => {
       const result = checkCounterexample(kind, Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, v.value])), kind === "two-witnesses" ? "0" : witness.value);
       say5(feedback, result.message, result.ok);
@@ -9407,10 +9799,12 @@
     if (box.dataset.ready) return;
     box.dataset.ready = "true";
     box.replaceChildren();
-    const id = `relation-board-${++serial5}`, states = RELATION_DRAWINGS.map(() => ({ edges: /* @__PURE__ */ new Set(), done: false }));
+    const id = `relation-board-${++serial5}`, states = RELATION_DRAWINGS.map(() => ({ edges: /* @__PURE__ */ new Set(), done: false, checked: false }));
+    const rosterDisplay = ["always", "never"].includes(box.dataset.rosterDisplay) ? box.dataset.rosterDisplay : "check";
     let active = 0, selected = null;
     const target = el18("p", { class: "relation-target", dir: "ltr" }), board = el18("div", { class: "relation-board" }), roster = el18("p", { dir: "ltr", class: "relation-current" });
     const instruction = el18("p", { "aria-live": "polite" }), feedback = el18("p", { class: "bk-msg", "aria-live": "polite" });
+    const rosterPanel = el18("div", { class: "relation-result", "aria-live": "polite" }, [el18("p", { text: "החצים שציירתם מייצגים את היחס:" }), roster]);
     const model = el18("details", { class: "answer-reveal" }, [el18("summary", { text: "הצגת תרשים הפתרון" }), el18("div", { class: "relation-board" })]);
     const pairs = () => [...states[active].edges].map((k) => k.split(",").map(Number));
     const clear2 = () => {
@@ -9424,10 +9818,14 @@
       model.open = false;
       draw();
     });
+    function updateRoster() {
+      rosterPanel.hidden = rosterDisplay === "never" || rosterDisplay === "check" && !states[active].checked;
+      roster.textContent = rosterPanel.hidden ? "" : "S = " + relationRoster(pairs());
+    }
     function draw() {
       target.textContent = "R = " + relationRoster(RELATION_DRAWINGS[active].pairs);
       board.innerHTML = relationGraphSvg(pairs(), { id, interactive: true, selected });
-      roster.textContent = "S = " + relationRoster(pairs());
+      updateRoster();
       instruction.textContent = selected === null ? "בחרו את הקודקוד שממנו החץ יוצא." : readable(`החץ יתחיל ב־${selected}. בחרו את הקודקוד שאליו ייכנס.`);
       model.lastElementChild.innerHTML = relationGraphSvg(RELATION_DRAWINGS[active].pairs, { id: id + "-model" });
       nav.update(active, states.map((s) => s.done));
@@ -9440,6 +9838,7 @@
         if (state.edges.has(key3)) state.edges.delete(key3);
         else state.edges.add(key3);
         state.done = false;
+        state.checked = false;
         selected = null;
       }
       draw();
@@ -9460,6 +9859,8 @@
     const check = button7("בדיקה", () => {
       const result = checkRelationDrawing(pairs(), RELATION_DRAWINGS[active].pairs);
       states[active].done = result.ok;
+      states[active].checked = true;
+      updateRoster();
       feedback.textContent = readable(result.message);
       feedback.className = "bk-msg " + (result.ok ? "bk-good" : "bk-bad");
       nav.update(active, states.map((s) => s.done));
@@ -9470,34 +9871,399 @@
       target,
       instruction,
       board,
-      el18("p", { text: "החצים שציירתם מייצגים את היחס:" }),
-      roster,
       el18("div", { class: "bk-bar" }, [check, button7("רמז", () => {
         feedback.textContent = readable(RELATION_DRAWINGS[active].hint);
         feedback.className = "bk-msg";
       }), button7("איפוס", () => {
-        states[active] = { edges: /* @__PURE__ */ new Set(), done: false };
+        states[active] = { edges: /* @__PURE__ */ new Set(), done: false, checked: false };
         selected = null;
         model.open = false;
         clear2();
         draw();
       })]),
       feedback,
+      rosterPanel,
       model
     );
     draw();
   }
 
-  // games/shared/relation-practice.js
+  // games/shared/relation-workshop.js
+  var pairKey2 = ([a, b]) => JSON.stringify([a, b]);
+  var labels = { reflexive: "רפלקסיבי", symmetric: "סימטרי", transitive: "טרנזיטיבי", antisymmetric: "אנטי־סימטרי", identity: "יחס הזהות", equivalence: "יחס שקילות", "partial-order": "יחס סדר חלקי" };
+  function readPairs(source) {
+    const object = parseObject(source);
+    if (object.type !== "set" || object.items.some((p) => p.type !== "pair")) throw Error("כתבו קבוצה של זוגות סדורים, למשל {(1,2),(2,3)}.");
+    return [...new Map(object.items.map((p) => [key(p), p.items.map(display)])).values()];
+  }
+  function relationViolation(vertices, pairs, property) {
+    const edges = new Set(pairs.map(pairKey2)), has = (a, b) => edges.has(pairKey2([a, b]));
+    for (const [a, b] of pairs) if (!vertices.includes(a) || !vertices.includes(b)) return `הזוג (${a},${b}) מכיל רכיב שאינו בקבוצה הנתונה.`;
+    if (property === "equivalence" || property === "partial-order") {
+      for (const p of property === "equivalence" ? ["reflexive", "symmetric", "transitive"] : ["reflexive", "antisymmetric", "transitive"]) {
+        const violation = relationViolation(vertices, pairs, p);
+        if (violation) return `${labels[p]}: ${violation}`;
+      }
+      return null;
+    }
+    if (property === "reflexive" || property === "identity") {
+      for (const a of vertices) if (!has(a, a)) return `חסר הזוג (${a},${a}). הרפלקסיביות דורשת לולאה לכל איבר בקבוצה.`;
+    }
+    if (property === "identity") {
+      for (const [a, b] of pairs) if (a !== b) return `הזוג (${a},${b}) אינו שייך ליחס הזהות: הרכיבים שונים.`;
+    }
+    if (property === "symmetric") {
+      for (const [a, b] of pairs) if (!has(b, a)) return `הזוג (${a},${b}) נמצא ביחס, אך הזוג (${b},${a}) חסר.`;
+    }
+    if (property === "antisymmetric") {
+      for (const [a, b] of pairs) if (a !== b && has(b, a)) return `שני הזוגות (${a},${b}) ו־(${b},${a}) נמצאים ביחס, אף שהאיברים שונים.`;
+    }
+    if (property === "transitive") {
+      for (const a of vertices) for (const b of vertices) for (const c of vertices) if (has(a, b) && has(b, c) && !has(a, c)) return `הזוגות (${a},${b}) ו־(${b},${c}) נמצאים ביחס, אך (${a},${c}) חסר. גם כשחלק מהאיברים שווים צריך לבדוק את התנאי.`;
+    }
+    if (!Object.hasOwn(labels, property)) throw Error("Unknown relation property: " + property);
+    return null;
+  }
+  function checkRelationConstruction(vertices, pairs, { properties = [], required = [], forbidden = [], target = null, right = vertices } = {}) {
+    for (const [a, b] of pairs) if (!vertices.includes(a) || !right.includes(b)) return { ok: false, message: `הזוג (${a},${b}) אינו במכפלה הנתונה. בדקו את התחום של כל רכיב.` };
+    const edges = new Set(pairs.map(pairKey2));
+    for (const p of required) if (!edges.has(pairKey2(p))) return { ok: false, message: `התרגיל דורש לכלול את הזוג (${p.join(",")}).` };
+    for (const p of forbidden) if (edges.has(pairKey2(p))) return { ok: false, message: `התרגיל דורש שלא לכלול את הזוג (${p.join(",")}).` };
+    for (const prop of properties) {
+      const error = relationViolation(vertices, pairs, prop);
+      if (error) return { ok: false, message: error };
+    }
+    if (target) {
+      const expected = new Set(target.map(pairKey2));
+      for (const p of pairs) if (!expected.has(pairKey2(p))) return { ok: false, message: `הזוג (${p.join(",")}) אינו ביחס המבוקש.` };
+      for (const p of target) if (!edges.has(pairKey2(p))) return { ok: false, message: `חסר הזוג (${p.join(",")}).` };
+    }
+    return { ok: true, message: "נכון. היחס שבניתם מקיים את כל הדרישות בתרגיל." };
+  }
+  function hasseCovers(vertices, order) {
+    const error = relationViolation(vertices, order, "partial-order");
+    if (error) throw Error("Invalid partial order: " + error);
+    const edges = new Set(order.map(pairKey2)), has = (a, b) => edges.has(pairKey2([a, b]));
+    return order.filter(([a, b]) => a !== b && !vertices.some((c) => c !== a && c !== b && has(a, c) && has(c, b)));
+  }
+  function checkProofStep(steps, accepted, id, reason) {
+    const step2 = steps.find((s) => s.id === id);
+    if (!step2) return { ok: false, message: "בחרו שורה להוספה להוכחה." };
+    if (accepted.includes(id)) return { ok: false, message: "השורה הזאת כבר נמצאת בהוכחה." };
+    if (step2.invalid) return { ok: false, message: step2.feedback || "השורה אינה נובעת מהנתונים. בדקו את הכיוון ואת התנאים." };
+    if (step2.requires.some((p) => !accepted.includes(p))) return { ok: false, message: "עדיין חסר ביסוס לשורה הזאת. בחרו תחילה את האיברים או ההנחות הנחוצים, והסיקו את טענות הביניים שעליהן היא נשענת." };
+    if (reason !== step2.reason) return { ok: false, message: "השורה מתאימה, אבל הנימוק שנבחר אינו מצדיק אותה. בדקו איזו הגדרה או תכונה משמשת במעבר הזה." };
+    return { ok: true, message: "השורה והנימוק מתאימים." };
+  }
+  function validateProofSteps(steps) {
+    const ids2 = new Set(steps.map((s) => s.id));
+    if (!steps.length || ids2.size !== steps.length || steps.some((s) => !s.id || !s.reason || s.requires.some((r) => !ids2.has(r) || steps.find((t) => t.id === r).invalid))) throw Error("Invalid proof prerequisites");
+    const done = /* @__PURE__ */ new Set(), valid = steps.filter((s) => !s.invalid);
+    while (done.size < valid.length) {
+      const next = valid.find((s) => !done.has(s.id) && s.requires.every((r) => done.has(r)));
+      if (!next) throw Error("Cyclic proof prerequisites");
+      done.add(next.id);
+    }
+    return true;
+  }
+  function checkRelationAnswer(kind, actual, expected) {
+    try {
+      if (kind === "set") return checkSetAnswer(actual, expected);
+      const a = parseObject(actual), b = parseObject(expected);
+      if (kind === "number" && (a.type !== "atom" || !/^\d+$/.test(a.value))) return { ok: false, message: "כתבו מספר שלם שאינו שלילי." };
+      if (kind === "pair" && a.type !== "pair") return { ok: false, message: "כתבו זוג סדור בסוגריים עגולים." };
+      return { ok: key(a) === key(b), message: key(a) === key(b) ? "נכון." : "התשובה אינה מתאימה. בדקו את התנאי ואת כל האיברים שבתחום." };
+    } catch (e) {
+      return { ok: false, message: e.message };
+    }
+  }
   var el19 = (tag, attrs = {}, children2 = []) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) if (k === "text") n.textContent = readable(v);
+    else n.setAttribute(k, v);
+    n.append(...children2);
+    return n;
+  };
+  var button8 = (text, action) => {
+    const b = el19("button", { type: "button", class: "bk-btn", text });
+    b.addEventListener("click", action);
+    return b;
+  };
+  var say6 = (n, result) => {
+    n.textContent = readable(result.message);
+    n.className = "bk-msg " + (result.ok ? "bk-good" : "bk-bad");
+  };
+  var typeset = (n) => {
+    var _a, _b;
+    return (_b = (_a = window.MathJax) == null ? void 0 : _a.typesetPromise) == null ? void 0 : _b.call(_a, [n]).catch(() => {
+    });
+  };
+  var escape = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  var serial6 = 0;
+  function initRelationAnswer(box) {
+    if (box.dataset.ready) return;
+    box.dataset.ready = "true";
+    const field = el19("input", { class: "bk-input", dir: "ltr", type: "text", "aria-label": box.dataset.prompt || "תשובה", maxlength: "1500" }), feedback = el19("p", { "aria-live": "polite" });
+    const form = el19("form");
+    const check = () => say6(feedback, checkRelationAnswer(box.dataset.answerKind, field.value, box.dataset.answer));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      check();
+    });
+    form.append(field, button8("בדיקה", check), button8("איפוס", () => {
+      field.value = "";
+      feedback.textContent = "";
+    }), feedback, answerReveal(readable(box.dataset.answer)));
+    field.addEventListener("input", () => {
+      feedback.textContent = "";
+    });
+    box.append(answerPanel(form));
+    attachSetAnswerInput(field);
+  }
+  function initRelationProof(box) {
+    if (box.dataset.ready) return;
+    box.dataset.ready = "true";
+    const original = [...box.querySelectorAll(":scope > .proof-step")];
+    const steps = original.map((n) => ({ id: n.dataset.step, requires: (n.dataset.requires || "").split(",").filter(Boolean), reason: n.dataset.reason, invalid: n.dataset.invalid === "true", feedback: n.dataset.feedback, html: n.innerHTML }));
+    validateProofSteps(steps);
+    let accepted = [], chosen = null, reason = "";
+    const bank = el19("div", { class: "relation-proof-bank", role: "group", "aria-label": "בחירת השורה הבאה" }), written = el19("ol", { class: "relation-proof-written" }), feedback = el19("p", { "aria-live": "polite" });
+    const choices3 = steps.filter((_, i) => i % 2).reverse().concat(steps.filter((_, i) => !(i % 2)));
+    const buttons = choices3.map((s) => {
+      const b = button8("", () => {
+        chosen = s.id;
+        buttons.forEach((n) => n.setAttribute("aria-pressed", String(n.dataset.step === chosen)));
+        feedback.textContent = "";
+      });
+      b.dataset.step = s.id;
+      b.innerHTML = s.html;
+      b.setAttribute("aria-pressed", "false");
+      bank.append(b);
+      return b;
+    });
+    const reasons = [...new Set(steps.map((s) => s.reason))].sort((a, b) => a.localeCompare(b, "he"));
+    const reasonControl = el19(reasons.length <= 4 ? "div" : "select", { "aria-label": "נימוק לשורה" });
+    if (reasons.length <= 4) {
+      reasonControl.setAttribute("role", "group");
+      for (const r of reasons) {
+        const b = button8(r, () => {
+          reason = r;
+          for (const n of reasonControl.children) n.setAttribute("aria-pressed", String(n.textContent === readable(r)));
+          feedback.textContent = "";
+        });
+        b.setAttribute("aria-pressed", "false");
+        reasonControl.append(b);
+      }
+    } else {
+      reasonControl.append(el19("option", { value: "", text: "בחרו נימוק" }));
+      for (const r of reasons) reasonControl.append(el19("option", { value: r, text: r }));
+      reasonControl.addEventListener("change", () => {
+        reason = reasonControl.value;
+        feedback.textContent = "";
+      });
+    }
+    function draw() {
+      written.replaceChildren(...accepted.map((id) => {
+        const s = steps.find((s2) => s2.id === id), li = el19("li");
+        li.innerHTML = s.html;
+        li.append(el19("p", { class: "relation-proof-reason", text: "נימוק: " + s.reason }));
+        return li;
+      }));
+      buttons.forEach((b) => {
+        b.disabled = accepted.includes(b.dataset.step);
+        b.setAttribute("aria-pressed", "false");
+      });
+      chosen = null;
+      reason = "";
+      reasonControl.value = "";
+      reasonControl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+      typeset(written);
+    }
+    const add = button8("הוספת שורה ובדיקה", () => {
+      const result = checkProofStep(steps, accepted, chosen, reason);
+      if (result.ok) {
+        accepted.push(chosen);
+        draw();
+        if (accepted.length === steps.filter((s) => !s.invalid).length) result.message = "ההוכחה הושלמה. כל הצעדים מנומקים והטענה המבוקשת הוכחה.";
+      }
+      say6(feedback, result);
+    });
+    const undo = button8("ביטול השורה האחרונה", () => {
+      accepted.pop();
+      draw();
+      feedback.textContent = "";
+    }), reset = button8("איפוס", () => {
+      accepted = [];
+      draw();
+      feedback.textContent = "";
+    });
+    box.replaceChildren(el19("p", { text: "בנו את ההוכחה: בחרו שורה ונימוק, ואז הוסיפו אותה. חלק מהשורות המוצעות שגויות. אפשר לחזור ולשנות את הבחירה." }), answerPanel(written, bank, reasonControl, el19("div", { class: "bk-bar" }, [add, undo, reset]), feedback));
+    typeset(box);
+  }
+  function graphMarkup(left, right, pairs, { id, selected, hasse = false, levels = null, bipartite = false }) {
+    const positions2 = /* @__PURE__ */ new Map(), nodes = [];
+    if (bipartite) {
+      left.forEach((a, i) => {
+        const key3 = "l" + i;
+        nodes.push([key3, a]);
+        positions2.set(key3, [85, 65 + i * 280 / Math.max(1, left.length - 1)]);
+      });
+      right.forEach((b, i) => {
+        const key3 = "r" + i;
+        nodes.push([key3, b]);
+        positions2.set(key3, [355, 65 + i * 280 / Math.max(1, right.length - 1)]);
+      });
+    } else if (hasse) {
+      levels.forEach((level, j) => level.forEach((a, i) => {
+        const key3 = "l" + left.indexOf(a);
+        nodes.push([key3, a]);
+        positions2.set(key3, [440 * (i + 1) / (level.length + 1), 340 - 275 * j / Math.max(1, levels.length - 1)]);
+      }));
+    } else left.forEach((a, i) => {
+      const key3 = "l" + i, angle = -Math.PI / 2 + i * 2 * Math.PI / left.length;
+      nodes.push([key3, a]);
+      positions2.set(key3, [220 + 135 * Math.cos(angle), 210 + 135 * Math.sin(angle)]);
+    });
+    const edges = pairs.map(([a, b]) => {
+      const [x, y] = positions2.get("l" + left.indexOf(a)), [u, v] = positions2.get((bipartite ? "r" : "l") + right.indexOf(b));
+      let d;
+      if (!bipartite && a === b) d = `M ${x - 15} ${y - 20} C ${x - 70} ${y - 90},${x + 70} ${y - 90},${x + 15} ${y - 20}`;
+      else {
+        const dx = u - x, dy = v - y, len = Math.hypot(dx, dy), bend = !hasse && !bipartite && pairs.some(([c, e]) => c === b && e === a) ? 26 : 0;
+        d = `M ${x + dx / len * 25} ${y + dy / len * 25} Q ${(x + u) / 2 - dy / len * bend} ${(y + v) / 2 + dx / len * bend} ${u - dx / len * 28} ${v - dy / len * 28}`;
+      }
+      return `<path d="${d}" fill="none" stroke="#245a7a" stroke-width="3"${hasse ? "" : ` marker-end="url(#${id})"`}/>`;
+    }).join("");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 410" role="group" aria-label="${hasse ? "בניית דיאגרמת הסה" : "בניית תרשים של יחס"}"><defs><marker id="${id}" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#245a7a"/></marker></defs>${bipartite ? '<text x="85" y="24" text-anchor="middle">A</text><text x="355" y="24" text-anchor="middle">B</text>' : ""}${edges}${nodes.map(([k, a]) => {
+      const [x, y] = positions2.get(k);
+      return `<g data-node="${k}" role="button" tabindex="0" aria-label="${bipartite ? k[0] === "l" ? "A: " : "B: " : ""}${escape(a)}" aria-pressed="${selected === k}"><circle cx="${x}" cy="${y}" r="23" fill="${selected === k ? "#ffe39c" : "#f3f8fc"}" stroke="#245a7a" stroke-width="2"/><text x="${x}" y="${y + 7}" text-anchor="middle" direction="ltr" font-size="${Math.min(22, 64 / String(a).length)}">${escape(a)}</text></g>`;
+    }).join("")}</svg>`;
+  }
+  function initRelationBuilder(box, { onChange = () => {
+  } } = {}) {
+    var _a, _b;
+    if (box.dataset.ready) return;
+    box.dataset.ready = "true";
+    const hasse = box.classList.contains("hasse-builder"), explorer = box.classList.contains("relation-explorer"), bipartite = !!box.dataset.left;
+    const left = ((_b = (_a = box.dataset.left) != null ? _a : box.dataset.universe) != null ? _b : "").split(",").map((s) => s.trim()).filter(Boolean), right = bipartite ? box.dataset.right.split(",").map((s) => s.trim()).filter(Boolean) : left;
+    const required = readPairs(box.dataset.required || "{}"), forbidden = readPairs(box.dataset.forbidden || "{}");
+    const levels = hasse ? box.dataset.levels.split(";").map((s) => s.split(",").map((x) => x.trim())) : null;
+    const target = hasse ? hasseCovers(left, readPairs(box.dataset.order)) : box.dataset.target ? readPairs(box.dataset.target) : null;
+    let pairs = readPairs(box.dataset.initial || "{}"), selected = null;
+    const id = "relation-workshop-" + ++serial6;
+    if (hasse && (new Set(levels.flat()).size !== left.length || levels.flat().length !== left.length || left.some((a) => !levels.flat().includes(a)))) throw Error("Invalid Hasse levels");
+    if (hasse && target.some(([a, b]) => levels.findIndex((row) => row.includes(a)) >= levels.findIndex((row) => row.includes(b)))) throw Error("Hasse covers must rise");
+    if (pairs.some(([a, b]) => !left.includes(a) || !right.includes(b))) throw Error("Pair outside diagram domain");
+    const board = el19("div", { class: "relation-workshop-board" }), current = el19("p", { dir: "ltr", class: "relation-current" }), feedback = el19("p", { "aria-live": "polite" }), instruction = el19("p", { "aria-live": "polite" }), matrix = el19("div", { class: "relation-matrix" });
+    const level = (a) => levels.findIndex((row) => row.includes(a));
+    function toggle(a, b) {
+      feedback.textContent = "";
+      if (hasse && level(a) >= level(b)) {
+        say6(feedback, { ok: false, message: "בחרו תחילה את האיבר התחתון ואחר כך איבר גבוה ממנו. בדיאגרמת הסה אין לולאות." });
+        return;
+      }
+      const k = pairKey2([a, b]);
+      if (pairs.some((p) => pairKey2(p) === k)) pairs = pairs.filter((p) => pairKey2(p) !== k);
+      else pairs.push([a, b]);
+      selected = null;
+      draw();
+      onChange(pairs.map((p) => [...p]));
+    }
+    function draw() {
+      board.innerHTML = graphMarkup(left, right, pairs, { id, selected, hasse, levels, bipartite });
+      current.replaceChildren((hasse ? "E" : box.dataset.relationName || "R") + " = ");
+      if (!pairs.length) current.append("∅");
+      else {
+        current.append("{");
+        pairs.forEach(([a, b], i) => {
+          if (i) current.append(", ");
+          current.append("(", el19("bdi", { dir: "auto", text: a }), ", ", el19("bdi", { dir: "auto", text: b }), ")");
+        });
+        current.append("}");
+      }
+      instruction.textContent = selected === null ? hasse ? "בחרו איבר תחתון ואחריו איבר גבוה ממנו כדי להוסיף או להסיר קטע." : "בחרו תחילה את הרכיב הראשון ואחריו את הרכיב השני. בחירה נוספת באותו זוג מסירה אותו." : readable("נבחר הרכיב הראשון. בחרו כעת את הרכיב השני.");
+      if (hasse) return;
+      const corner = el19("span", { class: "relation-corner", role: "img", "aria-label": bipartite ? "שורות: A; עמודות: B" : "שורות: A; עמודות: A" }, [el19("span", { class: "relation-corner-row", "aria-hidden": "true", text: "A" }), el19("span", { class: "relation-corner-column", "aria-hidden": "true", text: bipartite ? "B" : "A" })]);
+      const axes = el19("th", {}, [corner]);
+      const table = el19("table", { dir: "ltr" }), head2 = el19("tr", {}, [axes, ...right.map((b) => el19("th", { text: b, scope: "col" }))]);
+      table.append(el19("thead", {}, [head2]));
+      const body2 = el19("tbody");
+      left.forEach((a) => {
+        const row = el19("tr", {}, [el19("th", { text: a, scope: "row" })]);
+        right.forEach((b) => {
+          const on = pairs.some(([x, y]) => a === x && b === y), bt = button8(on ? "1" : "0", () => {
+            var _a2;
+            toggle(a, b);
+            (_a2 = matrix.querySelector(`[data-cell="${left.indexOf(a)}-${right.indexOf(b)}"]`)) == null ? void 0 : _a2.focus();
+          });
+          bt.dataset.cell = left.indexOf(a) + "-" + right.indexOf(b);
+          bt.setAttribute("aria-label", `(${a},${b})`);
+          bt.setAttribute("aria-pressed", String(on));
+          row.append(el19("td", {}, [bt]));
+        });
+        body2.append(row);
+      });
+      table.append(body2);
+      matrix.replaceChildren(table);
+    }
+    function choose(k) {
+      var _a2;
+      if (selected === null) {
+        if (bipartite && k[0] !== "l") {
+          say6(feedback, { ok: false, message: "בחרו תחילה איבר של A, שממנו החץ יוצא." });
+          return;
+        }
+        selected = k;
+        draw();
+      } else {
+        if (bipartite && k[0] !== "r") {
+          selected = k;
+          draw();
+        } else {
+          const a = left[Number(selected.slice(1))], b = right[Number(k.slice(1))];
+          toggle(a, b);
+        }
+      }
+      (_a2 = board.querySelector(`[data-node="${k}"]`)) == null ? void 0 : _a2.focus();
+    }
+    board.addEventListener("click", (e) => {
+      const n = e.target.closest("[data-node]");
+      if (n) choose(n.dataset.node);
+    });
+    board.addEventListener("keydown", (e) => {
+      const n = e.target.closest("[data-node]");
+      if (n && ["Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        choose(n.dataset.node);
+      }
+    });
+    const controls = el19("div", { class: "bk-bar" });
+    if (!explorer) controls.append(button8("בדיקה", () => say6(feedback, checkRelationConstruction(left, pairs, { properties: (box.dataset.property || "").split(",").filter(Boolean), required, forbidden, target, right }))));
+    function reset() {
+      pairs = readPairs(box.dataset.initial || "{}");
+      selected = null;
+      feedback.textContent = "";
+      draw();
+      onChange(pairs.map((p) => [...p]));
+    }
+    controls.append(button8("איפוס", reset));
+    box.append(instruction, board, current);
+    if (!hasse) box.append(el19("p", { text: "השורות מציינות את הרכיב הראשון; העמודות מציינות את הרכיב השני. אפשר לשנות זוג גם בלחיצה על התא שלו." }), matrix);
+    box.append(controls, feedback);
+    draw();
+    return { getPairs: () => pairs.map((p) => [...p]), reset };
+  }
+
+  // games/shared/relation-practice.js
+  var el20 = (tag, attrs = {}, children2 = []) => {
     const n = document.createElement(tag);
     for (const [key3, value] of Object.entries(attrs)) if (key3 === "text") n.textContent = value;
     else n.setAttribute(key3, value);
     n.append(...children2);
     return n;
   };
-  var button8 = (text, fn) => {
-    const b = el19("button", { type: "button", class: "bk-btn", text });
+  var button9 = (text, fn) => {
+    const b = el20("button", { type: "button", class: "bk-btn", text });
     b.addEventListener("click", fn);
     return b;
   };
@@ -9517,7 +10283,7 @@
     box.dataset.stagedReady = "true";
     box.classList.add("staged-exercise");
     second.hidden = true;
-    const status = el19("p", { "aria-live": "polite", class: "exercise-stage-status" });
+    const status = el20("p", { "aria-live": "polite", class: "exercise-stage-status" });
     second.before(status);
     function invalidate() {
       second.hidden = true;
@@ -9539,7 +10305,7 @@
       if (!first.contains(e.target)) return;
       if (!((_a = e.detail.complete) != null ? _a : e.detail.ok)) return invalidate();
       second.hidden = false;
-      status.textContent = "שלב 1 הושלם. כעת ענו על שאלות השייכות בשלב 2.";
+      status.textContent = second.querySelector(".registration-fact") ? "שלב 1 הושלם. כעת בדקו כיצד כל נתון נוסף משפיע על מספר היחסים האפשריים." : "שלב 1 הושלם. כעת ענו על שאלות השייכות בשלב 2.";
     });
   }
   function checkRegistrationRelations(relations) {
@@ -9547,60 +10313,48 @@
     const sets = relations.map((xs) => new Set(xs));
     for (const [i, s] of sets.entries()) {
       const name = i === 0 ? "ביחס הראשון" : "ביחס השני";
-      if ([...s].some((x) => !Number.isInteger(x) || x < 0 || x > 5)) return { ok: false, message: "בחרו הרשמות מתוך הטבלה." };
-      if (!s.has(0) || !s.has(1)) return { ok: false, message: `${name} חסרה הרשמה של דנה. לפי הנתון, דנה נרשמה לשני החוגים; סמנו את שניהם.` };
-      if (s.has(4) || s.has(5)) return { ok: false, message: `${name} סומנה הרשמה של רוני, אף שרוני לא נרשם לאף חוג. הסירו אותה.` };
+      if ([...s].some((x) => !Number.isInteger(x) || x < 0 || x > 5)) return { ok: false, message: "בחרו הרשמות בין הסטודנטים לחוגים הנתונים." };
+      if (!s.has(0) || !s.has(1)) return { ok: false, message: `${name} חסרה הרשמה של דנה. לפי הנתון, דנה נרשמה לשני החוגים; הוסיפו את שני הזוגות.` };
+      if (s.has(4) || s.has(5)) return { ok: false, message: `${name} נכללה הרשמה של רוני, אף שרוני לא נרשם לאף חוג. הסירו אותה.` };
       if (s.size !== 3) return { ok: false, message: `${name} יש ${s.size} זוגות במקום שלושה. שתי ההרשמות של דנה כבר קבועות; בחרו בדיוק חוג אחד עבור נועם.` };
     }
-    if ([...sets[0]].every((x) => sets[1].has(x))) return { ok: false, message: "שתי הטבלאות מתארות אותו יחס. החליפו באחת מהן את החוג של נועם כדי לקבל את האפשרות השנייה." };
+    if ([...sets[0]].every((x) => sets[1].has(x))) return { ok: false, message: "בניתם פעמיים את אותו יחס. החליפו באחד מהם את החוג של נועם כדי לקבל את האפשרות השנייה." };
     return { ok: true, message: "נכון. שני היחסים שונים ומקיימים את שלושת הנתונים. האפשרות היחידה שנותרה לבחירה היא החוג של נועם." };
   }
   function initRegistrationInput(box) {
     if (box.dataset.ready) return;
     box.dataset.ready = "true";
     box.replaceChildren();
-    const feedback = el19("p", { class: "bk-msg", "aria-live": "polite" }), form = el19("form"), tables = el19("div", { class: "registration-tables" }), fields = [];
+    const feedback = el20("p", { class: "bk-msg", "aria-live": "polite" }), form = el20("form"), diagrams = el20("div", { class: "registration-diagrams" }), editors = [];
+    const students = ["דנה", "נועם", "רוני"], courses = ["שחמט", "צילום"];
+    const edited = () => {
+      clear(feedback);
+      notify(box, "sets-answer-edited");
+    };
     for (let i = 0; i < 2; i++) {
-      const name = i === 0 ? "יחס ראשון" : "יחס שני", inputs = [];
-      const table = el19("table"), body2 = el19("tbody");
-      table.append(el19("thead", {}, [el19("tr", {}, [el19("th", { scope: "col", text: "סטודנט" }), ...["שחמט", "צילום"].map((text) => el19("th", { scope: "col", text }))])]), body2);
-      for (const student of ["דנה", "נועם", "רוני"]) {
-        const row = el19("tr", {}, [el19("th", { scope: "row", text: student })]);
-        for (const course of ["שחמט", "צילום"]) {
-          const input2 = el19("input", { type: "checkbox", "aria-label": `${name}: ${student} — חוג ${course}` });
-          input2.addEventListener("change", () => {
-            clear(feedback);
-            notify(box, "sets-answer-edited");
-          });
-          inputs.push(input2);
-          row.append(el19("td", {}, [el19("label", { class: "registration-cell" }, [input2])]));
-        }
-        body2.append(row);
-      }
-      fields.push(inputs);
-      tables.append(el19("fieldset", {}, [el19("legend", { text: name }), table]));
+      const name = i === 0 ? "יחס ראשון" : "יחס שני";
+      const editor = el20("div", { class: "relation-explorer", "data-left": students.join(","), "data-right": courses.join(","), "data-relation-name": i === 0 ? "R₁" : "R₂" });
+      diagrams.append(el20("fieldset", {}, [el20("legend", { text: name }), editor]));
+      editors.push(initRelationBuilder(editor, { onChange: edited }));
     }
     const check = () => {
-      const result = checkRegistrationRelations(fields.map((inputs) => inputs.flatMap((n, i) => n.checked ? [i] : [])));
+      const relations = editors.map((editor) => editor.getPairs().map(([student, course]) => students.indexOf(student) * courses.length + courses.indexOf(course)));
+      const result = checkRegistrationRelations(relations);
       report2(feedback, result);
       notify(box, "sets-answer-checked", result);
     };
-    form.append(tables, el19("button", { type: "submit", class: "bk-btn", text: "בדיקת שני היחסים" }), button8("איפוס", () => {
-      form.reset();
-      clear(feedback);
-      notify(box, "sets-answer-edited");
-    }), feedback);
+    form.append(diagrams, el20("button", { type: "submit", class: "bk-btn", text: "בדיקת שני היחסים" }), button9("איפוס שני היחסים", () => editors.forEach((editor) => editor.reset())), feedback);
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       check();
     });
-    box.append(el19("p", { text: "שלב 1: בנו שני יחסים שונים. בכל טבלה, סמנו כל הרשמה שנכללת ביחס." }), answerPanel(form));
+    box.append(el20("p", { text: "שלב 1: בנו שני יחסים שונים. להוספת חץ או להסרתו, לחצו על סטודנט ואחריו על חוג. אפשר גם ללחוץ על תא בטבלה: 1 מציין הרשמה, ו־0 מציין שאין הרשמה. כל שינוי מתעדכן בתרשים, בטבלה וברשימת הזוגות." }), answerPanel(form));
   }
   function choices2(options, label2, onChange) {
     let value = null;
-    const node2 = el19("div", { class: "sets-binary", role: "group", "aria-label": label2 });
+    const node2 = el20("div", { class: "sets-binary", role: "group", "aria-label": label2 });
     const buttons = options.map((text, i) => {
-      const b = button8(text, () => {
+      const b = button9(text, () => {
         value = i;
         buttons.forEach((n, j) => n.setAttribute("aria-pressed", String(j === i)));
         onChange();
@@ -9616,49 +10370,71 @@
       buttons.forEach((b) => b.setAttribute("aria-pressed", "false"));
     } };
   }
+  var REGISTRATION_FACTS = [
+    {
+      id: "two-chess",
+      prompt: "בחוג שחמט נרשמו בדיוק שני סטודנטים.",
+      matches: (pairs) => pairs.filter((i) => i % 2 === 0).length === 2,
+      explanation: "דנה רשומה לשחמט ורוני אינו רשום לאף חוג. כדי שיהיו שני נרשמים לשחמט, גם נועם צריך להיות רשום אליו. לכן נשאר רק היחס שבו נועם רשום לשחמט."
+    },
+    {
+      id: "some-photography",
+      prompt: "בחוג צילום נרשם לפחות סטודנט אחד.",
+      matches: (pairs) => pairs.some((i) => i % 2 === 1),
+      explanation: "דנה כבר רשומה לצילום לפי הנתונים המקוריים. לכן הנתון הנוסף מתקיים בשני היחסים, ואינו קובע לאיזה חוג נועם רשום."
+    },
+    {
+      id: "noam-both",
+      prompt: "נועם נרשם לשני החוגים.",
+      matches: (pairs) => pairs.includes(2) && pairs.includes(3),
+      explanation: "שתי ההרשמות של דנה ושתי ההרשמות של נועם היו נותנות ארבעה זוגות. זה סותר את הנתון שביחס יש בדיוק שלושה זוגות, ולכן אף יחס אינו מתאים."
+    }
+  ];
+  var registrationSolutions = [[0, 1, 2], [0, 1, 3]];
+  function checkRegistrationFacts(answers) {
+    const items = REGISTRATION_FACTS.map((fact, i) => {
+      const expected = registrationSolutions.filter(fact.matches).length;
+      const ok = answers[i] === expected;
+      return { ok, message: answers[i] == null ? "בחרו כמה יחסים מתאימים לנתון הזה." : (ok ? "נכון. " : "בדקו שוב. ") + fact.explanation };
+    });
+    return { ok: items.every((item) => item.ok), items };
+  }
   function initRegistrationFact(box) {
     if (box.dataset.ready) return;
     box.dataset.ready = "true";
     box.replaceChildren();
-    const courses = ["שחמט", "צילום"], form = el19("form"), feedback = el19("p", { class: "bk-msg", "aria-live": "polite" }), members = [], rows2 = [];
-    const fact = choices2(["נועם נרשם לשחמט", "נועם נרשם לצילום"], "הפרט הנוסף על נועם", () => {
-      members.forEach((p) => p.reset());
-      rows2.forEach((n) => {
-        n.disabled = false;
-        n.removeAttribute("aria-invalid");
-      });
-      clear(feedback);
-    });
-    form.append(el19("p", { text: "בחרו פרט נוסף. כל אחד משני הפרטים הבאים קובע יחס יחיד:" }), fact.node);
-    courses.forEach((course, i) => {
-      const row = el19("fieldset", { disabled: "", class: "sets-item" }, [el19("legend", { text: `לאחר הוספת הפרט שבחרתם, האם נועם נרשם לחוג ${course}?` })]);
-      const pick = choices2(["כן", "לא"], `שייכות של נועם לחוג ${course}`, () => {
+    const form = el20("form"), feedback = el20("p", { class: "bk-msg", "aria-live": "polite" }), picks = [], rows2 = [], messages = [];
+    form.append(el20("p", { text: "לכל נתון נוסף, קבעו כמה משני היחסים שבניתם עדיין מתאימים. בדקו כל נתון בנפרד, יחד עם הנתונים המקוריים; אין לצרף את שלושת הנתונים הנוספים זה לזה." }));
+    REGISTRATION_FACTS.forEach((fact) => {
+      const row = el20("fieldset", { class: "sets-item" }, [el20("legend", { text: fact.prompt }), el20("p", { text: "כמה יחסים מתאימים לאחר הוספת הנתון הזה?" })]);
+      const message4 = el20("p", { class: "bk-msg", "aria-live": "polite" });
+      const pick = choices2(["יחס אחד בלבד", "שני היחסים", "אף יחס"], "מספר היחסים המתאימים: " + fact.prompt, () => {
         row.removeAttribute("aria-invalid");
+        clear(message4);
         clear(feedback);
       });
-      members.push(pick);
+      picks.push(pick);
       rows2.push(row);
-      row.append(pick.node);
+      messages.push(message4);
+      row.append(pick.node, message4);
       form.append(row);
     });
     const check = () => {
-      if (fact.value === null) return report2(feedback, { ok: false, message: "בחרו תחילה את הפרט הנוסף על נועם." });
-      const correct = members.map((p, i) => p.value === (fact.value === i ? 0 : 1));
-      rows2.forEach((row, i) => row.setAttribute("aria-invalid", String(!correct[i])));
-      const ok = correct.every(Boolean);
-      report2(feedback, { ok, message: (ok ? "נכון. " : "בדקו שוב את השייכויות. ") + `הפרט שבחרתם קובע שנועם נרשם לחוג ${courses[fact.value]}. יחד עם שתי ההרשמות של דנה כבר התקבלו שלושה זוגות, ולכן נועם אינו רשום לחוג האחר. היחס נקבע ביחידות.` });
+      const result = checkRegistrationFacts(picks.map((p) => p.value === null ? null : [1, 2, 0][p.value]));
+      result.items.forEach((item, i) => {
+        rows2[i].setAttribute("aria-invalid", String(!item.ok));
+        report2(messages[i], item);
+      });
+      report2(feedback, { ok: result.ok, message: result.ok ? "הנתון הראשון קובע יחס יחיד, השני משאיר שתי אפשרויות, והשלישי סותר את הנתונים המקוריים." : "תקנו את הסעיפים המסומנים. אפשר להיעזר בחצים או בעמודות של שתי הטבלאות שבניתם." });
     };
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       check();
     });
-    form.append(el19("button", { type: "submit", class: "bk-btn", text: "בדיקת השייכויות" }), button8("איפוס", () => {
-      fact.reset();
-      members.forEach((p) => p.reset());
-      rows2.forEach((n) => {
-        n.disabled = true;
-        n.removeAttribute("aria-invalid");
-      });
+    form.append(el20("button", { type: "submit", class: "bk-btn", text: "בדיקת התשובות" }), button9("איפוס", () => {
+      picks.forEach((p) => p.reset());
+      rows2.forEach((n) => n.removeAttribute("aria-invalid"));
+      messages.forEach(clear);
       clear(feedback);
     }), feedback);
     box.append(form);
@@ -10362,17 +11138,17 @@
         "prompt": "איזו נוסחה מבטאת זאת?",
         "options": [
           {
-            "text": "⁦∃x∈D (¬P(x))⁩",
+            "text": "⁦∃x (¬P(x))⁩",
             "correct": false,
             "feedback": "לכל כיסא, התיאור ״פנוי״ אינו מתקיים: לכל x, לא ⁦P(x)⁩."
           },
           {
-            "text": "⁦∀x∈D (¬P(x))⁩",
+            "text": "⁦∀x (¬P(x))⁩",
             "correct": true,
             "feedback": "לכל כיסא, התיאור ״פנוי״ אינו מתקיים: לכל x, לא ⁦P(x)⁩."
           },
           {
-            "text": "⁦∀x∈D (P(x))⁩",
+            "text": "⁦∀x (P(x))⁩",
             "correct": false,
             "feedback": "לכל כיסא, התיאור ״פנוי״ אינו מתקיים: לכל x, לא ⁦P(x)⁩."
           }
@@ -10468,17 +11244,17 @@
         "prompt": "איך כותבים ״קיים ספר שכל הסטודנטים קראו״?",
         "options": [
           {
-            "text": "⁦∃y∈B ∀x∈S (R(x,y))⁩",
+            "text": "⁦∃y ∀x (R(x,y))⁩",
             "correct": true,
             "feedback": "תחילה בוחרים ספר אחד y. אותו ספר צריך להתאים לכל סטודנט x."
           },
           {
-            "text": "⁦∀x∈S ∃y∈B (R(x,y))⁩",
+            "text": "⁦∀x ∃y (R(x,y))⁩",
             "correct": false,
             "feedback": "תחילה בוחרים ספר אחד y. אותו ספר צריך להתאים לכל סטודנט x."
           },
           {
-            "text": "⁦∃x∈S ∀y∈B (R(x,y))⁩",
+            "text": "⁦∃x ∀y (R(x,y))⁩",
             "correct": false,
             "feedback": "תחילה בוחרים ספר אחד y. אותו ספר צריך להתאים לכל סטודנט x."
           }
@@ -10488,17 +11264,17 @@
         "prompt": "מה מתקבל אחרי שלילה והעברת השלילה פנימה?",
         "options": [
           {
-            "text": "⁦∀y∈B ∃x∈S (¬R(x,y))⁩",
+            "text": "⁦∀y ∃x (¬R(x,y))⁩",
             "correct": true,
             "feedback": "כל כמת מתחלף, אבל סדר המשתנים נשמר: לכל ספר קיים לפחות סטודנט שלא קרא אותו."
           },
           {
-            "text": "⁦∃x∈S ∀y∈B (¬R(x,y))⁩",
+            "text": "⁦∃x ∀y (¬R(x,y))⁩",
             "correct": false,
             "feedback": "כל כמת מתחלף, אבל סדר המשתנים נשמר: לכל ספר קיים לפחות סטודנט שלא קרא אותו."
           },
           {
-            "text": "⁦∀x∈S ∃y∈B (¬R(x,y))⁩",
+            "text": "⁦∀x ∃y (¬R(x,y))⁩",
             "correct": false,
             "feedback": "כל כמת מתחלף, אבל סדר המשתנים נשמר: לכל ספר קיים לפחות סטודנט שלא קרא אותו."
           }
@@ -10567,8 +11343,8 @@
     if (text === spec.simplified) return "simplified";
     return "wrong";
   }
-  var serial6 = 0;
-  function el20(tag, attrs = {}, children2 = []) {
+  var serial7 = 0;
+  function el21(tag, attrs = {}, children2 = []) {
     const node2 = document.createElement(tag);
     for (const [key3, value] of Object.entries(attrs)) {
       if (key3 === "text") node2.textContent = value;
@@ -10580,11 +11356,11 @@
   }
   function choiceControl(question, feedbackId) {
     const attrs = { class: "choice-select", "aria-label": question.prompt, "aria-describedby": feedbackId };
-    if (question.options.length > 4) return el20("select", attrs, [el20("option", { value: "", text: "בחרו תשובה…" }), ...question.options.map((option, i) => el20("option", { value: String(i), text: option.text }))]);
-    const group = el20("fieldset", { ...attrs, class: "choice-select choice-buttons" });
+    if (question.options.length > 4) return el21("select", attrs, [el21("option", { value: "", text: "בחרו תשובה…" }), ...question.options.map((option, i) => el21("option", { value: String(i), text: option.text }))]);
+    const group = el21("fieldset", { ...attrs, class: "choice-select choice-buttons" });
     let value = "";
     const buttons = question.options.map((option, i) => {
-      const b = el20("button", { type: "button", class: "bk-btn", "aria-pressed": "false", dir: /[א-ת]/.test(option.text) ? "rtl" : "ltr", text: option.text });
+      const b = el21("button", { type: "button", class: "bk-btn", "aria-pressed": "false", dir: /[א-ת]/.test(option.text) ? "rtl" : "ltr", text: option.text });
       b.addEventListener("click", () => {
         group.value = String(i);
         group.dispatchEvent(new Event("change"));
@@ -10603,22 +11379,22 @@
     if (!exercise) return;
     if (box.classList.contains("choice-ready")) return;
     const rows2 = exercise.map((question, index) => {
-      const feedbackId = `practice-choice-feedback-${++serial6}`;
+      const feedbackId = `practice-choice-feedback-${++serial7}`;
       const select2 = choiceControl(question, feedbackId);
-      const feedback = el20("div", { id: feedbackId, class: "bk-msg", "aria-live": "polite" });
+      const feedback = el21("div", { id: feedbackId, class: "bk-msg", "aria-live": "polite" });
       select2.addEventListener("change", () => {
         feedback.textContent = "";
         feedback.className = "bk-msg";
         select2.removeAttribute("aria-invalid");
       });
-      const fieldset = el20("fieldset", { class: "choice-item" }, [el20("legend", { text: `${index + 1}. ${question.prompt}` })]);
-      const form = el20("form", {}, [select2, feedback]);
+      const fieldset = el21("fieldset", { class: "choice-item" }, [el21("legend", { text: `${index + 1}. ${question.prompt}` })]);
+      const form = el21("form", {}, [select2, feedback]);
       let input2 = null, substitutionFeedback = null, checkWritten = null;
       if (question.substitution) {
-        input2 = el20("input", { type: "text", class: "bk-input substitution-input", dir: "ltr", maxlength: "80", autocomplete: "off", spellcheck: "false", placeholder: "כתבו את הפסוק לאחר ההצבה", "aria-describedby": `${feedbackId}-substitution` });
-        substitutionFeedback = el20("div", { id: `${feedbackId}-substitution`, class: "bk-msg", "aria-live": "polite" });
-        const label2 = el20("label", {}, [el20("span", { text: `P(${question.substitution.value}):`, dir: "ltr" }), input2]);
-        const checkInput = el20("button", { type: "button", class: "bk-btn", text: "בדיקת ההצבה" });
+        input2 = el21("input", { type: "text", class: "bk-input substitution-input", dir: "ltr", maxlength: "80", autocomplete: "off", spellcheck: "false", placeholder: "כתבו את הפסוק לאחר ההצבה", "aria-describedby": `${feedbackId}-substitution` });
+        substitutionFeedback = el21("div", { id: `${feedbackId}-substitution`, class: "bk-msg", "aria-live": "polite" });
+        const label2 = el21("label", {}, [el21("span", { text: `P(${question.substitution.value}):`, dir: "ltr" }), input2]);
+        const checkInput = el21("button", { type: "button", class: "bk-btn", text: "בדיקת ההצבה" });
         select2.disabled = true;
         checkWritten = () => {
           const result = checkSubstitution(input2.value, question.substitution);
@@ -10640,7 +11416,7 @@
             n.className = "bk-msg";
           });
         });
-        form.insertBefore(el20("div", { class: "substitution-entry" }, [label2, checkInput, substitutionFeedback]), select2);
+        form.insertBefore(el21("div", { class: "substitution-entry" }, [label2, checkInput, substitutionFeedback]), select2);
         select2.setAttribute("aria-label", `ערך האמת של P(${question.substitution.value})`);
       }
       const check = () => {
@@ -10651,10 +11427,10 @@
         feedback.textContent = choice2 ? `${correct2 ? "נכון. " : "כדאי לבדוק שוב. "}${choice2.feedback}` : "בחרו תשובה לסעיף הזה.";
         select2.setAttribute("aria-invalid", String(!correct2));
       };
-      const checkButton = el20("button", { type: "submit", class: "bk-btn bk-main", text: "בדיקה" });
+      const checkButton = el21("button", { type: "submit", class: "bk-btn bk-main", text: "בדיקה" });
       const correct = question.options.find((o) => o.correct);
       const solution = answerReveal((question.substitution ? `P(${question.substitution.value}): ${question.substitution.expected}. ` : "") + correct.text + ". " + correct.feedback);
-      const reset = el20("button", { type: "button", class: "bk-btn bk-quiet", text: "ניסיון חדש" });
+      const reset = el21("button", { type: "button", class: "bk-btn bk-quiet", text: "ניסיון חדש" });
       reset.addEventListener("click", () => {
         form.reset();
         select2.value = "";
@@ -10673,7 +11449,7 @@
         event.preventDefault();
         check();
       });
-      form.insertBefore(el20("div", { class: "bk-bar" }, [checkButton, reset]), feedback);
+      form.insertBefore(el21("div", { class: "bk-bar" }, [checkButton, reset]), feedback);
       form.append(solution);
       fieldset.append(answerPanel(form));
       return fieldset;
@@ -10687,7 +11463,7 @@
   var m = (s) => `<span class="m">${s}</span>`;
   var chipLeaf = (n) => n.type === "var" ? n.name : tv2(n.value);
   var rowText2 = (names, env) => names.map((n) => m(`${n} = ${tv2(env[n])}`)).join(", ");
-  function el21(tag, attrs, children2) {
+  function el22(tag, attrs, children2) {
     const node2 = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
       if (v === false || v == null) continue;
@@ -10700,7 +11476,7 @@
     for (const c of [].concat(children2 || [])) if (c != null) node2.append(c);
     return node2;
   }
-  var typeset = (node2) => {
+  var typeset2 = (node2) => {
     const mj = window.MathJax;
     if (mj && typeof mj.typesetPromise === "function") mj.typesetPromise([node2]).catch(() => {
     });
@@ -10711,14 +11487,14 @@
     if (!hints.length && !steps.length) return;
     let h = 0, s = 0;
     [...hints, ...steps].forEach((x) => x.classList.add("bk-hidden"));
-    hints.forEach((x, i) => x.prepend(el21("span", { class: "bk-label", text: hints.length > 1 ? `רמז ${i + 1}` : "רמז" })));
-    steps.forEach((x, i) => x.prepend(el21("span", { class: "bk-label", text: `צעד ${i + 1} מתוך ${steps.length}` })));
-    const live = el21("span", { class: "bk-sr", "aria-live": "polite" });
-    const bHint = el21("button", { type: "button", class: "bk-btn", onclick: () => reveal("hint") });
-    const bStep = el21("button", { type: "button", class: "bk-btn bk-main", onclick: () => reveal("step") });
-    const bAll = el21("button", { type: "button", class: "bk-btn bk-quiet", text: "כל הפתרון", onclick: () => reveal("all") });
-    const bHide = el21("button", { type: "button", class: "bk-btn bk-quiet", text: "הסתרה", onclick: () => reveal("none") });
-    const bar = el21("div", { class: "bk-bar" }, [el21("span", { class: "bk-title", text: "פתרון מודרך" }), bHint, bStep, bAll, bHide, live]);
+    hints.forEach((x, i) => x.prepend(el22("span", { class: "bk-label", text: hints.length > 1 ? `רמז ${i + 1}` : "רמז" })));
+    steps.forEach((x, i) => x.prepend(el22("span", { class: "bk-label", text: `צעד ${i + 1} מתוך ${steps.length}` })));
+    const live = el22("span", { class: "bk-sr", "aria-live": "polite" });
+    const bHint = el22("button", { type: "button", class: "bk-btn", onclick: () => reveal("hint") });
+    const bStep = el22("button", { type: "button", class: "bk-btn bk-main", onclick: () => reveal("step") });
+    const bAll = el22("button", { type: "button", class: "bk-btn bk-quiet", text: "כל הפתרון", onclick: () => reveal("all") });
+    const bHide = el22("button", { type: "button", class: "bk-btn bk-quiet", text: "הסתרה", onclick: () => reveal("none") });
+    const bar = el22("div", { class: "bk-bar" }, [el22("span", { class: "bk-title", text: "פתרון מודרך" }), bHint, bStep, bAll, bHide, live]);
     box.prepend(bar);
     box.classList.add("bk-solve");
     function draw() {
@@ -10746,10 +11522,10 @@
       }
       draw();
       if (shown) {
-        typeset(shown);
+        typeset2(shown);
         live.textContent = shown.textContent.slice(0, 200);
       }
-      if (what === "all") typeset(box);
+      if (what === "all") typeset2(box);
     }
     draw();
   }
@@ -10764,10 +11540,10 @@
     const after = kids2(box, "after");
     after.forEach((x) => x.classList.add("bk-hidden"));
     let marks, wrong, focus;
-    const table = el21("table", { class: "bk-tt" });
-    const msg2 = el21("div", { class: "bk-msg", "aria-live": "polite" });
-    const btn5 = (text, fn, cls = "bk-btn") => el21("button", { type: "button", class: cls, text, onclick: fn });
-    const bar = el21("div", { class: "bk-bar" }, [
+    const table = el22("table", { class: "bk-tt" });
+    const msg2 = el22("div", { class: "bk-msg", "aria-live": "polite" });
+    const btn5 = (text, fn, cls = "bk-btn") => el22("button", { type: "button", class: cls, text, onclick: fn });
+    const bar = el22("div", { class: "bk-bar" }, [
       btn5("בדיקה", check, "bk-btn bk-main"),
       btn5("רמז", hint),
       btn5("העמודה הבאה", nextCol),
@@ -10775,35 +11551,35 @@
       btn5("איפוס", reset, "bk-btn bk-quiet")
     ]);
     box.classList.add("bk-ttq");
-    box.prepend(el21("div", { class: "bk-tt-wrap" }, [table]), bar, msg2);
+    box.prepend(el22("div", { class: "bk-tt-wrap" }, [table]), bar, msg2);
     const evidence = initTableEvidence(box, rows2, () => {
-      say6("");
+      say7("");
       after.forEach((x) => x.classList.add("bk-hidden"));
     });
     if (evidence) {
       bar.before(evidence.node);
       bar.append(btn5("בדיקת הטבלה", checkTable));
-      evidence.node.append(el21("p", { text: "מילוי הטבלה הוא רשות. אפשר לבחור שורה בלי למלא אותה. ״בדיקה״ בודק את התשובה שבחרתם; ״בדיקת הטבלה״ בודק בנפרד את תאי העזר שמילאתם." }));
+      evidence.node.append(el22("p", { text: "מילוי הטבלה הוא רשות. אפשר לבחור שורה בלי למלא אותה. ״בדיקה״ בודק את התשובה שבחרתם; ״בדיקת הטבלה״ בודק בנפרד את תאי העזר שמילאתם." }));
     }
     function invalidateEvidence() {
       if (evidence) {
         evidence.invalidate();
-        say6("");
+        say7("");
         after.forEach((x) => x.classList.add("bk-hidden"));
       }
     }
-    function say6(html, kind) {
+    function say7(html, kind) {
       msg2.className = "bk-msg" + (kind ? " bk-" + kind : "");
       msg2.innerHTML = html;
     }
     function draw() {
-      const head2 = el21("tr", {}, [...names.map((n) => el21("th", { html: m(n) })), ...cols.map((c) => el21("th", { html: m(format(c)) }))]);
-      const body2 = el21("tbody");
+      const head2 = el22("tr", {}, [...names.map((n) => el22("th", { html: m(n) })), ...cols.map((c) => el22("th", { html: m(format(c)) }))]);
+      const body2 = el22("tbody");
       rows2.forEach((env, r) => {
-        const tr = el21("tr", {}, names.map((n) => el21("td", { html: tv2(env[n]) })));
+        const tr = el22("tr", {}, names.map((n) => el22("td", { html: tv2(env[n]) })));
         cols.forEach((c, k) => {
           const v = marks[r][k];
-          tr.append(el21("td", {}, [el21("button", {
+          tr.append(el22("td", {}, [el22("button", {
             type: "button",
             class: "bk-cell" + (wrong[r][k] ? " bk-wrong" : "") + (focus && focus[0] === r && focus[1] === k ? " bk-focus" : ""),
             "aria-label": `שורה ${r + 1}, עמודה ${format(c)}: ${v === null ? "ריק" : v ? "T" : "F"}. לחצו כדי לשנות`,
@@ -10819,19 +11595,19 @@
         });
         body2.append(tr);
       });
-      table.replaceChildren(el21("thead", {}, [head2]), body2);
+      table.replaceChildren(el22("thead", {}, [head2]), body2);
     }
     const truth = (r, k) => evaluate(cols[k], rows2[r]);
     function check() {
       if (evidence) {
         if (!evidence.check()) {
-          say6("בדקו את ההסבר ליד השורה שבחרתם ונסו שוב.", "info");
+          say7("בדקו את ההסבר ליד השורה שבחרתם ונסו שוב.", "info");
           return;
         }
-        say6("התשובה נכונה! אפשר להיעזר בטבלה, אבל אין חובה למלא אותה.", "good");
+        say7("התשובה נכונה! אפשר להיעזר בטבלה, אבל אין חובה למלא אותה.", "good");
         after.forEach((x) => {
           x.classList.remove("bk-hidden");
-          typeset(x);
+          typeset2(x);
         });
         return;
       }
@@ -10848,12 +11624,12 @@
       }));
       focus = null;
       draw();
-      if (bad) return say6(`${bad === 1 ? "תא אחד שגוי" : `${bad} תאים שגויים`} (מסומנים באדום). לחצו ״רמז״ כדי לקבל הסבר לאחד מהם.`, "bad");
-      if (empty) return say6(`עד עכשיו הכול נכון. נשארו עוד ${empty} תאים ריקים.`, "info");
-      say6(evidence ? "כל התאים נכונים. בחרו את התשובה ולחצו ״בדיקה״ כדי לבדוק אותה." : "כל התאים נכונים!", "good");
+      if (bad) return say7(`${bad === 1 ? "תא אחד שגוי" : `${bad} תאים שגויים`} (מסומנים באדום). לחצו ״רמז״ כדי לקבל הסבר לאחד מהם.`, "bad");
+      if (empty) return say7(`עד עכשיו הכול נכון. נשארו עוד ${empty} תאים ריקים.`, "info");
+      say7(evidence ? "כל התאים נכונים. בחרו את התשובה ולחצו ״בדיקה״ כדי לבדוק אותה." : "כל התאים נכונים!", "good");
       if (!evidence) after.forEach((x) => {
         x.classList.remove("bk-hidden");
-        typeset(x);
+        typeset2(x);
       });
     }
     function firstOpen() {
@@ -10864,19 +11640,19 @@
     }
     function hint() {
       const f = firstOpen();
-      if (!f) return say6("אין מה לרמוז: הטבלה מלאה ונכונה. לחצו ״בדיקה״.", "info");
+      if (!f) return say7("אין מה לרמוז: הטבלה מלאה ונכונה. לחצו ״בדיקה״.", "info");
       const [r, k] = f;
       focus = f;
       draw();
       const verb = marks[r][k] === null ? "התא הזה עוד ריק" : "התא הזה לא נכון";
-      say6(`${verb} (מסומן במסגרת): בשורה ${rowText2(names, rows2[r])}, ${m(chain(cols[k], rows2[r]))}.`, "info");
+      say7(`${verb} (מסומן במסגרת): בשורה ${rowText2(names, rows2[r])}, ${m(chain(cols[k], rows2[r]))}.`, "info");
     }
     function nextCol() {
       invalidateEvidence();
       const f = firstOpen();
       if (!f) {
         if (evidence) evidence.enable();
-        return say6("כל העמודות כבר נכונות.", "info");
+        return say7("כל העמודות כבר נכונות.", "info");
       }
       const k = f[1];
       rows2.forEach((_, r) => {
@@ -10887,12 +11663,12 @@
       draw();
       const c = cols[k];
       const sub = c.type === "not" ? "הפוך מהעמודה של " + m(format(c.arg)) : c.args ? `מחשבים ${c.type === "and" ? "״וגם״" : "״או״"} של ${c.args.map((a) => m(format(a))).join(" ו-")}` : c.type === "xor" ? "או מפריד: אמת כשבדיוק אחד משני החלקים אמת" : c.type === "iff" ? "אם ורק אם: אמת כששני החלקים מקבלים אותו ערך אמת" : c.type === "imp" ? `גרירה: שקר רק כש-${m(format(c.left))} אמת ו-${m(format(c.right))} שקר` : "";
-      say6(`מילאנו את העמודה ${m(format(c))}${sub ? ": " + sub : ""}. למשל בשורה ${rowText2(names, rows2[0])}: ${m(chain(c, rows2[0]))}.`, "info");
+      say7(`מילאנו את העמודה ${m(format(c))}${sub ? ": " + sub : ""}. למשל בשורה ${rowText2(names, rows2[0])}: ${m(chain(c, rows2[0]))}.`, "info");
       if (!firstOpen()) {
         if (evidence) evidence.enable();
         else after.forEach((x) => {
           x.classList.remove("bk-hidden");
-          typeset(x);
+          typeset2(x);
         });
       }
     }
@@ -10903,11 +11679,11 @@
       }));
       focus = null;
       draw();
-      say6("זו הטבלה המלאה.", "info");
+      say7("זו הטבלה המלאה.", "info");
       if (evidence) evidence.reveal();
       after.forEach((x) => {
         x.classList.remove("bk-hidden");
-        typeset(x);
+        typeset2(x);
       });
     }
     function reset() {
@@ -10916,7 +11692,7 @@
       wrong = rows2.map(() => cols.map(() => false));
       focus = null;
       draw();
-      say6("");
+      say7("");
       after.forEach((x) => x.classList.add("bk-hidden"));
     }
     reset();
@@ -10927,9 +11703,9 @@
     const allowed = (box.dataset.vars || variables(answer).join(",")).split(",").map((x) => x.trim());
     const hints = kids2(box, "hint"), explain = kids2(box, "explain");
     [...hints, ...explain].forEach((x) => x.classList.add("bk-hidden"));
-    hints.forEach((x, i) => x.prepend(el21("span", { class: "bk-label", text: hints.length > 1 ? `רמז ${i + 1}` : "רמז" })));
+    hints.forEach((x, i) => x.prepend(el22("span", { class: "bk-label", text: hints.length > 1 ? `רמז ${i + 1}` : "רמז" })));
     let h = 0;
-    const input2 = el21("input", {
+    const input2 = el22("input", {
       type: "text",
       class: "bk-input",
       dir: "ltr",
@@ -10957,25 +11733,25 @@
       input2.setSelectionRange(a + sym.length, a + sym.length);
     };
     const symbols3 = box.dataset.symbols ? SYMS.filter(([s]) => box.dataset.symbols.includes(s)) : SYMS;
-    const keys = el21(
+    const keys = el22(
       "div",
       { class: "bk-keys", role: "group", "aria-label": "סמלים" },
-      symbols3.map(([s, name]) => el21("button", { type: "button", class: "bk-key", "aria-label": name, text: s, onclick: () => insert(s) }))
+      symbols3.map(([s, name]) => el22("button", { type: "button", class: "bk-key", "aria-label": name, text: s, onclick: () => insert(s) }))
     );
     contextualKeyboard(input2, keys);
-    const msg2 = el21("div", { class: "bk-msg", "aria-live": "polite" });
-    const bHint = el21("button", { type: "button", class: "bk-btn", onclick: giveHint });
-    const bar = el21("div", { class: "bk-bar" }, [
-      el21("button", { type: "button", class: "bk-btn bk-main", text: "בדיקה", onclick: check }),
+    const msg2 = el22("div", { class: "bk-msg", "aria-live": "polite" });
+    const bHint = el22("button", { type: "button", class: "bk-btn", onclick: giveHint });
+    const bar = el22("div", { class: "bk-bar" }, [
+      el22("button", { type: "button", class: "bk-btn bk-main", text: "בדיקה", onclick: check }),
       bHint,
-      el21("button", { type: "button", class: "bk-btn bk-quiet", text: "הצגת תשובה", onclick: showAnswer })
+      el22("button", { type: "button", class: "bk-btn bk-quiet", text: "הצגת תשובה", onclick: showAnswer })
     ]);
     const firstHint = hints[0] || null;
-    box.insertBefore(el21("div", { class: "bk-fq-row" }, [input2, keys]), firstHint);
+    box.insertBefore(el22("div", { class: "bk-fq-row" }, [input2, keys]), firstHint);
     box.insertBefore(bar, firstHint);
     box.insertBefore(msg2, firstHint);
     box.classList.add("bk-fq");
-    function say6(html, kind) {
+    function say7(html, kind) {
       msg2.className = "bk-msg" + (kind ? " bk-" + kind : "");
       msg2.innerHTML = html;
     }
@@ -10987,44 +11763,44 @@
     function giveHint() {
       if (h < hints.length) {
         hints[h].classList.remove("bk-hidden");
-        typeset(hints[h]);
+        typeset2(hints[h]);
         h++;
         drawHint();
       }
     }
     function check() {
       const text = input2.value.trim();
-      if (!text) return say6("כתבו נוסחה בשדה (אפשר להיעזר בכפתורי הסמלים), ואז לחצו ״בדיקה״.", "info");
+      if (!text) return say7("כתבו נוסחה בשדה (אפשר להיעזר בכפתורי הסמלים), ואז לחצו ״בדיקה״.", "info");
       let f;
       try {
         f = parse2(text);
       } catch (e) {
-        return say6("לא הצלחתי לקרוא את הנוסחה. בדקו שהסוגריים סגורים ושבין כל שני פסוקים יש קשר (למשל ∧ או ∨).", "bad");
+        return say7("לא הצלחתי לקרוא את הנוסחה. בדקו שהסוגריים סגורים ושבין כל שני פסוקים יש קשר (למשל ∧ או ∨).", "bad");
       }
       const extra = variables(f).filter((v) => !allowed.includes(v));
-      if (extra.length) return say6(`הנוסחה משתמשת ב-${m(extra.join(", "))}, אבל במשפט יש רק ${m(allowed.join(", "))}.`, "bad");
+      if (extra.length) return say7(`הנוסחה משתמשת ב-${m(extra.join(", "))}, אבל במשפט יש רק ${m(allowed.join(", "))}.`, "bad");
       const required = (box.dataset.requiredVars || "").split(",").filter(Boolean);
       const missing = required.filter((v) => !variables(f).includes(v));
-      if (missing.length) return say6(`בתרגיל הזה צריך להשתמש בשתי האותיות. הוסיפו לנוסחה גם את ${m(missing.join(", "))}.`, "bad");
+      if (missing.length) return say7(`בתרגיל הזה צריך להשתמש בשתי האותיות. הוסיפו לנוסחה גם את ${m(missing.join(", "))}.`, "bad");
       const r = compare(f, answer);
       if (r.equal) {
         const exact = format(f) === format(answer);
-        say6(exact ? "נכון!" : `נכון! הנוסחה שלכם והנוסחה ${m(format(answer))} נותנות אותו ערך אמת בכל שורה של הטבלה.`, "good");
+        say7(exact ? "נכון!" : `נכון! הנוסחה שלכם והנוסחה ${m(format(answer))} נותנות אותו ערך אמת בכל שורה של הטבלה.`, "good");
         explain.forEach((x) => {
           x.classList.remove("bk-hidden");
-          typeset(x);
+          typeset2(x);
         });
         return;
       }
       const names = [.../* @__PURE__ */ new Set([...allowed])];
       const env = Object.fromEntries(names.map((n) => [n, !!r.row[n]]));
-      say6(`עוד לא. הנה שורה שבה הנוסחה שלכם והנוסחה הנכונה נותנות ערכים שונים: ${rowText2(names, env)}. אצלכם ${m(chain(f, env))}, אבל המשפט באמת ${evaluate(answer, env) ? "אמת" : "שקר"} במצב הזה.`, "bad");
+      say7(`עוד לא. הנה שורה שבה הנוסחה שלכם והנוסחה הנכונה נותנות ערכים שונים: ${rowText2(names, env)}. אצלכם ${m(chain(f, env))}, אבל המשפט באמת ${evaluate(answer, env) ? "אמת" : "שקר"} במצב הזה.`, "bad");
     }
     function showAnswer() {
-      say6(`תשובה אפשרית: ${m(format(answer))}`, "info");
+      say7(`תשובה אפשרית: ${m(format(answer))}`, "info");
       explain.forEach((x) => {
         x.classList.remove("bk-hidden");
-        typeset(x);
+        typeset2(x);
       });
     }
     drawHint();
@@ -11034,17 +11810,17 @@
     const solution = answerReveal("");
     const body2 = solution.lastElementChild;
     const correct = quiz.querySelector(`.tf-opt[data-val="${quiz.dataset.correct}"]`);
-    if (correct) body2.append(el21("p", { text: correct.textContent.trim() }));
+    if (correct) body2.append(el22("p", { text: correct.textContent.trim() }));
     body2.append(...[...quiz.querySelector(".tf-why").childNodes].map((n) => n.cloneNode(true)));
     solution.addEventListener("toggle", () => {
-      if (solution.open) typeset(body2);
+      if (solution.open) typeset2(body2);
     });
     quiz.append(solution);
     quiz.append(answerPanel(...quiz.childNodes));
     quiz.addEventListener("click", (e) => {
       if (!e.target.closest(".tf-opt")) return;
       quiz.classList.add("tf-answered");
-      typeset(quiz.querySelector(".tf-why"));
+      typeset2(quiz.querySelector(".tf-why"));
     });
   }
   function init() {
@@ -11060,6 +11836,9 @@
     document.querySelectorAll(".set-proof").forEach(initSetProof);
     document.querySelectorAll(".set-lab").forEach(initSetLab);
     document.querySelectorAll(".relation-drawing").forEach(initRelationDrawing);
+    document.querySelectorAll(".relation-answer").forEach(initRelationAnswer);
+    document.querySelectorAll(".relation-proof").forEach(initRelationProof);
+    document.querySelectorAll(".relation-builder,.relation-explorer,.hasse-builder").forEach(initRelationBuilder);
     document.querySelectorAll(".registration-input").forEach(initRegistrationInput);
     document.querySelectorAll(".registration-fact").forEach(initRegistrationFact);
     document.querySelectorAll("[data-staged-exercise]").forEach(initStagedExercise);
@@ -11083,6 +11862,7 @@
       box.before(panel);
       panel.append(box);
     });
+    exposeExampleAnswers();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

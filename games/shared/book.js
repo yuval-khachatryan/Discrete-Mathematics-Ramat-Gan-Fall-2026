@@ -1,4 +1,4 @@
-import {answerPanel,answerReveal} from './answer-panel.js';
+import {answerPanel,answerReveal,exposeExampleAnswers} from './answer-panel.js';
 import {initQuantifierEvidence} from './quantifier-evidence.js';
 import {initQuantifierNegation,initQuantifierStatement} from './quantifier-negation.js';
 import {initMethodProof} from './method-proof-editor.js';
@@ -66,6 +66,7 @@ import { initSets } from "./sets.js";
 import { initSetProof } from './set-proof-editor.js';
 import { initSetLab } from './set-labs.js';
 import {initRelationDrawing} from './relation-drawing.js';
+import {initRelationAnswer,initRelationProof,initRelationBuilder} from './relation-workshop.js';
 import {initStagedExercise,initRegistrationInput,initRegistrationFact} from './relation-practice.js';
 import { initPracticeChoice } from "./practice-choice.js";
 import { initLectureTable, initLectureAnswers } from "./lecture-reveal.js";
@@ -361,6 +362,9 @@ function init() {
   document.querySelectorAll(".set-proof").forEach(initSetProof);
   document.querySelectorAll(".set-lab").forEach(initSetLab);
   document.querySelectorAll('.relation-drawing').forEach(initRelationDrawing);
+  document.querySelectorAll('.relation-answer').forEach(initRelationAnswer);
+  document.querySelectorAll('.relation-proof').forEach(initRelationProof);
+  document.querySelectorAll('.relation-builder,.relation-explorer,.hasse-builder').forEach(initRelationBuilder);
   document.querySelectorAll('.registration-input').forEach(initRegistrationInput);
   document.querySelectorAll('.registration-fact').forEach(initRegistrationFact);
   document.querySelectorAll('[data-staged-exercise]').forEach(initStagedExercise);
@@ -382,6 +386,7 @@ function init() {
     if(box.closest('details'))return;
     const panel=answerPanel();box.before(panel);panel.append(box);
   });
+  exposeExampleAnswers();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
