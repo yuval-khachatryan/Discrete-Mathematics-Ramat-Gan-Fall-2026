@@ -1,4 +1,4 @@
-import {answerPanel,answerReveal} from './answer-panel.js';
+import {answerPanel,answerReveal,fillAnswer} from './answer-panel.js';
 import {contextualKeyboard} from './formula-keyboard.js';
 import {readable} from './sets.js';
 function normalize(text){
@@ -91,7 +91,8 @@ export function initQuantifierNegation(box){
   const hint=el('details','set-proof-hint');hint.append(el('summary','','רמז'),el('p','',writing?(mode==='menu'?'התחילו בסטודנט, ואחריו בחרו פריט בתפריט. ב־L(x,y), הסטודנט קודם לפריט.':'החליפו כל כמת בכמת האחר, שמרו על תחומי המשתנים ועל סדרם ושללו את L(x,y).'):'החליפו ״לכל״ ב״קיים״ או להפך, שמרו על התחום שנקבע ושללו את P(x).'));
   form.addEventListener('submit',e=>{e.preventDefault();input.value=normalize(input.value);const result=writing?checkQuantifierWriting(input.value,mode):checkQuantifierNegation(input.value,original);feedback.textContent=readable(result.message);feedback.className='bk-msg '+(result.ok?'bk-good':result.partial?'bk-info':'bk-bad');input.setAttribute('aria-invalid',String(!result.ok&&!result.partial));});
   form.append(label,keys,check,hint,feedback);
-  if(!writing)form.append(answerReveal(readable((original==='∀'?'∃':'∀')+'x (¬P(x))')));
+  const model=writing?(mode==='menu'?'∀x ∃y L(x,y)':'∃x ∀y ¬L(x,y)'):(original==='∀'?'∃':'∀')+'x (¬P(x))';
+  form.append(answerReveal(readable(model),()=>fillAnswer(input,model)));
   box.append(answerPanel(form));
 }
 
@@ -127,6 +128,6 @@ export function initQuantifierStatement(box){
  const feedback=el('p','',{class:'bk-msg','aria-live':'polite'}),submit=el('button','בדיקה',{type:'submit',class:'bk-btn'});
  input.oninput=()=>{feedback.textContent='';input.removeAttribute('aria-invalid');};
  form.onsubmit=e=>{e.preventDefault();input.value=normalize(input.value);const result=checkQuantifierStatement(input.value,mode);feedback.textContent=readable(result.message);feedback.className='bk-msg '+(result.ok?'bk-good':'bk-bad');input.setAttribute('aria-invalid',String(!result.ok));};
- form.append(input,keys,el('p','אפשר להקליד forall, exists, not. הסימן ∄ פירושו ״לא קיים״.'),submit,feedback,answerReveal(readable(mode==='all'?'∀x (P(x))  ⇔  ¬∃x (¬P(x))':'¬∀x (P(x))  ⇔  ∃x (¬P(x))')));
+ form.append(input,keys,el('p','אפשר להקליד forall, exists, not. הסימן ∄ פירושו ״לא קיים״.'),submit,feedback,answerReveal(readable(mode==='all'?'∀x (P(x))  ⇔  ¬∃x (¬P(x))':'¬∀x (P(x))  ⇔  ∃x (¬P(x))'),()=>fillAnswer(input,mode==='all'?'∀x (P(x))':'∃x (¬P(x))')));
  box.append(answerPanel(form));
 }

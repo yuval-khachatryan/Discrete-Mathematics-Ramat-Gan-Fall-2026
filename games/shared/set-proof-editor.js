@@ -3,8 +3,9 @@ import {contextualKeyboard} from './formula-keyboard.js';
 import {createSetModelView} from './set-proof-model-view.js';
 import {attachSetFormulaInput} from './set-formula-input.js';
 import {SET_PROOFS} from './set-proof-exercises.js';
+import {createSetProofWorkspace} from './set-proof-workspace.js';
 import {checkSetProof,ruleById,setStepHints,SET_RULE_CATEGORIES,setRuleCategory,isEquivalenceRule,setEquivalenceHints} from './set-proof-checker.js';
-import {show,normalizeInput,parseStatement,equivalentShape,showWritten,expandSubset,parseBinder,substituteBinder,node,neg} from './set-proof-syntax.js';
+import {show,normalizeInput,parseStatement,equivalentBindingShape as equivalentShape,showWritten,expandSubset,parseBinder,substituteBinder,node,neg} from './set-proof-syntax.js';
 const el=(tag,attrs={},children=[])=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='text')n.textContent=v;else if(k==='class')n.className=v;else n.setAttribute(k,v);}n.append(...children);return n;};
 const button=(text,fn,cls='bk-btn')=>{const b=el('button',{type:'button',class:cls,text});b.addEventListener('click',fn);return b;};
 const formula=s=>el('span',{class:'set-proof-formula',dir:'ltr',text:s});
@@ -18,18 +19,11 @@ export function initSetProof(box){
   const question=el('div',{class:'set-proof-question'},[...box.childNodes]);
   box.dataset.ready='true';box.classList.add('set-proof-editor');box.replaceChildren();
   const workspace=el('details',{class:'set-proof-workspace'},[el('summary',{text:'כתיבת הוכחה'})]);
-  let parts=exercise.defaultMethod==='equivalence'?exercise.equivalence:exercise.parts,states=parts.map(()=>({steps:[],complete:false})),active=0,editing=null,draft=null;
+  let parts=[createSetProofWorkspace(exercise,box.dataset.setProof)],states=parts.map(()=>({steps:[],complete:false})),active=0,editing=null,draft=null;
   const toolbar=el('div',{class:'set-proof-toolbar'}),host=el('div'),status=el('p',{'aria-live':'polite',class:'bk-msg'});
   function cancelPendingEdit(){if(editing){states[active].steps=editing.steps;states[active].complete=editing.complete;editing=null;draft=null;}}
   const help=el('details',{class:'set-proof-help'},[el('summary',{text:'הוראות וסימנים'}),el('p',{text:'כתבו טענה ונמקו אותה בעזרת כלל ומקורות. G מסמן נתון, S מסמן צעד, ו־R היא הטענה המבוקשת. היא מופיעה כמסקנה בסוף ההוכחה. לפני שהוכחה, אי אפשר להסתמך עליה כמקור.'}),el('p',{text:'אפשר לנסח מחדש את המטרה: כותבים נוסחה שקולה ובוחרים הגדרה או חוק שקילות. הניסוח נבדק ומוצג בהוכחה, אך אינו נוסף לנתונים. אפשר גם לבחור צעד שכבר הוכח ולהצדיק מדוע הוא שקול למטרה. רמזים מציעים ניסוחים שנבדקו; בזמן ההקלדה אפשר להשלים סימנים בעזרת Tab או Enter. בפעולה ״יהי״ כתבו למשל x ∈ A, ובשדה ״נוכיח״ כתבו מה רוצים להראות עבורו. זוהי הנחה זמנית; אין צורך לדעת שקיים איבר ב־A. אין לייחס ל־x תכונות נוספות שלא נובעות מההנחה ומהנתונים. לאחר שהוכחתם אותה, סוגרים את ההנחה ומסיקים טענה לכל איברי התחום. השם שנבחר אינו מציין איבר מסוים מתוך הנתונים. הצעדים שבתוך ההנחה נשארים גלויים לאחר הסגירה, אך מחוץ לה אפשר לצטט רק את המסקנה שהתקבלה בסגירה. אפשר גם להוכיח תחילה גרירה: מניחים שייכות, מסיקים את המסקנה וסוגרים את ההנחה.'}),el('p',{text:'אפשר להקליד forall, in, notin, subset, supset, intersect, union, not, and, or, ->; הם יומרו לסימנים. דוגמה: x in A. בהוכחה לפי מקרים מניחים את התנאי של המקרה הראשון ומוכיחים את המסקנה המבוקשת. בוחרים ״סיום מקרה״ ומשאירים את המסקנה בתוך המקרה. לאחר מכן מוכיחים אותה גם במקרה השני. ב״איחוד מקרים״ מצטטים את שני המקרים שהושלמו ואת טענת ה״או״ שמכסה את האפשרויות. אם המקרים הם טענה ושלילתה, די בשני המקרים. המסקנה המשותפת מתקבלת רק לאחר איחודם.'}),el('p',{text:'הבודק מבין את הסימון המתמטי ואת הכללים המוצעים. כתבו את הטענה בשדה הנוסחה; ההערה המילולית מסייעת לקריאה, ואינה מחליפה נימוק מתמטי. כדאי לכתוב את ההוכחה גם על דף. לאחר הגעה ל־F, סגירה בדרך השלילה נותנת את שלילת ההנחה; סגירה כגרירה נותנת גרירה מן ההנחה אל F. אפשר לפתוח פתרון לדוגמה או להשוות אותו להוכחה שלכם בלי לשנות אותה.'})]);
-  if(exercise.equivalence){
-    const method=el('select',{'aria-label':'דרך ההוכחה'},[el('option',{value:'inclusions',text:'שתי הכלות'}),el('option',{value:'equivalence',text:'שקילות של תנאי השייכות'})]);
-    // Keep independent work when switching strategies.
-    let current=exercise.defaultMethod||'inclusions';const saved={[current]:states};method.value=current;
-    method.addEventListener('change',()=>{cancelPendingEdit();saved[current]=states;current=method.value;parts=current==='equivalence'?exercise.equivalence:exercise.parts;states=saved[current]||parts.map(()=>({steps:[],complete:false}));active=0;editing=null;draft=null;render();});
-    toolbar.append(label('דרך ההוכחה',method));
-  }
-  workspace.append(el('p',{class:'set-proof-target'},[el('b',{text:'R — צריך להוכיח: '}),formula(exercise.target)]),help,toolbar,host);
+  workspace.append(el('p',{class:'set-proof-target'},[el('b',{text:'R — צריך להוכיח: '}),formula(parts[0].goal)]),help,toolbar,host);
   const model=createSetModelView(box.dataset.setProof,exercise);
   const views=el('div',{class:'set-proof-views'}),panels=el('div',{class:'set-proof-panels'},[workspace,model.panel]);
   const viewControls=el('div',{class:'set-proof-view-controls',role:'group','aria-label':'תצוגת הפתרון'});
@@ -53,11 +47,12 @@ export function initSetProof(box){
     if(config.intro)host.append(el('p',{class:'set-proof-intro',text:mathLabel(config.intro)}));
     if(config.start)host.append(el('p',{},[el('span',{text:'בחלק הזה נוכיח: '}),formula(config.goal)]));
     const currentFrame=checked.frames.filter(f=>f.kind==='forall').at(-1);
+    const goalFrame=checked.frames.filter(f=>f.goalState).at(-1);
     const chooseGoalRewrite=()=>{state.action='restate-goal';draft=null;render(true);};
-    if(!currentFrame){
+    if(!goalFrame){
       const goal=el('div',{class:'set-proof-current-goal'});
       goal.append(el('span',{text:'המטרה בחלק הזה: '}),formula(state.complete||!checked.rootGoal.changes.length?showWritten(config.goal):show(checked.rootGoal.current)));
-      if(!state.complete&&checked.frames.at(-1)?.kind!=='assume')goal.append(button('ניסוח שקול של המטרה',chooseGoalRewrite,'bk-btn bk-quiet'));
+      if(!state.complete)goal.append(button('ניסוח שקול של המטרה',chooseGoalRewrite,'bk-btn bk-quiet'));
       host.append(goal);
     }
     const rows=el('div',{class:'set-proof-rows','aria-label':'ההוכחה שנכתבה'}),blocks=new Map();
@@ -68,14 +63,14 @@ export function initSetProof(box){
       const reasonNode=el('div',{class:'set-proof-reason',text:reason});
       if(!r.given&&!r.fixed){const details=setProofRuleView(r,checked.rows);if(details)reasonNode.replaceChildren(details);}
       if(r.kind==='match-goal')reasonNode.prepend(el('span',{text:'קישור למטרה — '}));
-      if(r.goalOnly)reasonNode.prepend(el('span',{text:'ניסוח שקול למטרה — '}));
+      if(r.goalOnly)reasonNode.prepend(el('span',{text:r.rule==='choose-goal'?'חלק שנבחר להוכחה — ':'ניסוח שקול למטרה — '}));
       if(r.goalLinks?.length)reasonNode.append(el('span',{text:' נעזרנו גם בניסוחים '+r.goalLinks.join(', ')+'.'}));
       if(r.sources?.length){reasonNode.title=r.sources.map(id=>{const source=checked.rows.find(s=>s.id===id);return id+': '+rowText(source);}).join('\n');}
       const finalRow=state.complete&&parts.length===1&&!config.start&&!r.given&&!r.goalOnly&&!r.caseBranch&&!r.scope.length&&equivalentShape(r.formula,parseStatement(config.goal));
       row.append(el('b',{class:'set-proof-row-id',dir:'ltr',text:finalRow?`R (${r.id})`:r.id}),el('p',{class:'set-proof-prose',text:proofStepNarrative(r,checked.rows)}),reasonNode);
       if(r.note)reasonNode.append(el('span',{text:' — '+r.note}));
       if(!r.given&&!r.fixed){const index=r.index;row.append(button('עריכה',()=>{
-        editing={steps:[...state.steps],complete:state.complete};draft={...state.steps[index]};state.steps=state.steps.slice(0,index);state.complete=false;render(true);
+        editing={steps:[...state.steps],complete:state.complete};draft=['open-implication','choose-goal','close-goal'].includes(state.steps[index].rule)?null:{...state.steps[index]};state.steps=state.steps.slice(0,index);state.complete=false;state.action='step';render(true);
       },'bk-btn bk-quiet'));}
       const parentId=r.caseBranch?r.closes:r.opens?r.scope.at(-2):r.scope.at(-1),parent=blocks.get(parentId)?.body||rows;
       if(r.opens){
@@ -83,7 +78,7 @@ export function initSetProof(box){
         block.append(row);
         if(r.opens.innerGoal){
           const local=el('div',{class:'set-proof-local-goal'},[el('span',{class:'set-proof-prove-word',text:'נוכיח ש־'}),formula(show(r.opens.goalState.current))]);
-          if(currentFrame?.id===r.id&&checked.frames.at(-1)===currentFrame&&!state.complete)local.append(button('ניסוח שקול של המטרה',chooseGoalRewrite,'bk-btn bk-quiet'));
+          if(goalFrame?.id===r.id&&!state.complete)local.append(button('ניסוח שקול של המטרה',chooseGoalRewrite,'bk-btn bk-quiet'));
           block.append(local);
         }
         block.append(body);parent.append(block);blocks.set(r.id,{block,body});
@@ -117,6 +112,19 @@ export function initSetProof(box){
         state.steps.push(step);state.action=step.kind==='restate-goal'?'restate-goal':'step';if(step.rule==='open-forall')state.variable=step.variable;editing=null;draft=null;report(status,step.kind==='restate-goal'?'הניסוח שקול למטרה. אפשר להמשיך לשנות את המטרה, או לעבור להסקת צעדים מן הנתונים.':result.reached?'הגעתם למטרה. אפשר לבקש בדיקת סיום.':'הצעד תקין. אפשר להמשיך.');render();
       };
       const pending=checked.frames.at(-1);
+      const goalControls=el('div',{class:'set-proof-goal-actions'});
+      const current=checked.currentGoal.current;
+      if(current.type==='imp')goalControls.append(button('נניח את התנאי ונוכיח את המסקנה',()=>commit({kind:'open-goal',rule:'open-implication',formula:show(current),sources:[]})));
+      if(current.type==='and')for(const [i,g]of current.args.entries())goalControls.append(button('הוכחת '+(i?'החלק השני':'החלק הראשון')+': '+mathLabel(show(g)),()=>commit({kind:'choose-goal',rule:'choose-goal',formula:show(g),sources:[]})));
+      if(pending?.kind==='goal'){
+        const result=checked.available.find(r=>!r.caseBranch&&!r.declaration&&(equivalentShape(r.formula,pending.innerGoal)||equivalentShape(r.formula,pending.goalState.current)));
+        const close=button('סיום הוכחת החלק',()=>commit({rule:'close-goal',formula:show(pending.innerGoal),sources:[result.id]}));close.disabled=!result;goalControls.append(close);
+      }
+      if(pending?.fromGoal){
+        const result=checked.available.find(r=>!r.caseBranch&&!r.declaration&&(equivalentShape(r.formula,pending.innerGoal)||equivalentShape(r.formula,pending.goalState.current)));
+        const close=button('סגירת ההנחה והסקת הגרירה',()=>commit({rule:'conditional',formula:show(pending.fromGoal),sources:[pending.id,result.id]}));close.disabled=!result;goalControls.append(close);
+      }
+      (blocks.get(checked.stack.at(-1))?.body||host).append(goalControls);
       if(pending?.kind==='assume'){
         const contradiction=checked.available.find(r=>!r.caseBranch&&r.formula.type==='false');
         if(contradiction){
@@ -138,14 +146,14 @@ export function initSetProof(box){
       const action=el('select',{'aria-label':'סוג הפעולה'},[
         el('option',{value:'step',text:'הסקת צעד'}),
         el('option',{value:'let',text:'יהי — הנחה'}),
-        ...(checked.frames.at(-1)?.kind==='assume'?[]:[el('option',{value:'restate-goal',text:'ניסוח שקול של המטרה'})]),
+        el('option',{value:'restate-goal',text:'ניסוח שקול של המטרה'}),
         el('option',{value:'match-goal',text:'קישור צעד מוכח למטרה'})]);
       action.value=draft?.kind||state.action||'step';if(!action.value)action.value='step';
       const targetChoice=el('select',{'aria-label':'המטרה שאליה מקשרים'},[
         el('option',{value:'R',text:mathLabel('R: '+showWritten(config.goal))}),
-        ...(currentFrame?[el('option',{value:'current',text:mathLabel('המטרה בהנחה: '+show(checked.currentGoal.original))})]:[])]);
-      targetChoice.value=draft?.target||(currentFrame?'current':'R');
-      const allowedRules=()=>action.value==='let'?['open-forall']:action.value==='step'?config.rules.filter(id=>id!=='open-forall'):[...config.rules.filter(isEquivalenceRule),...(action.value==='match-goal'&&((targetChoice.value==='R'?checked.rootGoal:checked.currentGoal).changes.length)?['goal-chain']:[])];
+        ...(goalFrame?[el('option',{value:'current',text:mathLabel('המטרה בחלק הפתוח: '+show(checked.currentGoal.original))})]:[])]);
+      targetChoice.value=draft?.target||(goalFrame?'current':'R');
+      const allowedRules=()=>action.value==='let'?['open-forall']:action.value==='step'?config.rules.filter(id=>!['open-forall','open-implication','choose-goal','close-goal'].includes(id)):[...config.rules.filter(isEquivalenceRule),...(action.value==='match-goal'&&((targetChoice.value==='R'?checked.rootGoal:checked.currentGoal).changes.length)?['goal-chain']:[])];
       const category=el('select',{'aria-label':'תחום ההצדקה'});
       function drawCategories(value=''){
         category.replaceChildren(el('option',{value:'',text:'בחרו תחום…'}),...SET_RULE_CATEGORIES.filter(c=>allowedRules().some(id=>setRuleCategory(id)===c.id)).map(c=>el('option',{value:c.id,text:c.label})));
@@ -216,10 +224,10 @@ export function initSetProof(box){
         if(!hint.open)return;hintList.replaceChildren();
         if(action.value==='let'){
           const goal=checked.currentGoal.current;
-          const q=goal.type==='subset'?expandSubset(goal,config.pairVariable||'x'):goal;
-          if(q.type!=='forall'){hintList.append(el('p',{text:'הפעולה מתאימה למטרת הכלה או לטענה לכל איברי תחום.'}));return;}
+          const q=goal;
+          if(q.type!=='forall'){hintList.append(el('p',{text:'נסחו תחילה את המטרה כטענה עם ״לכל״ באמצעות הגדרת ההכלה או השוויון.'}));return;}
           for(const v of [...new Set([show(q.args[0]),...(q.args[0].type==='pair'?['(a,b)','(c,d)','(u,v)']:['x','y','z'])])]){
-            const x=parseBinder(v),a=show(node('member',x,q.args[1])),g=show(substituteBinder(q.args[2],q.args[0],x));
+            const x=parseBinder(v),a=q.args[1].type==='ambient'?show(x):show(node('member',x,q.args[1])),g=show(substituteBinder(q.args[2],q.args[0],x));
             if(!checkSetProof(config,[...state.steps,{kind:'let',rule:'open-forall',assumption:a,formula:g,sources:[]}]).ok)continue;
             hintList.append(button('יהי ⁦'+a+'⁩; נוכיח ש־⁦'+g+'⁩',()=>{assumption.value=a;input.value=g;assumption.focus();}));break;
           }
@@ -228,7 +236,7 @@ export function initSetProof(box){
         const info=ruleById(rule.value);
         if(!info||(action.value!=='restate-goal'&&refs().length<info.min)){hintList.append(el('p',{text:'בחרו תחילה כלל ומקורות. רמז כללי לתרגיל: '+exercise.hint}));return;}
         let choices;
-        if(action.value==='restate-goal')choices=setEquivalenceHints(checked.currentGoal.current,rule.value,{...config,objects:[...(config.objects||['x']),...checked.frames.filter(f=>f.kind==='forall').flatMap(f=>f.variables||[f.variable])]},[checked.currentGoal.original,...(rule.value==='subset-definition'&&checked.currentGoal.current.type==='subset'&&config.pairVariable?[expandSubset(checked.currentGoal.current,config.pairVariable)]:[])]);
+        if(action.value==='restate-goal')choices=setEquivalenceHints(checked.currentGoal.current,rule.value,{...config,objects:[...(config.objects||['x']),...checked.frames.filter(f=>f.kind==='forall').flatMap(f=>f.variables||[f.variable])],setVariables:checked.frames.filter(f=>f.quantified?.args[1].type==='power').flatMap(f=>f.variables)},[checked.currentGoal.original,...(rule.value==='subset-definition'&&checked.currentGoal.current.type==='subset'&&config.pairVariable?[expandSubset(checked.currentGoal.current,config.pairVariable)]:[])]);
         else if(action.value==='match-goal'){
           const step={kind:'match-goal',target:targetChoice.value,rule:rule.value,formula:input.value,sources:refs()};
           choices=checkSetProof(config,[...state.steps,step]).ok?[input.value]:[];

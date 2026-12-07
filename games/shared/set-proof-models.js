@@ -1,3 +1,5 @@
+import {CHAPTER2_MODELS} from './chapter2-drill-proofs.js';
+import {RELATION_DRILL_MODELS} from './relation-drill-proofs.js';
 import {SET_PROOFS} from './set-proof-exercises.js';
 import {parseStatement,expandSubset,show,unfold} from './set-proof-syntax.js';
 export const step=(rule,formula,...sources)=>({rule,formula,sources});
@@ -206,3 +208,6 @@ export function getSetProofVariants(id,method='inclusions'){
  if(!models)return [];
  return [{id:'default',title:method==='equivalence'?'שקילות של תנאי השייכות':defaultTitles[id]||'הוכחה ישירה',models},...(method==='equivalence'?[]:ALTERNATIVE_MODELS[id]||[])];
 }
+
+// These models already include all quantifier openings and closings.
+Object.assign(MODELS,CHAPTER2_MODELS,RELATION_DRILL_MODELS);

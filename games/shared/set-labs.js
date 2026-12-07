@@ -4,7 +4,7 @@ import {stageNavigation} from "./stage-navigation.js";
 import {robotSpeech} from './robot-speech.js';
 import {initCountingLab} from './set-counting-lab.js';
 import {parseObject,key,display,readable} from './sets.js';
-import {answerReveal} from './answer-panel.js';
+import {answerReveal,fillAnswer} from './answer-panel.js';
 const el=(t,a={},children=[])=>{const n=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==='text')n.textContent=v;else n.setAttribute(k,v);}n.append(...children);return n;};
 const btn=(text,fn)=>{const b=el('button',{type:'button',class:'bk-btn',text});b.addEventListener('click',fn);return b;};
 const message=()=>el('p',{'aria-live':'polite',class:'bk-msg'});
@@ -131,7 +131,7 @@ function counter(box,kind){
  const check=()=>{const result=checkCounterexample(kind,Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),kind==='two-witnesses'?'0':witness.value);say(feedback,result.message,result.ok);};
  form.addEventListener('submit',e=>{e.preventDefault();check();});form.append(btn('בדיקת הדוגמה',check),feedback);box.append(form);Object.values(fields).forEach(attachSetAnswerInput);if(kind!=='two-witnesses')attachSetAnswerInput(witness);
  if(relation){
-   form.append(btn('איפוס',()=>{form.reset();feedback.textContent='';}),answerReveal(readable('למשל: A = {1}, B = {2,3}, R = {(1,2)}. הזוג (1,3) שייך למכפלה ואינו ב־R.')));
+   form.append(btn('איפוס',()=>{form.reset();feedback.textContent='';}),answerReveal(readable('למשל: A = {1}, B = {2,3}, R = {(1,2)}. הזוג (1,3) שייך למכפלה ואינו ב־R.'),()=>{fillAnswer(fields.A,'{1}');fillAnswer(fields.B,'{2,3}');fillAnswer(fields.R,'{(1,2)}');fillAnswer(witness,'(1,3)');}));
    [...Object.values(fields),witness].forEach(field=>field.addEventListener('input',()=>{feedback.textContent='';}));
  }
 }

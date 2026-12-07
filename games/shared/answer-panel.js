@@ -5,13 +5,31 @@ export function answerPanel(...content) {
   panel.append(title,...content);return panel;
 }
 
-export function answerReveal(text) {
+// Revealing fills the editable answer; it is not a successful check.
+export function fillAnswer(control,value,event='input') {
+  control.value=String(value);
+  control.removeAttribute('aria-invalid');
+  control.dispatchEvent(new Event(event,{bubbles:true}));
+}
+
+export function answerReveal(text,onReveal=()=>{}) {
   const panel=document.createElement('details');panel.className='answer-reveal';
   const title=document.createElement('summary');title.textContent='הצגת תשובה';
   const body=document.createElement('div');body.textContent=text;
   panel.append(title,body);
-  panel.addEventListener('toggle',()=>{title.textContent=panel.open?'הסתרת תשובה':'הצגת תשובה';});
+  panel.addEventListener('toggle',()=>{title.textContent=panel.open?'הסתרת תשובה':'הצגת תשובה';if(panel.open)onReveal();});
   return panel;
+}
+
+export function initDefinitionAnswers(root=document) {
+  for(const box of root.querySelectorAll('.definition-response')){
+    const field=box.querySelector('textarea'),model=box.querySelector('.definition-model');
+    if(!field||!model||model.dataset.fillReady)continue;
+    model.dataset.fillReady='true';
+    // Capture authored text before MathJax replaces formulas with SVG.
+    const text=[...model.children].filter(n=>n.tagName!=='SUMMARY').map(n=>n.textContent.trim()).join('\n\n');
+    model.addEventListener('toggle',()=>{if(model.open)fillAnswer(field,text);});
+  }
 }
 
 // A lecture shortcut opens the written solution, never the student's controls.
@@ -34,7 +52,7 @@ export function exampleSolutionControl(solutions) {
 }
 
 // In teaching examples, revealing an answer is independent of attempting it.
-// Move the existing disclosure without copying controls or changing input state.
+// Move the existing disclosure without copying controls; its fill callback stays attached.
 export function exposeExampleAnswers(root=document) {
   for (const example of root.querySelectorAll('.thmbox-example')) {
     const groups=new Map();
@@ -53,7 +71,8 @@ export function exposeExampleAnswers(root=document) {
     // their existing inputs and gain a one-click route to the full solution.
     if(example.querySelector('.example-solution-toggle')||!example.querySelector('.answer-panel,.set-proof'))continue;
     const written=[...example.querySelectorAll('details.thmfoldable')].filter(panel=>panel.closest('.thmbox-example')===example);
-    const solutions=written.length?written:[...example.querySelectorAll('details.answer-reveal')].filter(panel=>panel.closest('.thmbox-example')===example);
+    const answers=[...example.querySelectorAll('details.answer-reveal')].filter(panel=>panel.closest('.thmbox-example')===example);
+    const solutions=[...written,...answers];
     if(!solutions.length)continue;
     for(const panel of example.querySelectorAll('.answer-panel')){
       const summary=panel.querySelector(':scope > summary');

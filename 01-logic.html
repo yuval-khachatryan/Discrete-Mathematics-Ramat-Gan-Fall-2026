@@ -81,6 +81,7 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="games/shared/knight-workshop.css">
 <link rel="stylesheet" href="games/shared/set-proof.css">
 <link rel="stylesheet" href="games/shared/relation-workshop.css">
+<link rel="stylesheet" href="games/shared/snack-partition.css">
 <style>
 .todo {
   color: #8a8a8a;
@@ -107,6 +108,7 @@ ul.task-list li input[type="checkbox"] {
 .tf-quiz .tf-opt:hover {
   background: #ececec;
 }
+.tf-quiz .tf-opt[aria-pressed="true"] { outline: 2px solid #245a7a; outline-offset: 2px; }
 .tf-quiz .tf-opt.correct {
   background: #d4edda;
   border-color: #28a745;
@@ -789,6 +791,7 @@ document.addEventListener("DOMContentLoaded", function () {
       btn.addEventListener("click", function () {
         quiz.querySelectorAll(".tf-opt").forEach(function (b) {
           b.classList.remove("correct", "incorrect");
+          b.setAttribute("aria-pressed", String(b === btn));
         });
         if (btn.getAttribute("data-val") === correct) {
           btn.classList.add("correct");
@@ -867,12 +870,12 @@ window.addEventListener("message", function (e) {
 </script>
 
 <style>
-.sets-ready { border:1px solid #cbd5e1; border-radius:12px; padding:1rem; margin:1rem 0; background:#fff; }
+.sets-ready { margin:1rem 0; padding:0; border:0; background:transparent; }
 .sets-ready button,.sets-ready select { min-height:44px; margin:.2rem; font:inherit; max-width:100%; }
 .sets-ready select { padding:.35rem; border:1px solid #94a3b8; border-radius:6px; }
-.sets-item { border:0; border-bottom:1px solid #e2e8f0; margin:0 0 1rem; padding:.5rem 0; min-width:0; }
-.sets-item legend,.sets-prompt { font-size:1rem; font-weight:600; line-height:1.8; }
-.sets-item input { width:100%; max-width:32rem; display:block; margin-bottom:.6rem; }
+.sets-item { border:0; margin:0 0 1.2rem; padding:0; min-width:0; }
+.sets-item legend,.sets-prompt { font:inherit; line-height:inherit; }
+.sets-item input { max-width:100%; }
 .sets-cards,.sets-saved { display:flex; flex-wrap:wrap; gap:.3rem; margin:.65rem 0; }
 .sets-cards button[aria-pressed=true] { background:#e0e7ff; border:2px solid #4f46e5; box-shadow:inset 0 0 0 1px #4f46e5; }
 .sets-cards button[aria-pressed=true]::before { content:'✓ '; }
@@ -883,7 +886,8 @@ window.addEventListener("message", function (e) {
 .playing-card[data-suit="♥"] .playing-card-suit,.playing-card[data-suit="♦"] .playing-card-suit { color:#b91c1c; }
 .sets-cards .playing-card[aria-pressed=true]::before { position:absolute; top:.25rem; right:.35rem; color:#3730a3; font-weight:700; }
 .sets-math { display:inline-block; direction:ltr; unicode-bidi:isolate; font-family:'Cambria Math',serif; font-size:1.12em; overflow-wrap:anywhere; }
-.sets-stage { color:#5b21b6; font-weight:700; }
+.sets-venn-question + .sets-venn-question { margin-top:2rem; padding-top:1rem; border-top:1px solid #cbd5e1; }
+.sets-venn-question .sets-venn-target { display:block; font-size:1.6rem; font-weight:700; text-align:center; margin:1rem 0; }
 .sets-venn { max-width:460px; margin:auto; direction:ltr; }
 .sets-venn svg { width:100%; display:block; }
 .sets-venn [data-region] { fill:#f8fafc; stroke:#64748b; stroke-width:2; cursor:pointer; }
@@ -894,12 +898,12 @@ window.addEventListener("message", function (e) {
 .sets-ready [aria-invalid=true] { outline:2px solid #b91c1c; }
 .sets-ready :focus-visible { outline:3px solid #4338ca; outline-offset:2px; }
 .sets-ready button:disabled { opacity:.5; }
-@media(max-width:480px){.sets-ready{padding:.6rem}.sets-ready select{width:100%;margin:.2rem 0}.sets-proof-preview{padding:.5rem 1.8rem}}
+@media(max-width:480px){.sets-ready{padding:0}.sets-ready select{width:100%;margin:.2rem 0}.sets-proof-preview{padding:.5rem 1.8rem}}
 </style>
 
 <style>
-.sets-item-number { color:#5b21b6; font-size:.9rem; font-weight:700; margin:.3rem 0; }
-.sets-given { background:#f1f5ff; color:#3730a3; padding:.4rem .6rem; border-radius:6px; font-weight:700; font-family:'Cambria Math',serif; overflow-wrap:anywhere; margin:.4rem 0; }
+.sets-item-number { color:inherit; font-size:inherit; font-weight:700; margin:.3rem 0; }
+.sets-given { color:inherit; padding:0; font:inherit; margin:.4rem 0; }
 .sets-proof-preview .sets-math { display:block; }
 .sets-selected-formula { font-weight:600; line-height:1.8; overflow-wrap:anywhere; }
 </style>
@@ -1124,6 +1128,18 @@ window.addEventListener("message", function (e) {
 .proof-table-practice th { vertical-align:top; }
 </style>
 
+<style>
+.sets-counterexample-fields { display:grid; gap:.6rem; margin:.8rem 0; }
+.sets-counterexample-fields label { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.sets-counterexample-fields[hidden] { display:none !important; }
+</style>
+
+<style>
+.sets-venn-roster-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:.7rem; margin:1rem 0; }
+.sets-venn-roster-fields label { display:flex; flex-direction:column; gap:.3rem; }
+.sets-venn-roster-fields .bk-input { width:100%; max-width:100%; }
+</style>
+
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
@@ -1154,7 +1170,7 @@ window.Quarto = {
 };
 </script>
 
-<script id="book-toc-data" type="application/json">[{"file":"01-logic.html","html":"\u003cul>\n  \u003cli>\u003ca href=\"#sec-about\" id=\"toc-sec-about\" class=\"nav-link active\" data-scroll-target=\"#sec-about\">\u003cspan class=\"header-section-number\">1.1\u003c/span> על מה הקורס הזה?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-consistency\" id=\"toc-sec-consistency\" class=\"nav-link\" data-scroll-target=\"#sec-consistency\">\u003cspan class=\"header-section-number\">1.2\u003c/span> האם המסקנה נובעת מההנחות?\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-argument-basics\" id=\"toc-sec-argument-basics\" class=\"nav-link\" data-scroll-target=\"#sec-argument-basics\">\u003cspan class=\"header-section-number\">1.2.1\u003c/span> הנחות, מסקנה וטיעון\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#מה-הדוגמאות-מלמדות\" id=\"toc-מה-הדוגמאות-מלמדות\" class=\"nav-link\" data-scroll-target=\"#מה-הדוגמאות-מלמדות\">\u003cspan class=\"header-section-number\">1.2.2\u003c/span> מה הדוגמאות מלמדות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-arguments\" id=\"toc-practice-arguments\" class=\"nav-link\" data-scroll-target=\"#practice-arguments\">\u003cspan class=\"header-section-number\">1.2.3\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-propositions\" id=\"toc-sec-propositions\" class=\"nav-link\" data-scroll-target=\"#sec-propositions\">\u003cspan class=\"header-section-number\">1.3\u003c/span> פסוקים\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-proposition-basics\" id=\"toc-sec-proposition-basics\" class=\"nav-link\" data-scroll-target=\"#sec-proposition-basics\">\u003cspan class=\"header-section-number\">1.3.1\u003c/span> מהו פסוק ומהו ערך אמת?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-naming-statements\" id=\"toc-sec-naming-statements\" class=\"nav-link\" data-scroll-target=\"#sec-naming-statements\">\u003cspan class=\"header-section-number\">1.3.2\u003c/span> איך נותנים לפסוק שם?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-open-propositions\" id=\"toc-sec-open-propositions\" class=\"nav-link\" data-scroll-target=\"#sec-open-propositions\">\u003cspan class=\"header-section-number\">1.3.3\u003c/span> משפט שתלוי בערך שנבחר: פסוק פתוח\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#sec-naming-open-statements\" id=\"toc-sec-naming-open-statements\" class=\"nav-link\" data-scroll-target=\"#sec-naming-open-statements\">\u003cspan class=\"header-section-number\">1.3.3.1\u003c/span> איך נותנים שם לפסוק פתוח?\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-proposition-check\" id=\"toc-sec-proposition-check\" class=\"nav-link\" data-scroll-target=\"#sec-proposition-check\">\u003cspan class=\"header-section-number\">1.3.4\u003c/span> בודקים שההבדל ברור\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-statements\" id=\"toc-practice-statements\" class=\"nav-link\" data-scroll-target=\"#practice-statements\">\u003cspan class=\"header-section-number\">1.3.5\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-connectives\" id=\"toc-sec-connectives\" class=\"nav-link\" data-scroll-target=\"#sec-connectives\">\u003cspan class=\"header-section-number\">1.4\u003c/span> קשרים לוגיים: מפסוקים פשוטים לפסוק מורכב\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-combining-statements\" id=\"toc-sec-combining-statements\" class=\"nav-link\" data-scroll-target=\"#sec-combining-statements\">\u003cspan class=\"header-section-number\">1.4.1\u003c/span> מחברים פסוקים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-negation\" id=\"toc-sec-negation\" class=\"nav-link\" data-scroll-target=\"#sec-negation\">\u003cspan class=\"header-section-number\">1.4.2\u003c/span> שלילה: ״לא״\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#משחק-של-אור-ואמת\" id=\"toc-משחק-של-אור-ואמת\" class=\"nav-link\" data-scroll-target=\"#משחק-של-אור-ואמת\">\u003cspan class=\"header-section-number\">1.4.2.1\u003c/span> משחק של אור ואמת\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-and\" id=\"toc-sec-and\" class=\"nav-link\" data-scroll-target=\"#sec-and\">\u003cspan class=\"header-section-number\">1.4.3\u003c/span> וגם\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-or\" id=\"toc-sec-or\" class=\"nav-link\" data-scroll-target=\"#sec-or\">\u003cspan class=\"header-section-number\">1.4.4\u003c/span> או\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-xor\" id=\"toc-sec-xor\" class=\"nav-link\" data-scroll-target=\"#sec-xor\">\u003cspan class=\"header-section-number\">1.4.5\u003c/span> או מפריד\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-parentheses\" id=\"toc-sec-parentheses\" class=\"nav-link\" data-scroll-target=\"#sec-parentheses\">\u003cspan class=\"header-section-number\">1.4.6\u003c/span> סוגריים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-translation\" id=\"toc-practice-translation\" class=\"nav-link\" data-scroll-target=\"#practice-translation\">\u003cspan class=\"header-section-number\">1.4.7\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-complex-truth-tables\" id=\"toc-sec-complex-truth-tables\" class=\"nav-link\" data-scroll-target=\"#sec-complex-truth-tables\">\u003cspan class=\"header-section-number\">1.5\u003c/span> בונים טבלת אמת של פסוק מורכב\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-table-building\" id=\"toc-sec-table-building\" class=\"nav-link\" data-scroll-target=\"#sec-table-building\">\u003cspan class=\"header-section-number\">1.5.1\u003c/span> מחשבים חלק אחר חלק\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#כמה-שורות-יש-בטבלה\" id=\"toc-כמה-שורות-יש-בטבלה\" class=\"nav-link\" data-scroll-target=\"#כמה-שורות-יש-בטבלה\">\u003cspan class=\"header-section-number\">1.5.2\u003c/span> כמה שורות יש בטבלה?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#טבלה-של-פסוק-מורכב\" id=\"toc-טבלה-של-פסוק-מורכב\" class=\"nav-link\" data-scroll-target=\"#טבלה-של-פסוק-מורכב\">\u003cspan class=\"header-section-number\">1.5.3\u003c/span> טבלה של פסוק מורכב\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-taut\" id=\"toc-sec-taut\" class=\"nav-link\" data-scroll-target=\"#sec-taut\">\u003cspan class=\"header-section-number\">1.5.4\u003c/span> טאוטולוגיה וסתירה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-tables\" id=\"toc-practice-tables\" class=\"nav-link\" data-scroll-target=\"#practice-tables\">\u003cspan class=\"header-section-number\">1.5.5\u003c/span> תרגילים\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#sec-evaluate\" id=\"toc-sec-evaluate\" class=\"nav-link\" data-scroll-target=\"#sec-evaluate\">\u003cspan class=\"header-section-number\">1.5.5.1\u003c/span> מתרגלים: אמת או שקר?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#טבלאות-אמת\" id=\"toc-טבלאות-אמת\" class=\"nav-link\" data-scroll-target=\"#טבלאות-אמת\">\u003cspan class=\"header-section-number\">1.5.5.2\u003c/span> טבלאות אמת\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-demorgan\" id=\"toc-sec-demorgan\" class=\"nav-link\" data-scroll-target=\"#sec-demorgan\">\u003cspan class=\"header-section-number\">1.6\u003c/span> שקילות לוגית וחוקי דה מורגן\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-logical-equivalence\" id=\"toc-sec-logical-equivalence\" class=\"nav-link\" data-scroll-target=\"#sec-logical-equivalence\">\u003cspan class=\"header-section-number\">1.6.1\u003c/span> מהי שקילות לוגית?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#איך-שוללים-משפט-שיש-בו-וגם-או-או\" id=\"toc-איך-שוללים-משפט-שיש-בו-וגם-או-או\" class=\"nav-link\" data-scroll-target=\"#איך-שוללים-משפט-שיש-בו-וגם-או-או\">\u003cspan class=\"header-section-number\">1.6.2\u003c/span> איך שוללים משפט שיש בו ״וגם״ או ״או״?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-full-signal\" id=\"toc-sec-full-signal\" class=\"nav-link\" data-scroll-target=\"#sec-full-signal\">\u003cspan class=\"header-section-number\">1.6.3\u003c/span> הפסוק ושלילתו באותו מעגל\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#משווים-שני-ניסוחים-בעזרת-מנורות\" id=\"toc-משווים-שני-ניסוחים-בעזרת-מנורות\" class=\"nav-link\" data-scroll-target=\"#משווים-שני-ניסוחים-בעזרת-מנורות\">\u003cspan class=\"header-section-number\">1.6.4\u003c/span> משווים שני ניסוחים בעזרת מנורות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-demorgan\" id=\"toc-practice-demorgan\" class=\"nav-link\" data-scroll-target=\"#practice-demorgan\">\u003cspan class=\"header-section-number\">1.6.5\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-implication\" id=\"toc-sec-implication\" class=\"nav-link\" data-scroll-target=\"#sec-implication\">\u003cspan class=\"header-section-number\">1.7\u003c/span> אם… אז…: גרירה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-implication-meaning\" id=\"toc-sec-implication-meaning\" class=\"nav-link\" data-scroll-target=\"#sec-implication-meaning\">\u003cspan class=\"header-section-number\">1.7.1\u003c/span> משמעות הגרירה וטבלת האמת שלה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-converse\" id=\"toc-sec-converse\" class=\"nav-link\" data-scroll-target=\"#sec-converse\">\u003cspan class=\"header-section-number\">1.7.2\u003c/span> היפוך וגרירה נגדית\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-iff\" id=\"toc-sec-iff\" class=\"nav-link\" data-scroll-target=\"#sec-iff\">\u003cspan class=\"header-section-number\">1.7.3\u003c/span> אם ורק אם\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-implication\" id=\"toc-practice-implication\" class=\"nav-link\" data-scroll-target=\"#practice-implication\">\u003cspan class=\"header-section-number\">1.7.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-calculus\" id=\"toc-sec-calculus\" class=\"nav-link\" data-scroll-target=\"#sec-calculus\">\u003cspan class=\"header-section-number\">1.8\u003c/span> תחשיב הפסוקים\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-formalization\" id=\"toc-sec-formalization\" class=\"nav-link\" data-scroll-target=\"#sec-formalization\">\u003cspan class=\"header-section-number\">1.8.1\u003c/span> הצרנה: מן הניסוח במילים אל הסימנים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-equivalence-calculus\" id=\"toc-sec-equivalence-calculus\" class=\"nav-link\" data-scroll-target=\"#sec-equivalence-calculus\">\u003cspan class=\"header-section-number\">1.8.2\u003c/span> חוקי שקילות ופישוט נוסחאות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-deduction\" id=\"toc-sec-deduction\" class=\"nav-link\" data-scroll-target=\"#sec-deduction\">\u003cspan class=\"header-section-number\">1.8.3\u003c/span> כללי היסק\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#sec-rule-mp\" id=\"toc-sec-rule-mp\" class=\"nav-link\" data-scroll-target=\"#sec-rule-mp\">\u003cspan class=\"header-section-number\">1.8.3.1\u003c/span> כלל הניתוק (Modus Ponens)\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-rule-mt\" id=\"toc-sec-rule-mt\" class=\"nav-link\" data-scroll-target=\"#sec-rule-mt\">\u003cspan class=\"header-section-number\">1.8.3.2\u003c/span> כלל השלילה (Modus Tollens)\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-rule-hs\" id=\"toc-sec-rule-hs\" class=\"nav-link\" data-scroll-target=\"#sec-rule-hs\">\u003cspan class=\"header-section-number\">1.8.3.3\u003c/span> כלל השרשרת\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-rule-and-out\" id=\"toc-sec-rule-and-out\" class=\"nav-link\" data-scroll-target=\"#sec-rule-and-out\">\u003cspan class=\"header-section-number\">1.8.3.4\u003c/span> הוצאת חלק מ״וגם״\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-rule-and-in\" id=\"toc-sec-rule-and-in\" class=\"nav-link\" data-scroll-target=\"#sec-rule-and-in\">\u003cspan class=\"header-section-number\">1.8.3.5\u003c/span> חיבור באמצעות ״וגם״\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-rule-iff\" id=\"toc-sec-rule-iff\" class=\"nav-link\" data-scroll-target=\"#sec-rule-iff\">\u003cspan class=\"header-section-number\">1.8.3.6\u003c/span> שימוש באם ורק אם\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-inference-practice\" id=\"toc-sec-inference-practice\" class=\"nav-link\" data-scroll-target=\"#sec-inference-practice\">\u003cspan class=\"header-section-number\">1.8.3.7\u003c/span> זיהוי כשלים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-proof-methods\" id=\"toc-sec-proof-methods\" class=\"nav-link\" data-scroll-target=\"#sec-proof-methods\">\u003cspan class=\"header-section-number\">1.8.4\u003c/span> שתי דרכי הוכחה נוספות\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#sec-proof-contradiction\" id=\"toc-sec-proof-contradiction\" class=\"nav-link\" data-scroll-target=\"#sec-proof-contradiction\">\u003cspan class=\"header-section-number\">1.8.4.1\u003c/span> הוכחה בדרך השלילה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-proof-cases\" id=\"toc-sec-proof-cases\" class=\"nav-link\" data-scroll-target=\"#sec-proof-cases\">\u003cspan class=\"header-section-number\">1.8.4.2\u003c/span> הוכחה לפי מקרים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-calculus\" id=\"toc-practice-calculus\" class=\"nav-link\" data-scroll-target=\"#practice-calculus\">\u003cspan class=\"header-section-number\">1.8.5\u003c/span> תרגילים\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#practice-proofs\" id=\"toc-practice-proofs\" class=\"nav-link\" data-scroll-target=\"#practice-proofs\">\u003cspan class=\"header-section-number\">1.8.5.1\u003c/span> הוכחות בצעד אחד\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-equivalence\" id=\"toc-practice-equivalence\" class=\"nav-link\" data-scroll-target=\"#practice-equivalence\">\u003cspan class=\"header-section-number\">1.8.5.2\u003c/span> שקילויות קצרות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#הוכחות-המשלבות-נתונים-ומסקנות-ביניים\" id=\"toc-הוכחות-המשלבות-נתונים-ומסקנות-ביניים\" class=\"nav-link\" data-scroll-target=\"#הוכחות-המשלבות-נתונים-ומסקנות-ביניים\">\u003cspan class=\"header-section-number\">1.8.5.3\u003c/span> הוכחות המשלבות נתונים ומסקנות ביניים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#שקילויות-עם-פילוג-ופישוט\" id=\"toc-שקילויות-עם-פילוג-ופישוט\" class=\"nav-link\" data-scroll-target=\"#שקילויות-עם-פילוג-ופישוט\">\u003cspan class=\"header-section-number\">1.8.5.4\u003c/span> שקילויות עם פילוג ופישוט\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#משלבים-שינוי-ניסוח-והסקה\" id=\"toc-משלבים-שינוי-ניסוח-והסקה\" class=\"nav-link\" data-scroll-target=\"#משלבים-שינוי-ניסוח-והסקה\">\u003cspan class=\"header-section-number\">1.8.5.5\u003c/span> משלבים שינוי ניסוח והסקה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#הוכחות-בדרך-השלילה-ולפי-מקרים\" id=\"toc-הוכחות-בדרך-השלילה-ולפי-מקרים\" class=\"nav-link\" data-scroll-target=\"#הוכחות-בדרך-השלילה-ולפי-מקרים\">\u003cspan class=\"header-section-number\">1.8.5.6\u003c/span> הוכחות בדרך השלילה ולפי מקרים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-knights\" id=\"toc-sec-knights\" class=\"nav-link\" data-scroll-target=\"#sec-knights\">\u003cspan class=\"header-section-number\">1.9\u003c/span> אבירים ונוכלים\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-knights-first\" id=\"toc-sec-knights-first\" class=\"nav-link\" data-scroll-target=\"#sec-knights-first\">\u003cspan class=\"header-section-number\">1.9.1\u003c/span> מתחילים מחידה: בודקים את כל האפשרויות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-knights-rule\" id=\"toc-sec-knights-rule\" class=\"nav-link\" data-scroll-target=\"#sec-knights-rule\">\u003cspan class=\"header-section-number\">1.9.2\u003c/span> מהטבלה לכלל\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-knights-more\" id=\"toc-sec-knights-more\" class=\"nav-link\" data-scroll-target=\"#sec-knights-more\">\u003cspan class=\"header-section-number\">1.9.3\u003c/span> חידות נוספות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-knights-practice\" id=\"toc-sec-knights-practice\" class=\"nav-link\" data-scroll-target=\"#sec-knights-practice\">\u003cspan class=\"header-section-number\">1.9.4\u003c/span> ממשיכים לתרגל\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-knights\" id=\"toc-practice-knights\" class=\"nav-link\" data-scroll-target=\"#practice-knights\">\u003cspan class=\"header-section-number\">1.9.5\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-summary\" id=\"toc-sec-summary\" class=\"nav-link\" data-scroll-target=\"#sec-summary\">\u003cspan class=\"header-section-number\">1.10\u003c/span> סיכום\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#פסוקים-שמות-וטבלאות-אמת\" id=\"toc-פסוקים-שמות-וטבלאות-אמת\" class=\"nav-link\" data-scroll-target=\"#פסוקים-שמות-וטבלאות-אמת\">\u003cspan class=\"header-section-number\">1.10.1\u003c/span> פסוקים, שמות וטבלאות אמת\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#הקשרים-שלמדנו\" id=\"toc-הקשרים-שלמדנו\" class=\"nav-link\" data-scroll-target=\"#הקשרים-שלמדנו\">\u003cspan class=\"header-section-number\">1.10.2\u003c/span> הקשרים שלמדנו\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#שקילות-וכתיבת-הוכחה\" id=\"toc-שקילות-וכתיבת-הוכחה\" class=\"nav-link\" data-scroll-target=\"#שקילות-וכתיבת-הוכחה\">\u003cspan class=\"header-section-number\">1.10.3\u003c/span> שקילות וכתיבת הוכחה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#הצרנה-ודרכי-הוכחה\" id=\"toc-הצרנה-ודרכי-הוכחה\" class=\"nav-link\" data-scroll-target=\"#הצרנה-ודרכי-הוכחה\">\u003cspan class=\"header-section-number\">1.10.4\u003c/span> הצרנה ודרכי הוכחה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#הסקת-מסקנות\" id=\"toc-הסקת-מסקנות\" class=\"nav-link\" data-scroll-target=\"#הסקת-מסקנות\">\u003cspan class=\"header-section-number\">1.10.5\u003c/span> הסקת מסקנות\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>"},{"file":"02-sets.html","html":"\u003cul>\n  \u003cli>\u003ca href=\"#sec-sets-membership\" id=\"toc-sec-sets-membership\" class=\"nav-link active\" data-scroll-target=\"#sec-sets-membership\">\u003cspan class=\"header-section-number\">2.1\u003c/span> קבוצות, איברים ושייכות\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-set-basics\" id=\"toc-sec-set-basics\" class=\"nav-link\" data-scroll-target=\"#sec-set-basics\">\u003cspan class=\"header-section-number\">2.1.1\u003c/span> מהי קבוצה?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-cardinality\" id=\"toc-sec-set-cardinality\" class=\"nav-link\" data-scroll-target=\"#sec-set-cardinality\">\u003cspan class=\"header-section-number\">2.1.2\u003c/span> עצמה, הקבוצה הריקה וקבוצות אינסופיות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-number-sets\" id=\"toc-sec-number-sets\" class=\"nav-link\" data-scroll-target=\"#sec-number-sets\">\u003cspan class=\"header-section-number\">2.1.3\u003c/span> כמה קבוצות מספרים שימושיות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-builder\" id=\"toc-sec-set-builder\" class=\"nav-link\" data-scroll-target=\"#sec-set-builder\">\u003cspan class=\"header-section-number\">2.1.4\u003c/span> מתארים קבוצה באמצעות תנאי\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-nested-sets\" id=\"toc-sec-nested-sets\" class=\"nav-link\" data-scroll-target=\"#sec-nested-sets\">\u003cspan class=\"header-section-number\">2.1.5\u003c/span> קבוצות בתוך קבוצות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-sets-membership\" id=\"toc-practice-sets-membership\" class=\"nav-link\" data-scroll-target=\"#practice-sets-membership\">\u003cspan class=\"header-section-number\">2.1.6\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-quantifiers\" id=\"toc-sec-quantifiers\" class=\"nav-link\" data-scroll-target=\"#sec-quantifiers\">\u003cspan class=\"header-section-number\">2.2\u003c/span> כמתים\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-quantifier-basics\" id=\"toc-sec-quantifier-basics\" class=\"nav-link\" data-scroll-target=\"#sec-quantifier-basics\">\u003cspan class=\"header-section-number\">2.2.1\u003c/span> מן האיבר אל הקבוצה כולה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-bar\" id=\"toc-sec-bar\" class=\"nav-link\" data-scroll-target=\"#sec-bar\">\u003cspan class=\"header-section-number\">2.2.2\u003c/span> שלושה מתמטיקאים ניגשים לדוכן פלאפל\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-bar-again\" id=\"toc-sec-bar-again\" class=\"nav-link\" data-scroll-target=\"#sec-bar-again\">\u003cspan class=\"header-section-number\">2.2.3\u003c/span> ״כולם״ ו״מישהו״ בשפת הכמתים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-evidence\" id=\"toc-sec-evidence\" class=\"nav-link\" data-scroll-target=\"#sec-evidence\">\u003cspan class=\"header-section-number\">2.2.4\u003c/span> איזו הוכחה צריך?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-arbitrary-element\" id=\"toc-sec-arbitrary-element\" class=\"nav-link\" data-scroll-target=\"#sec-arbitrary-element\">\u003cspan class=\"header-section-number\">2.2.5\u003c/span> איך מוכיחים טענה על כל האיברים?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-domain\" id=\"toc-sec-domain\" class=\"nav-link\" data-scroll-target=\"#sec-domain\">\u003cspan class=\"header-section-number\">2.2.6\u003c/span> התחום חשוב\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-neg-quantifiers\" id=\"toc-sec-neg-quantifiers\" class=\"nav-link\" data-scroll-target=\"#sec-neg-quantifiers\">\u003cspan class=\"header-section-number\">2.2.7\u003c/span> שלילה של כמתים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-quantifier-order\" id=\"toc-sec-quantifier-order\" class=\"nav-link\" data-scroll-target=\"#sec-quantifier-order\">\u003cspan class=\"header-section-number\">2.2.8\u003c/span> סדר הכמתים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-quantifiers\" id=\"toc-practice-quantifiers\" class=\"nav-link\" data-scroll-target=\"#practice-quantifiers\">\u003cspan class=\"header-section-number\">2.2.9\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-equality-inclusion\" id=\"toc-sec-set-equality-inclusion\" class=\"nav-link\" data-scroll-target=\"#sec-set-equality-inclusion\">\u003cspan class=\"header-section-number\">2.3\u003c/span> שוויון והכלה של קבוצות\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-equality-basics\" id=\"toc-sec-equality-basics\" class=\"nav-link\" data-scroll-target=\"#sec-equality-basics\">\u003cspan class=\"header-section-number\">2.3.1\u003c/span> מתי שתי קבוצות שוות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-order\" id=\"toc-sec-set-order\" class=\"nav-link\" data-scroll-target=\"#sec-set-order\">\u003cspan class=\"header-section-number\">2.3.2\u003c/span> סדר וחזרות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-subset\" id=\"toc-sec-set-subset\" class=\"nav-link\" data-scroll-target=\"#sec-set-subset\">\u003cspan class=\"header-section-number\">2.3.3\u003c/span> קבוצה בתוך קבוצה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-inclusion-writing\" id=\"toc-sec-inclusion-writing\" class=\"nav-link\" data-scroll-target=\"#sec-inclusion-writing\">\u003cspan class=\"header-section-number\">2.3.4\u003c/span> כותבים הוכחת הכלה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-double-inclusion\" id=\"toc-sec-double-inclusion\" class=\"nav-link\" data-scroll-target=\"#sec-double-inclusion\">\u003cspan class=\"header-section-number\">2.3.5\u003c/span> מוכיחים שוויון בשתי הכלות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-membership-vs-inclusion\" id=\"toc-sec-membership-vs-inclusion\" class=\"nav-link\" data-scroll-target=\"#sec-membership-vs-inclusion\">\u003cspan class=\"header-section-number\">2.3.6\u003c/span> שייכות אינה הכלה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-set-inclusion\" id=\"toc-practice-set-inclusion\" class=\"nav-link\" data-scroll-target=\"#practice-set-inclusion\">\u003cspan class=\"header-section-number\">2.3.7\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-union-intersection\" id=\"toc-sec-union-intersection\" class=\"nav-link\" data-scroll-target=\"#sec-union-intersection\">\u003cspan class=\"header-section-number\">2.4\u003c/span> איחוד וחיתוך\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-intersection\" id=\"toc-sec-intersection\" class=\"nav-link\" data-scroll-target=\"#sec-intersection\">\u003cspan class=\"header-section-number\">2.4.1\u003c/span> חיתוך: מי עומד בשתי הדרישות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-union\" id=\"toc-sec-union\" class=\"nav-link\" data-scroll-target=\"#sec-union\">\u003cspan class=\"header-section-number\">2.4.2\u003c/span> איחוד: מי עומד לפחות באחת הדרישות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-venn\" id=\"toc-sec-venn\" class=\"nav-link\" data-scroll-target=\"#sec-venn\">\u003cspan class=\"header-section-number\">2.4.3\u003c/span> רואים את האזורים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-set-direct-proofs\" id=\"toc-practice-set-direct-proofs\" class=\"nav-link\" data-scroll-target=\"#practice-set-direct-proofs\">\u003cspan class=\"header-section-number\">2.4.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-difference-complement\" id=\"toc-sec-set-difference-complement\" class=\"nav-link\" data-scroll-target=\"#sec-set-difference-complement\">\u003cspan class=\"header-section-number\">2.5\u003c/span> הפרש, משלים והפרש סימטרי\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-difference\" id=\"toc-sec-difference\" class=\"nav-link\" data-scroll-target=\"#sec-difference\">\u003cspan class=\"header-section-number\">2.5.1\u003c/span> הפרש: מתחילים מקבוצה ומוציאים איברים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-complement\" id=\"toc-sec-complement\" class=\"nav-link\" data-scroll-target=\"#sec-complement\">\u003cspan class=\"header-section-number\">2.5.2\u003c/span> משלים: מי נשאר מחוץ לקבוצה, בתוך העולם?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-symmetric-difference\" id=\"toc-sec-symmetric-difference\" class=\"nav-link\" data-scroll-target=\"#sec-symmetric-difference\">\u003cspan class=\"header-section-number\">2.5.3\u003c/span> הפרש סימטרי: בדיוק באחת\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-demorgan-proof\" id=\"toc-sec-set-demorgan-proof\" class=\"nav-link\" data-scroll-target=\"#sec-set-demorgan-proof\">\u003cspan class=\"header-section-number\">2.5.4\u003c/span> מוכיחים את חוק דה מורגן באמצעות לוגיקה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-laws\" id=\"toc-sec-set-laws\" class=\"nav-link\" data-scroll-target=\"#sec-set-laws\">\u003cspan class=\"header-section-number\">2.5.5\u003c/span> אותם כללים בשפה של קבוצות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-set-difference\" id=\"toc-practice-set-difference\" class=\"nav-link\" data-scroll-target=\"#practice-set-difference\">\u003cspan class=\"header-section-number\">2.5.6\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-inclusion-exclusion\" id=\"toc-sec-inclusion-exclusion\" class=\"nav-link\" data-scroll-target=\"#sec-inclusion-exclusion\">\u003cspan class=\"header-section-number\">2.6\u003c/span> סופרים איחוד: עקרון ההכלה וההפרדה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-inclusion-exclusion-three\" id=\"toc-sec-inclusion-exclusion-three\" class=\"nav-link\" data-scroll-target=\"#sec-inclusion-exclusion-three\">\u003cspan class=\"header-section-number\">2.6.1\u003c/span> ומה קורה עם שלוש קבוצות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-sets-counting\" id=\"toc-practice-sets-counting\" class=\"nav-link\" data-scroll-target=\"#practice-sets-counting\">\u003cspan class=\"header-section-number\">2.6.2\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-power-set\" id=\"toc-sec-power-set\" class=\"nav-link\" data-scroll-target=\"#sec-power-set\">\u003cspan class=\"header-section-number\">2.7\u003c/span> קבוצת החזקה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-all-subsets\" id=\"toc-sec-all-subsets\" class=\"nav-link\" data-scroll-target=\"#sec-all-subsets\">\u003cspan class=\"header-section-number\">2.7.1\u003c/span> אוסף של כל הבחירות האפשריות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-subset-builder\" id=\"toc-sec-subset-builder\" class=\"nav-link\" data-scroll-target=\"#sec-subset-builder\">\u003cspan class=\"header-section-number\">2.7.2\u003c/span> איך מוצאים את כולן בלי כפילויות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-power-cardinality\" id=\"toc-sec-power-cardinality\" class=\"nav-link\" data-scroll-target=\"#sec-power-cardinality\">\u003cspan class=\"header-section-number\">2.7.3\u003c/span> העצמה של קבוצת החזקה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-sets-power-product\" id=\"toc-practice-sets-power-product\" class=\"nav-link\" data-scroll-target=\"#practice-sets-power-product\">\u003cspan class=\"header-section-number\">2.7.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-proofs\" id=\"toc-sec-set-proofs\" class=\"nav-link\" data-scroll-target=\"#sec-set-proofs\">\u003cspan class=\"header-section-number\">2.8\u003c/span> משלבים הגדרות וכללי הוכחה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-set-inclusion-proof\" id=\"toc-sec-set-inclusion-proof\" class=\"nav-link\" data-scroll-target=\"#sec-set-inclusion-proof\">\u003cspan class=\"header-section-number\">2.8.1\u003c/span> הכלה ומקרים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-proof-goals\" id=\"toc-sec-set-proof-goals\" class=\"nav-link\" data-scroll-target=\"#sec-set-proof-goals\">\u003cspan class=\"header-section-number\">2.8.2\u003c/span> מפריכים באמצעות איבר שמבדיל\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-sets\" id=\"toc-practice-sets\" class=\"nav-link\" data-scroll-target=\"#practice-sets\">\u003cspan class=\"header-section-number\">2.8.3\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>"},{"file":"03-relations.html","html":"\u003cul>\n  \u003cli>\u003ca href=\"#sec-cartesian-product\" id=\"toc-sec-cartesian-product\" class=\"nav-link active\" data-scroll-target=\"#sec-cartesian-product\">\u003cspan class=\"header-section-number\">3.1\u003c/span> זוגות סדורים ומכפלה קרטזית\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-ordered-pair\" id=\"toc-sec-ordered-pair\" class=\"nav-link\" data-scroll-target=\"#sec-ordered-pair\">\u003cspan class=\"header-section-number\">3.1.1\u003c/span> זוגות סדורים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-product-definition\" id=\"toc-sec-product-definition\" class=\"nav-link\" data-scroll-target=\"#sec-product-definition\">\u003cspan class=\"header-section-number\">3.1.2\u003c/span> מכפלה קרטזית\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-product-properties\" id=\"toc-sec-product-properties\" class=\"nav-link\" data-scroll-target=\"#sec-product-properties\">\u003cspan class=\"header-section-number\">3.1.3\u003c/span> תכונות המכפלה הקרטזית\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-sets-product\" id=\"toc-practice-sets-product\" class=\"nav-link\" data-scroll-target=\"#practice-sets-product\">\u003cspan class=\"header-section-number\">3.1.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relations-between-sets\" id=\"toc-sec-relations-between-sets\" class=\"nav-link\" data-scroll-target=\"#sec-relations-between-sets\">\u003cspan class=\"header-section-number\">3.2\u003c/span> יחסים בין קבוצות\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-relation-definition\" id=\"toc-sec-relation-definition\" class=\"nav-link\" data-scroll-target=\"#sec-relation-definition\">\u003cspan class=\"header-section-number\">3.2.1\u003c/span> הגדרת יחס בין קבוצות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-representations\" id=\"toc-sec-relation-representations\" class=\"nav-link\" data-scroll-target=\"#sec-relation-representations\">\u003cspan class=\"header-section-number\">3.2.2\u003c/span> ייצוג יחס ברשימת זוגות, בתרשים חצים ובמטריצה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#שאלה-פתורה-איחוד-יחסים\" id=\"toc-שאלה-פתורה-איחוד-יחסים\" class=\"nav-link\" data-scroll-target=\"#שאלה-פתורה-איחוד-יחסים\">\u003cspan class=\"header-section-number\">3.2.3\u003c/span> שאלה פתורה: איחוד יחסים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-relations-between-sets\" id=\"toc-practice-relations-between-sets\" class=\"nav-link\" data-scroll-target=\"#practice-relations-between-sets\">\u003cspan class=\"header-section-number\">3.2.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relations-on-set\" id=\"toc-sec-relations-on-set\" class=\"nav-link\" data-scroll-target=\"#sec-relations-on-set\">\u003cspan class=\"header-section-number\">3.3\u003c/span> יחסים על קבוצה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-relation-on-set-definition\" id=\"toc-sec-relation-on-set-definition\" class=\"nav-link\" data-scroll-target=\"#sec-relation-on-set-definition\">\u003cspan class=\"header-section-number\">3.3.1\u003c/span> הגדרת יחס על קבוצה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-arrow-diagrams\" id=\"toc-sec-relation-arrow-diagrams\" class=\"nav-link\" data-scroll-target=\"#sec-relation-arrow-diagrams\">\u003cspan class=\"header-section-number\">3.3.2\u003c/span> תרשים חצים של יחס על קבוצה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-relations-on-set\" id=\"toc-practice-relations-on-set\" class=\"nav-link\" data-scroll-target=\"#practice-relations-on-set\">\u003cspan class=\"header-section-number\">3.3.3\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-properties\" id=\"toc-sec-relation-properties\" class=\"nav-link\" data-scroll-target=\"#sec-relation-properties\">\u003cspan class=\"header-section-number\">3.4\u003c/span> תכונות של יחסים\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-relation-reflexive\" id=\"toc-sec-relation-reflexive\" class=\"nav-link\" data-scroll-target=\"#sec-relation-reflexive\">\u003cspan class=\"header-section-number\">3.4.1\u003c/span> יחס רפלקסיבי\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-symmetric\" id=\"toc-sec-relation-symmetric\" class=\"nav-link\" data-scroll-target=\"#sec-relation-symmetric\">\u003cspan class=\"header-section-number\">3.4.2\u003c/span> יחס סימטרי\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-transitive\" id=\"toc-sec-relation-transitive\" class=\"nav-link\" data-scroll-target=\"#sec-relation-transitive\">\u003cspan class=\"header-section-number\">3.4.3\u003c/span> יחס טרנזיטיבי\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-antisymmetric\" id=\"toc-sec-relation-antisymmetric\" class=\"nav-link\" data-scroll-target=\"#sec-relation-antisymmetric\">\u003cspan class=\"header-section-number\">3.4.4\u003c/span> יחס אנטי־סימטרי\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-relation-properties\" id=\"toc-practice-relation-properties\" class=\"nav-link\" data-scroll-target=\"#practice-relation-properties\">\u003cspan class=\"header-section-number\">3.4.5\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-identity-relation\" id=\"toc-sec-identity-relation\" class=\"nav-link\" data-scroll-target=\"#sec-identity-relation\">\u003cspan class=\"header-section-number\">3.5\u003c/span> יחס הזהות\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#practice-identity-relation\" id=\"toc-practice-identity-relation\" class=\"nav-link\" data-scroll-target=\"#practice-identity-relation\">\u003cspan class=\"header-section-number\">3.5.1\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-partial-orders\" id=\"toc-sec-partial-orders\" class=\"nav-link\" data-scroll-target=\"#sec-partial-orders\">\u003cspan class=\"header-section-number\">3.6\u003c/span> יחסי סדר חלקי\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#practice-partial-orders\" id=\"toc-practice-partial-orders\" class=\"nav-link\" data-scroll-target=\"#practice-partial-orders\">\u003cspan class=\"header-section-number\">3.6.1\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-hasse-diagrams\" id=\"toc-sec-hasse-diagrams\" class=\"nav-link\" data-scroll-target=\"#sec-hasse-diagrams\">\u003cspan class=\"header-section-number\">3.7\u003c/span> דיאגרמות הסה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-order-covers\" id=\"toc-sec-order-covers\" class=\"nav-link\" data-scroll-target=\"#sec-order-covers\">\u003cspan class=\"header-section-number\">3.7.1\u003c/span> כיסוי ודיאגרמת הסה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-hasse-diagrams\" id=\"toc-practice-hasse-diagrams\" class=\"nav-link\" data-scroll-target=\"#practice-hasse-diagrams\">\u003cspan class=\"header-section-number\">3.7.2\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-equivalence-relations\" id=\"toc-sec-equivalence-relations\" class=\"nav-link\" data-scroll-target=\"#sec-equivalence-relations\">\u003cspan class=\"header-section-number\">3.8\u003c/span> יחסי שקילות\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-equivalence-proof\" id=\"toc-sec-equivalence-proof\" class=\"nav-link\" data-scroll-target=\"#sec-equivalence-proof\">\u003cspan class=\"header-section-number\">3.8.1\u003c/span> מוכיחים שקילות באמצעות ההגדרה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-equivalence-relations\" id=\"toc-practice-equivalence-relations\" class=\"nav-link\" data-scroll-target=\"#practice-equivalence-relations\">\u003cspan class=\"header-section-number\">3.8.2\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-equivalence-classes\" id=\"toc-sec-equivalence-classes\" class=\"nav-link\" data-scroll-target=\"#sec-equivalence-classes\">\u003cspan class=\"header-section-number\">3.9\u003c/span> מחלקות שקילות וקבוצת המנה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-equivalence-class-definition\" id=\"toc-sec-equivalence-class-definition\" class=\"nav-link\" data-scroll-target=\"#sec-equivalence-class-definition\">\u003cspan class=\"header-section-number\">3.9.1\u003c/span> מחלקת שקילות ונציג\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-equal-equivalence-classes\" id=\"toc-sec-equal-equivalence-classes\" class=\"nav-link\" data-scroll-target=\"#sec-equal-equivalence-classes\">\u003cspan class=\"header-section-number\">3.9.2\u003c/span> מתי שתי מחלקות שוות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-quotient-set\" id=\"toc-sec-quotient-set\" class=\"nav-link\" data-scroll-target=\"#sec-quotient-set\">\u003cspan class=\"header-section-number\">3.9.3\u003c/span> חלוקה וקבוצת המנה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-equivalence-classes\" id=\"toc-practice-equivalence-classes\" class=\"nav-link\" data-scroll-target=\"#practice-equivalence-classes\">\u003cspan class=\"header-section-number\">3.9.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>"},{"file":"index.html","html":"\u003cul>\n  \u003cli>\u003ca href=\"#פתח-דבר\" id=\"toc-פתח-דבר\" class=\"nav-link active\" data-scroll-target=\"#פתח-דבר\">פתח דבר\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#מקורות\" id=\"toc-מקורות\" class=\"nav-link\" data-scroll-target=\"#מקורות\">מקורות\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>"}]</script>
+<script id="book-toc-data" type="application/json">[{"file":"01-logic.html","html":"\u003cul>\n  \u003cli>\u003ca href=\"#sec-about\" id=\"toc-sec-about\" class=\"nav-link active\" data-scroll-target=\"#sec-about\">\u003cspan class=\"header-section-number\">1.1\u003c/span> על מה הקורס הזה?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-consistency\" id=\"toc-sec-consistency\" class=\"nav-link\" data-scroll-target=\"#sec-consistency\">\u003cspan class=\"header-section-number\">1.2\u003c/span> האם המסקנה נובעת מההנחות?\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-argument-basics\" id=\"toc-sec-argument-basics\" class=\"nav-link\" data-scroll-target=\"#sec-argument-basics\">\u003cspan class=\"header-section-number\">1.2.1\u003c/span> הנחות, מסקנה וטיעון\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#מה-הדוגמאות-מלמדות\" id=\"toc-מה-הדוגמאות-מלמדות\" class=\"nav-link\" data-scroll-target=\"#מה-הדוגמאות-מלמדות\">\u003cspan class=\"header-section-number\">1.2.2\u003c/span> מה הדוגמאות מלמדות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-arguments\" id=\"toc-practice-arguments\" class=\"nav-link\" data-scroll-target=\"#practice-arguments\">\u003cspan class=\"header-section-number\">1.2.3\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-propositions\" id=\"toc-sec-propositions\" class=\"nav-link\" data-scroll-target=\"#sec-propositions\">\u003cspan class=\"header-section-number\">1.3\u003c/span> פסוקים\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-proposition-basics\" id=\"toc-sec-proposition-basics\" class=\"nav-link\" data-scroll-target=\"#sec-proposition-basics\">\u003cspan class=\"header-section-number\">1.3.1\u003c/span> מהו פסוק ומהו ערך אמת?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-naming-statements\" id=\"toc-sec-naming-statements\" class=\"nav-link\" data-scroll-target=\"#sec-naming-statements\">\u003cspan class=\"header-section-number\">1.3.2\u003c/span> איך נותנים לפסוק שם?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-open-propositions\" id=\"toc-sec-open-propositions\" class=\"nav-link\" data-scroll-target=\"#sec-open-propositions\">\u003cspan class=\"header-section-number\">1.3.3\u003c/span> משפט שתלוי בערך שנבחר: פסוק פתוח\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#sec-naming-open-statements\" id=\"toc-sec-naming-open-statements\" class=\"nav-link\" data-scroll-target=\"#sec-naming-open-statements\">\u003cspan class=\"header-section-number\">1.3.3.1\u003c/span> איך נותנים שם לפסוק פתוח?\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-proposition-check\" id=\"toc-sec-proposition-check\" class=\"nav-link\" data-scroll-target=\"#sec-proposition-check\">\u003cspan class=\"header-section-number\">1.3.4\u003c/span> בודקים שההבדל ברור\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-statements\" id=\"toc-practice-statements\" class=\"nav-link\" data-scroll-target=\"#practice-statements\">\u003cspan class=\"header-section-number\">1.3.5\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-connectives\" id=\"toc-sec-connectives\" class=\"nav-link\" data-scroll-target=\"#sec-connectives\">\u003cspan class=\"header-section-number\">1.4\u003c/span> קשרים לוגיים: מפסוקים פשוטים לפסוק מורכב\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-combining-statements\" id=\"toc-sec-combining-statements\" class=\"nav-link\" data-scroll-target=\"#sec-combining-statements\">\u003cspan class=\"header-section-number\">1.4.1\u003c/span> מחברים פסוקים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-negation\" id=\"toc-sec-negation\" class=\"nav-link\" data-scroll-target=\"#sec-negation\">\u003cspan class=\"header-section-number\">1.4.2\u003c/span> שלילה: ״לא״\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#משחק-של-אור-ואמת\" id=\"toc-משחק-של-אור-ואמת\" class=\"nav-link\" data-scroll-target=\"#משחק-של-אור-ואמת\">\u003cspan class=\"header-section-number\">1.4.2.1\u003c/span> משחק של אור ואמת\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-and\" id=\"toc-sec-and\" class=\"nav-link\" data-scroll-target=\"#sec-and\">\u003cspan class=\"header-section-number\">1.4.3\u003c/span> וגם\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-or\" id=\"toc-sec-or\" class=\"nav-link\" data-scroll-target=\"#sec-or\">\u003cspan class=\"header-section-number\">1.4.4\u003c/span> או\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-xor\" id=\"toc-sec-xor\" class=\"nav-link\" data-scroll-target=\"#sec-xor\">\u003cspan class=\"header-section-number\">1.4.5\u003c/span> או מפריד\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-parentheses\" id=\"toc-sec-parentheses\" class=\"nav-link\" data-scroll-target=\"#sec-parentheses\">\u003cspan class=\"header-section-number\">1.4.6\u003c/span> סוגריים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-translation\" id=\"toc-practice-translation\" class=\"nav-link\" data-scroll-target=\"#practice-translation\">\u003cspan class=\"header-section-number\">1.4.7\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-complex-truth-tables\" id=\"toc-sec-complex-truth-tables\" class=\"nav-link\" data-scroll-target=\"#sec-complex-truth-tables\">\u003cspan class=\"header-section-number\">1.5\u003c/span> בונים טבלת אמת של פסוק מורכב\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-table-building\" id=\"toc-sec-table-building\" class=\"nav-link\" data-scroll-target=\"#sec-table-building\">\u003cspan class=\"header-section-number\">1.5.1\u003c/span> מחשבים חלק אחר חלק\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#כמה-שורות-יש-בטבלה\" id=\"toc-כמה-שורות-יש-בטבלה\" class=\"nav-link\" data-scroll-target=\"#כמה-שורות-יש-בטבלה\">\u003cspan class=\"header-section-number\">1.5.2\u003c/span> כמה שורות יש בטבלה?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#טבלה-של-פסוק-מורכב\" id=\"toc-טבלה-של-פסוק-מורכב\" class=\"nav-link\" data-scroll-target=\"#טבלה-של-פסוק-מורכב\">\u003cspan class=\"header-section-number\">1.5.3\u003c/span> טבלה של פסוק מורכב\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-taut\" id=\"toc-sec-taut\" class=\"nav-link\" data-scroll-target=\"#sec-taut\">\u003cspan class=\"header-section-number\">1.5.4\u003c/span> טאוטולוגיה וסתירה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-tables\" id=\"toc-practice-tables\" class=\"nav-link\" data-scroll-target=\"#practice-tables\">\u003cspan class=\"header-section-number\">1.5.5\u003c/span> תרגילים\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#sec-evaluate\" id=\"toc-sec-evaluate\" class=\"nav-link\" data-scroll-target=\"#sec-evaluate\">\u003cspan class=\"header-section-number\">1.5.5.1\u003c/span> מתרגלים: אמת או שקר?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#טבלאות-אמת\" id=\"toc-טבלאות-אמת\" class=\"nav-link\" data-scroll-target=\"#טבלאות-אמת\">\u003cspan class=\"header-section-number\">1.5.5.2\u003c/span> טבלאות אמת\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-demorgan\" id=\"toc-sec-demorgan\" class=\"nav-link\" data-scroll-target=\"#sec-demorgan\">\u003cspan class=\"header-section-number\">1.6\u003c/span> שקילות לוגית וחוקי דה מורגן\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-logical-equivalence\" id=\"toc-sec-logical-equivalence\" class=\"nav-link\" data-scroll-target=\"#sec-logical-equivalence\">\u003cspan class=\"header-section-number\">1.6.1\u003c/span> מהי שקילות לוגית?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#איך-שוללים-משפט-שיש-בו-וגם-או-או\" id=\"toc-איך-שוללים-משפט-שיש-בו-וגם-או-או\" class=\"nav-link\" data-scroll-target=\"#איך-שוללים-משפט-שיש-בו-וגם-או-או\">\u003cspan class=\"header-section-number\">1.6.2\u003c/span> איך שוללים משפט שיש בו ״וגם״ או ״או״?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-full-signal\" id=\"toc-sec-full-signal\" class=\"nav-link\" data-scroll-target=\"#sec-full-signal\">\u003cspan class=\"header-section-number\">1.6.3\u003c/span> הפסוק ושלילתו באותו מעגל\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#משווים-שני-ניסוחים-בעזרת-מנורות\" id=\"toc-משווים-שני-ניסוחים-בעזרת-מנורות\" class=\"nav-link\" data-scroll-target=\"#משווים-שני-ניסוחים-בעזרת-מנורות\">\u003cspan class=\"header-section-number\">1.6.4\u003c/span> משווים שני ניסוחים בעזרת מנורות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-demorgan\" id=\"toc-practice-demorgan\" class=\"nav-link\" data-scroll-target=\"#practice-demorgan\">\u003cspan class=\"header-section-number\">1.6.5\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-implication\" id=\"toc-sec-implication\" class=\"nav-link\" data-scroll-target=\"#sec-implication\">\u003cspan class=\"header-section-number\">1.7\u003c/span> אם… אז…: גרירה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-implication-meaning\" id=\"toc-sec-implication-meaning\" class=\"nav-link\" data-scroll-target=\"#sec-implication-meaning\">\u003cspan class=\"header-section-number\">1.7.1\u003c/span> משמעות הגרירה וטבלת האמת שלה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-converse\" id=\"toc-sec-converse\" class=\"nav-link\" data-scroll-target=\"#sec-converse\">\u003cspan class=\"header-section-number\">1.7.2\u003c/span> היפוך וגרירה נגדית\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-iff\" id=\"toc-sec-iff\" class=\"nav-link\" data-scroll-target=\"#sec-iff\">\u003cspan class=\"header-section-number\">1.7.3\u003c/span> אם ורק אם\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-implication\" id=\"toc-practice-implication\" class=\"nav-link\" data-scroll-target=\"#practice-implication\">\u003cspan class=\"header-section-number\">1.7.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-calculus\" id=\"toc-sec-calculus\" class=\"nav-link\" data-scroll-target=\"#sec-calculus\">\u003cspan class=\"header-section-number\">1.8\u003c/span> תחשיב הפסוקים\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-formalization\" id=\"toc-sec-formalization\" class=\"nav-link\" data-scroll-target=\"#sec-formalization\">\u003cspan class=\"header-section-number\">1.8.1\u003c/span> הצרנה: מן הניסוח במילים אל הסימנים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-equivalence-calculus\" id=\"toc-sec-equivalence-calculus\" class=\"nav-link\" data-scroll-target=\"#sec-equivalence-calculus\">\u003cspan class=\"header-section-number\">1.8.2\u003c/span> חוקי שקילות ופישוט נוסחאות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-deduction\" id=\"toc-sec-deduction\" class=\"nav-link\" data-scroll-target=\"#sec-deduction\">\u003cspan class=\"header-section-number\">1.8.3\u003c/span> כללי היסק\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#sec-rule-mp\" id=\"toc-sec-rule-mp\" class=\"nav-link\" data-scroll-target=\"#sec-rule-mp\">\u003cspan class=\"header-section-number\">1.8.3.1\u003c/span> כלל הניתוק (Modus Ponens)\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-rule-mt\" id=\"toc-sec-rule-mt\" class=\"nav-link\" data-scroll-target=\"#sec-rule-mt\">\u003cspan class=\"header-section-number\">1.8.3.2\u003c/span> כלל השלילה (Modus Tollens)\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-rule-hs\" id=\"toc-sec-rule-hs\" class=\"nav-link\" data-scroll-target=\"#sec-rule-hs\">\u003cspan class=\"header-section-number\">1.8.3.3\u003c/span> כלל השרשרת\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-rule-and-out\" id=\"toc-sec-rule-and-out\" class=\"nav-link\" data-scroll-target=\"#sec-rule-and-out\">\u003cspan class=\"header-section-number\">1.8.3.4\u003c/span> הוצאת חלק מ״וגם״\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-rule-and-in\" id=\"toc-sec-rule-and-in\" class=\"nav-link\" data-scroll-target=\"#sec-rule-and-in\">\u003cspan class=\"header-section-number\">1.8.3.5\u003c/span> חיבור באמצעות ״וגם״\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-rule-iff\" id=\"toc-sec-rule-iff\" class=\"nav-link\" data-scroll-target=\"#sec-rule-iff\">\u003cspan class=\"header-section-number\">1.8.3.6\u003c/span> שימוש באם ורק אם\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-inference-practice\" id=\"toc-sec-inference-practice\" class=\"nav-link\" data-scroll-target=\"#sec-inference-practice\">\u003cspan class=\"header-section-number\">1.8.3.7\u003c/span> זיהוי כשלים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-proof-methods\" id=\"toc-sec-proof-methods\" class=\"nav-link\" data-scroll-target=\"#sec-proof-methods\">\u003cspan class=\"header-section-number\">1.8.4\u003c/span> שתי דרכי הוכחה נוספות\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#sec-proof-contradiction\" id=\"toc-sec-proof-contradiction\" class=\"nav-link\" data-scroll-target=\"#sec-proof-contradiction\">\u003cspan class=\"header-section-number\">1.8.4.1\u003c/span> הוכחה בדרך השלילה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-proof-cases\" id=\"toc-sec-proof-cases\" class=\"nav-link\" data-scroll-target=\"#sec-proof-cases\">\u003cspan class=\"header-section-number\">1.8.4.2\u003c/span> הוכחה לפי מקרים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-calculus\" id=\"toc-practice-calculus\" class=\"nav-link\" data-scroll-target=\"#practice-calculus\">\u003cspan class=\"header-section-number\">1.8.5\u003c/span> תרגילים\u003c/a>\n  \u003cul class=\"collapse\">\n  \u003cli>\u003ca href=\"#practice-proofs\" id=\"toc-practice-proofs\" class=\"nav-link\" data-scroll-target=\"#practice-proofs\">\u003cspan class=\"header-section-number\">1.8.5.1\u003c/span> הוכחות בצעד אחד\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-equivalence\" id=\"toc-practice-equivalence\" class=\"nav-link\" data-scroll-target=\"#practice-equivalence\">\u003cspan class=\"header-section-number\">1.8.5.2\u003c/span> שקילויות קצרות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#הוכחות-המשלבות-נתונים-ומסקנות-ביניים\" id=\"toc-הוכחות-המשלבות-נתונים-ומסקנות-ביניים\" class=\"nav-link\" data-scroll-target=\"#הוכחות-המשלבות-נתונים-ומסקנות-ביניים\">\u003cspan class=\"header-section-number\">1.8.5.3\u003c/span> הוכחות המשלבות נתונים ומסקנות ביניים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#שקילויות-עם-פילוג-ופישוט\" id=\"toc-שקילויות-עם-פילוג-ופישוט\" class=\"nav-link\" data-scroll-target=\"#שקילויות-עם-פילוג-ופישוט\">\u003cspan class=\"header-section-number\">1.8.5.4\u003c/span> שקילויות עם פילוג ופישוט\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#משלבים-שינוי-ניסוח-והסקה\" id=\"toc-משלבים-שינוי-ניסוח-והסקה\" class=\"nav-link\" data-scroll-target=\"#משלבים-שינוי-ניסוח-והסקה\">\u003cspan class=\"header-section-number\">1.8.5.5\u003c/span> משלבים שינוי ניסוח והסקה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#הוכחות-בדרך-השלילה-ולפי-מקרים\" id=\"toc-הוכחות-בדרך-השלילה-ולפי-מקרים\" class=\"nav-link\" data-scroll-target=\"#הוכחות-בדרך-השלילה-ולפי-מקרים\">\u003cspan class=\"header-section-number\">1.8.5.6\u003c/span> הוכחות בדרך השלילה ולפי מקרים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-knights\" id=\"toc-sec-knights\" class=\"nav-link\" data-scroll-target=\"#sec-knights\">\u003cspan class=\"header-section-number\">1.9\u003c/span> אבירים ונוכלים\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-knights-first\" id=\"toc-sec-knights-first\" class=\"nav-link\" data-scroll-target=\"#sec-knights-first\">\u003cspan class=\"header-section-number\">1.9.1\u003c/span> מתחילים מחידה: בודקים את כל האפשרויות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-knights-rule\" id=\"toc-sec-knights-rule\" class=\"nav-link\" data-scroll-target=\"#sec-knights-rule\">\u003cspan class=\"header-section-number\">1.9.2\u003c/span> מהטבלה לכלל\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-knights-more\" id=\"toc-sec-knights-more\" class=\"nav-link\" data-scroll-target=\"#sec-knights-more\">\u003cspan class=\"header-section-number\">1.9.3\u003c/span> חידות נוספות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-knights-practice\" id=\"toc-sec-knights-practice\" class=\"nav-link\" data-scroll-target=\"#sec-knights-practice\">\u003cspan class=\"header-section-number\">1.9.4\u003c/span> ממשיכים לתרגל\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-knights\" id=\"toc-practice-knights\" class=\"nav-link\" data-scroll-target=\"#practice-knights\">\u003cspan class=\"header-section-number\">1.9.5\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-summary\" id=\"toc-sec-summary\" class=\"nav-link\" data-scroll-target=\"#sec-summary\">\u003cspan class=\"header-section-number\">1.10\u003c/span> סיכום\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#פסוקים-שמות-וטבלאות-אמת\" id=\"toc-פסוקים-שמות-וטבלאות-אמת\" class=\"nav-link\" data-scroll-target=\"#פסוקים-שמות-וטבלאות-אמת\">\u003cspan class=\"header-section-number\">1.10.1\u003c/span> פסוקים, שמות וטבלאות אמת\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#הקשרים-שלמדנו\" id=\"toc-הקשרים-שלמדנו\" class=\"nav-link\" data-scroll-target=\"#הקשרים-שלמדנו\">\u003cspan class=\"header-section-number\">1.10.2\u003c/span> הקשרים שלמדנו\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#שקילות-וכתיבת-הוכחה\" id=\"toc-שקילות-וכתיבת-הוכחה\" class=\"nav-link\" data-scroll-target=\"#שקילות-וכתיבת-הוכחה\">\u003cspan class=\"header-section-number\">1.10.3\u003c/span> שקילות וכתיבת הוכחה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#הצרנה-ודרכי-הוכחה\" id=\"toc-הצרנה-ודרכי-הוכחה\" class=\"nav-link\" data-scroll-target=\"#הצרנה-ודרכי-הוכחה\">\u003cspan class=\"header-section-number\">1.10.4\u003c/span> הצרנה ודרכי הוכחה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#הסקת-מסקנות\" id=\"toc-הסקת-מסקנות\" class=\"nav-link\" data-scroll-target=\"#הסקת-מסקנות\">\u003cspan class=\"header-section-number\">1.10.5\u003c/span> הסקת מסקנות\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>"},{"file":"02-sets.html","html":"\u003cul>\n  \u003cli>\u003ca href=\"#sec-sets-membership\" id=\"toc-sec-sets-membership\" class=\"nav-link active\" data-scroll-target=\"#sec-sets-membership\">\u003cspan class=\"header-section-number\">2.1\u003c/span> קבוצות, איברים ושייכות\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-set-basics\" id=\"toc-sec-set-basics\" class=\"nav-link\" data-scroll-target=\"#sec-set-basics\">\u003cspan class=\"header-section-number\">2.1.1\u003c/span> מהי קבוצה?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-cardinality\" id=\"toc-sec-set-cardinality\" class=\"nav-link\" data-scroll-target=\"#sec-set-cardinality\">\u003cspan class=\"header-section-number\">2.1.2\u003c/span> עצמה, הקבוצה הריקה וקבוצות אינסופיות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-number-sets\" id=\"toc-sec-number-sets\" class=\"nav-link\" data-scroll-target=\"#sec-number-sets\">\u003cspan class=\"header-section-number\">2.1.3\u003c/span> כמה קבוצות מספרים שימושיות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-builder\" id=\"toc-sec-set-builder\" class=\"nav-link\" data-scroll-target=\"#sec-set-builder\">\u003cspan class=\"header-section-number\">2.1.4\u003c/span> מתארים קבוצה באמצעות תנאי\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-nested-sets\" id=\"toc-sec-nested-sets\" class=\"nav-link\" data-scroll-target=\"#sec-nested-sets\">\u003cspan class=\"header-section-number\">2.1.5\u003c/span> קבוצות בתוך קבוצות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-sets-membership\" id=\"toc-practice-sets-membership\" class=\"nav-link\" data-scroll-target=\"#practice-sets-membership\">\u003cspan class=\"header-section-number\">2.1.6\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-quantifiers\" id=\"toc-sec-quantifiers\" class=\"nav-link\" data-scroll-target=\"#sec-quantifiers\">\u003cspan class=\"header-section-number\">2.2\u003c/span> כמתים\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-quantifier-basics\" id=\"toc-sec-quantifier-basics\" class=\"nav-link\" data-scroll-target=\"#sec-quantifier-basics\">\u003cspan class=\"header-section-number\">2.2.1\u003c/span> מן האיבר אל הקבוצה כולה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-bar\" id=\"toc-sec-bar\" class=\"nav-link\" data-scroll-target=\"#sec-bar\">\u003cspan class=\"header-section-number\">2.2.2\u003c/span> שלושה מתמטיקאים ניגשים לדוכן פלאפל\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-bar-again\" id=\"toc-sec-bar-again\" class=\"nav-link\" data-scroll-target=\"#sec-bar-again\">\u003cspan class=\"header-section-number\">2.2.3\u003c/span> ״כולם״ ו״מישהו״ בשפת הכמתים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-evidence\" id=\"toc-sec-evidence\" class=\"nav-link\" data-scroll-target=\"#sec-evidence\">\u003cspan class=\"header-section-number\">2.2.4\u003c/span> איזו הוכחה צריך?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-arbitrary-element\" id=\"toc-sec-arbitrary-element\" class=\"nav-link\" data-scroll-target=\"#sec-arbitrary-element\">\u003cspan class=\"header-section-number\">2.2.5\u003c/span> איך מוכיחים טענה על כל האיברים?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-domain\" id=\"toc-sec-domain\" class=\"nav-link\" data-scroll-target=\"#sec-domain\">\u003cspan class=\"header-section-number\">2.2.6\u003c/span> התחום חשוב\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-neg-quantifiers\" id=\"toc-sec-neg-quantifiers\" class=\"nav-link\" data-scroll-target=\"#sec-neg-quantifiers\">\u003cspan class=\"header-section-number\">2.2.7\u003c/span> שלילה של כמתים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-quantifier-order\" id=\"toc-sec-quantifier-order\" class=\"nav-link\" data-scroll-target=\"#sec-quantifier-order\">\u003cspan class=\"header-section-number\">2.2.8\u003c/span> סדר הכמתים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-quantifiers\" id=\"toc-practice-quantifiers\" class=\"nav-link\" data-scroll-target=\"#practice-quantifiers\">\u003cspan class=\"header-section-number\">2.2.9\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-equality-inclusion\" id=\"toc-sec-set-equality-inclusion\" class=\"nav-link\" data-scroll-target=\"#sec-set-equality-inclusion\">\u003cspan class=\"header-section-number\">2.3\u003c/span> שוויון והכלה של קבוצות\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-equality-basics\" id=\"toc-sec-equality-basics\" class=\"nav-link\" data-scroll-target=\"#sec-equality-basics\">\u003cspan class=\"header-section-number\">2.3.1\u003c/span> מתי שתי קבוצות שוות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-order\" id=\"toc-sec-set-order\" class=\"nav-link\" data-scroll-target=\"#sec-set-order\">\u003cspan class=\"header-section-number\">2.3.2\u003c/span> סדר וחזרות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-subset\" id=\"toc-sec-set-subset\" class=\"nav-link\" data-scroll-target=\"#sec-set-subset\">\u003cspan class=\"header-section-number\">2.3.3\u003c/span> קבוצה בתוך קבוצה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-inclusion-writing\" id=\"toc-sec-inclusion-writing\" class=\"nav-link\" data-scroll-target=\"#sec-inclusion-writing\">\u003cspan class=\"header-section-number\">2.3.4\u003c/span> כותבים הוכחת הכלה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-double-inclusion\" id=\"toc-sec-double-inclusion\" class=\"nav-link\" data-scroll-target=\"#sec-double-inclusion\">\u003cspan class=\"header-section-number\">2.3.5\u003c/span> מוכיחים שוויון בשתי הכלות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-membership-vs-inclusion\" id=\"toc-sec-membership-vs-inclusion\" class=\"nav-link\" data-scroll-target=\"#sec-membership-vs-inclusion\">\u003cspan class=\"header-section-number\">2.3.6\u003c/span> שייכות אינה הכלה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-set-inclusion\" id=\"toc-practice-set-inclusion\" class=\"nav-link\" data-scroll-target=\"#practice-set-inclusion\">\u003cspan class=\"header-section-number\">2.3.7\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-union-intersection\" id=\"toc-sec-union-intersection\" class=\"nav-link\" data-scroll-target=\"#sec-union-intersection\">\u003cspan class=\"header-section-number\">2.4\u003c/span> איחוד וחיתוך\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-intersection\" id=\"toc-sec-intersection\" class=\"nav-link\" data-scroll-target=\"#sec-intersection\">\u003cspan class=\"header-section-number\">2.4.1\u003c/span> חיתוך: מי עומד בשתי הדרישות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-union\" id=\"toc-sec-union\" class=\"nav-link\" data-scroll-target=\"#sec-union\">\u003cspan class=\"header-section-number\">2.4.2\u003c/span> איחוד: מי עומד לפחות באחת הדרישות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-venn\" id=\"toc-sec-venn\" class=\"nav-link\" data-scroll-target=\"#sec-venn\">\u003cspan class=\"header-section-number\">2.4.3\u003c/span> רואים את האזורים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-set-direct-proofs\" id=\"toc-practice-set-direct-proofs\" class=\"nav-link\" data-scroll-target=\"#practice-set-direct-proofs\">\u003cspan class=\"header-section-number\">2.4.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-difference-complement\" id=\"toc-sec-set-difference-complement\" class=\"nav-link\" data-scroll-target=\"#sec-set-difference-complement\">\u003cspan class=\"header-section-number\">2.5\u003c/span> הפרש, משלים והפרש סימטרי\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-difference\" id=\"toc-sec-difference\" class=\"nav-link\" data-scroll-target=\"#sec-difference\">\u003cspan class=\"header-section-number\">2.5.1\u003c/span> הפרש: מתחילים מקבוצה ומוציאים איברים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-complement\" id=\"toc-sec-complement\" class=\"nav-link\" data-scroll-target=\"#sec-complement\">\u003cspan class=\"header-section-number\">2.5.2\u003c/span> קבוצה משלימה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-symmetric-difference\" id=\"toc-sec-symmetric-difference\" class=\"nav-link\" data-scroll-target=\"#sec-symmetric-difference\">\u003cspan class=\"header-section-number\">2.5.3\u003c/span> הפרש סימטרי: בדיוק באחת\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-demorgan-proof\" id=\"toc-sec-set-demorgan-proof\" class=\"nav-link\" data-scroll-target=\"#sec-set-demorgan-proof\">\u003cspan class=\"header-section-number\">2.5.4\u003c/span> מוכיחים את חוק דה מורגן באמצעות לוגיקה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-laws\" id=\"toc-sec-set-laws\" class=\"nav-link\" data-scroll-target=\"#sec-set-laws\">\u003cspan class=\"header-section-number\">2.5.5\u003c/span> אותם כללים בשפה של קבוצות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-set-difference\" id=\"toc-practice-set-difference\" class=\"nav-link\" data-scroll-target=\"#practice-set-difference\">\u003cspan class=\"header-section-number\">2.5.6\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-inclusion-exclusion\" id=\"toc-sec-inclusion-exclusion\" class=\"nav-link\" data-scroll-target=\"#sec-inclusion-exclusion\">\u003cspan class=\"header-section-number\">2.6\u003c/span> סופרים איחוד: עקרון ההכלה וההדחה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-inclusion-exclusion-three\" id=\"toc-sec-inclusion-exclusion-three\" class=\"nav-link\" data-scroll-target=\"#sec-inclusion-exclusion-three\">\u003cspan class=\"header-section-number\">2.6.1\u003c/span> ומה קורה עם שלוש קבוצות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-sets-counting\" id=\"toc-practice-sets-counting\" class=\"nav-link\" data-scroll-target=\"#practice-sets-counting\">\u003cspan class=\"header-section-number\">2.6.2\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-power-set\" id=\"toc-sec-power-set\" class=\"nav-link\" data-scroll-target=\"#sec-power-set\">\u003cspan class=\"header-section-number\">2.7\u003c/span> קבוצת החזקה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-all-subsets\" id=\"toc-sec-all-subsets\" class=\"nav-link\" data-scroll-target=\"#sec-all-subsets\">\u003cspan class=\"header-section-number\">2.7.1\u003c/span> אוסף של כל הבחירות האפשריות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-subset-builder\" id=\"toc-sec-subset-builder\" class=\"nav-link\" data-scroll-target=\"#sec-subset-builder\">\u003cspan class=\"header-section-number\">2.7.2\u003c/span> איך מוצאים את כולן בלי כפילויות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-power-cardinality\" id=\"toc-sec-power-cardinality\" class=\"nav-link\" data-scroll-target=\"#sec-power-cardinality\">\u003cspan class=\"header-section-number\">2.7.3\u003c/span> העצמה של קבוצת החזקה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-sets-power-product\" id=\"toc-practice-sets-power-product\" class=\"nav-link\" data-scroll-target=\"#practice-sets-power-product\">\u003cspan class=\"header-section-number\">2.7.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-proofs\" id=\"toc-sec-set-proofs\" class=\"nav-link\" data-scroll-target=\"#sec-set-proofs\">\u003cspan class=\"header-section-number\">2.8\u003c/span> משלבים הגדרות וכללי הוכחה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-set-inclusion-proof\" id=\"toc-sec-set-inclusion-proof\" class=\"nav-link\" data-scroll-target=\"#sec-set-inclusion-proof\">\u003cspan class=\"header-section-number\">2.8.1\u003c/span> הכלה ומקרים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-set-proof-goals\" id=\"toc-sec-set-proof-goals\" class=\"nav-link\" data-scroll-target=\"#sec-set-proof-goals\">\u003cspan class=\"header-section-number\">2.8.2\u003c/span> מפריכים באמצעות איבר שמבדיל\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-sets\" id=\"toc-practice-sets\" class=\"nav-link\" data-scroll-target=\"#practice-sets\">\u003cspan class=\"header-section-number\">2.8.3\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>"},{"file":"03-relations.html","html":"\u003cul>\n  \u003cli>\u003ca href=\"#sec-cartesian-product\" id=\"toc-sec-cartesian-product\" class=\"nav-link active\" data-scroll-target=\"#sec-cartesian-product\">\u003cspan class=\"header-section-number\">3.1\u003c/span> זוגות סדורים ומכפלה קרטזית\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-ordered-pair\" id=\"toc-sec-ordered-pair\" class=\"nav-link\" data-scroll-target=\"#sec-ordered-pair\">\u003cspan class=\"header-section-number\">3.1.1\u003c/span> זוגות סדורים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-product-definition\" id=\"toc-sec-product-definition\" class=\"nav-link\" data-scroll-target=\"#sec-product-definition\">\u003cspan class=\"header-section-number\">3.1.2\u003c/span> מכפלה קרטזית\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-product-properties\" id=\"toc-sec-product-properties\" class=\"nav-link\" data-scroll-target=\"#sec-product-properties\">\u003cspan class=\"header-section-number\">3.1.3\u003c/span> תכונות המכפלה הקרטזית\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-sets-product\" id=\"toc-practice-sets-product\" class=\"nav-link\" data-scroll-target=\"#practice-sets-product\">\u003cspan class=\"header-section-number\">3.1.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relations-between-sets\" id=\"toc-sec-relations-between-sets\" class=\"nav-link\" data-scroll-target=\"#sec-relations-between-sets\">\u003cspan class=\"header-section-number\">3.2\u003c/span> יחסים בין קבוצות\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-relation-definition\" id=\"toc-sec-relation-definition\" class=\"nav-link\" data-scroll-target=\"#sec-relation-definition\">\u003cspan class=\"header-section-number\">3.2.1\u003c/span> הגדרת יחס בין קבוצות\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-representations\" id=\"toc-sec-relation-representations\" class=\"nav-link\" data-scroll-target=\"#sec-relation-representations\">\u003cspan class=\"header-section-number\">3.2.2\u003c/span> ייצוג יחס ברשימת זוגות, בתרשים חצים ובמטריצה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#שאלה-פתורה-איחוד-יחסים\" id=\"toc-שאלה-פתורה-איחוד-יחסים\" class=\"nav-link\" data-scroll-target=\"#שאלה-פתורה-איחוד-יחסים\">\u003cspan class=\"header-section-number\">3.2.3\u003c/span> שאלה פתורה: איחוד יחסים\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-relations-between-sets\" id=\"toc-practice-relations-between-sets\" class=\"nav-link\" data-scroll-target=\"#practice-relations-between-sets\">\u003cspan class=\"header-section-number\">3.2.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relations-on-set\" id=\"toc-sec-relations-on-set\" class=\"nav-link\" data-scroll-target=\"#sec-relations-on-set\">\u003cspan class=\"header-section-number\">3.3\u003c/span> יחסים על קבוצה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-relation-on-set-definition\" id=\"toc-sec-relation-on-set-definition\" class=\"nav-link\" data-scroll-target=\"#sec-relation-on-set-definition\">\u003cspan class=\"header-section-number\">3.3.1\u003c/span> הגדרת יחס על קבוצה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-arrow-diagrams\" id=\"toc-sec-relation-arrow-diagrams\" class=\"nav-link\" data-scroll-target=\"#sec-relation-arrow-diagrams\">\u003cspan class=\"header-section-number\">3.3.2\u003c/span> תרשים חצים של יחס על קבוצה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-relations-on-set\" id=\"toc-practice-relations-on-set\" class=\"nav-link\" data-scroll-target=\"#practice-relations-on-set\">\u003cspan class=\"header-section-number\">3.3.3\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-properties\" id=\"toc-sec-relation-properties\" class=\"nav-link\" data-scroll-target=\"#sec-relation-properties\">\u003cspan class=\"header-section-number\">3.4\u003c/span> תכונות של יחסים\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-relation-reflexive\" id=\"toc-sec-relation-reflexive\" class=\"nav-link\" data-scroll-target=\"#sec-relation-reflexive\">\u003cspan class=\"header-section-number\">3.4.1\u003c/span> יחס רפלקסיבי\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-symmetric\" id=\"toc-sec-relation-symmetric\" class=\"nav-link\" data-scroll-target=\"#sec-relation-symmetric\">\u003cspan class=\"header-section-number\">3.4.2\u003c/span> יחס סימטרי\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-transitive\" id=\"toc-sec-relation-transitive\" class=\"nav-link\" data-scroll-target=\"#sec-relation-transitive\">\u003cspan class=\"header-section-number\">3.4.3\u003c/span> יחס טרנזיטיבי\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-relation-antisymmetric\" id=\"toc-sec-relation-antisymmetric\" class=\"nav-link\" data-scroll-target=\"#sec-relation-antisymmetric\">\u003cspan class=\"header-section-number\">3.4.4\u003c/span> יחס אנטי־סימטרי\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-relation-properties\" id=\"toc-practice-relation-properties\" class=\"nav-link\" data-scroll-target=\"#practice-relation-properties\">\u003cspan class=\"header-section-number\">3.4.5\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-identity-relation\" id=\"toc-sec-identity-relation\" class=\"nav-link\" data-scroll-target=\"#sec-identity-relation\">\u003cspan class=\"header-section-number\">3.5\u003c/span> יחס הזהות\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#practice-identity-relation\" id=\"toc-practice-identity-relation\" class=\"nav-link\" data-scroll-target=\"#practice-identity-relation\">\u003cspan class=\"header-section-number\">3.5.1\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-partial-orders\" id=\"toc-sec-partial-orders\" class=\"nav-link\" data-scroll-target=\"#sec-partial-orders\">\u003cspan class=\"header-section-number\">3.6\u003c/span> יחסי סדר חלקי\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#practice-partial-orders\" id=\"toc-practice-partial-orders\" class=\"nav-link\" data-scroll-target=\"#practice-partial-orders\">\u003cspan class=\"header-section-number\">3.6.1\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-hasse-diagrams\" id=\"toc-sec-hasse-diagrams\" class=\"nav-link\" data-scroll-target=\"#sec-hasse-diagrams\">\u003cspan class=\"header-section-number\">3.7\u003c/span> דיאגרמות הסה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-order-covers\" id=\"toc-sec-order-covers\" class=\"nav-link\" data-scroll-target=\"#sec-order-covers\">\u003cspan class=\"header-section-number\">3.7.1\u003c/span> כיסוי ודיאגרמת הסה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-hasse-diagrams\" id=\"toc-practice-hasse-diagrams\" class=\"nav-link\" data-scroll-target=\"#practice-hasse-diagrams\">\u003cspan class=\"header-section-number\">3.7.2\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-equivalence-relations\" id=\"toc-sec-equivalence-relations\" class=\"nav-link\" data-scroll-target=\"#sec-equivalence-relations\">\u003cspan class=\"header-section-number\">3.8\u003c/span> יחסי שקילות\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-equivalence-proof\" id=\"toc-sec-equivalence-proof\" class=\"nav-link\" data-scroll-target=\"#sec-equivalence-proof\">\u003cspan class=\"header-section-number\">3.8.1\u003c/span> מוכיחים שקילות באמצעות ההגדרה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-equivalence-relations\" id=\"toc-practice-equivalence-relations\" class=\"nav-link\" data-scroll-target=\"#practice-equivalence-relations\">\u003cspan class=\"header-section-number\">3.8.2\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-equivalence-classes\" id=\"toc-sec-equivalence-classes\" class=\"nav-link\" data-scroll-target=\"#sec-equivalence-classes\">\u003cspan class=\"header-section-number\">3.9\u003c/span> מחלקות שקילות וקבוצת המנה\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#sec-equivalence-class-definition\" id=\"toc-sec-equivalence-class-definition\" class=\"nav-link\" data-scroll-target=\"#sec-equivalence-class-definition\">\u003cspan class=\"header-section-number\">3.9.1\u003c/span> מחלקת שקילות ונציג\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-equal-equivalence-classes\" id=\"toc-sec-equal-equivalence-classes\" class=\"nav-link\" data-scroll-target=\"#sec-equal-equivalence-classes\">\u003cspan class=\"header-section-number\">3.9.2\u003c/span> מתי שתי מחלקות שוות?\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#sec-quotient-set\" id=\"toc-sec-quotient-set\" class=\"nav-link\" data-scroll-target=\"#sec-quotient-set\">\u003cspan class=\"header-section-number\">3.9.3\u003c/span> חלוקה וקבוצת המנה\u003c/a>\u003c/li>\n  \u003cli>\u003ca href=\"#practice-equivalence-classes\" id=\"toc-practice-equivalence-classes\" class=\"nav-link\" data-scroll-target=\"#practice-equivalence-classes\">\u003cspan class=\"header-section-number\">3.9.4\u003c/span> תרגילים\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>"},{"file":"index.html","html":"\u003cul>\n  \u003cli>\u003ca href=\"#פתח-דבר\" id=\"toc-פתח-דבר\" class=\"nav-link active\" data-scroll-target=\"#פתח-דבר\">פתח דבר\u003c/a>\n  \u003cul>\n  \u003cli>\u003ca href=\"#מקורות\" id=\"toc-מקורות\" class=\"nav-link\" data-scroll-target=\"#מקורות\">מקורות\u003c/a>\u003c/li>\n  \u003c/ul>\u003c/li>\n  \u003c/ul>"}]</script>
 </head>
 
 <body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
@@ -1401,6 +1417,24 @@ window.Quarto = {
 </ul>
 <p>כשאומרים שהמסקנה <span class="term"><strong>נובעת</strong></span> מההנחות, מתכוונים: אם ההנחות נכונות, המסקנה חייבת להיות נכונה גם היא. לטיעון כזה קוראים <span class="term"><strong>טיעון תקף</strong></span>.</p>
 </div>
+<div id="check-definition-ch1-argument" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: הנחות, מסקנה וטיעון">
+<p><strong>בדיקה עצמית — בדיקת הבנה: הנחות, מסקנה וטיעון.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>בטיעון ״כל המרובעים באיור כחולים; הצורה הזאת מרובע באיור; לכן הצורה הזאת כחולה״, האם ״הצורה הזאת כחולה״ היא המסקנה?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">המסקנה היא הטענה שמופיעה אחרי ״לכן״; שתי הטענות שלפניה משמשות הנחות.</div>
+</div>
+<p>האם עצם הכינוי ״הנחה״ מבטיח שהטענה נכונה בעולם?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">הנחה היא נקודת המוצא לבדיקה. בודקים מה נובע ממנה גם בלי לקבוע שהיא נכונה בעולם.</div>
+</div>
+</div>
 <p>כדי לבדוק תקפות, שואלים מה יקרה <strong>אם נקבל את ההנחות</strong>. זו שאלה נפרדת מהשאלה אם ההנחות אכן נכונות בעולם. הדוגמה הבאה מפרידה בכוונה בין שתי השאלות.</p>
 <div id="box-exm-flying-cat" class="thmbox thmbox-example" title="מיצי עפה">
 <p><strong>דוגמה 1.2.2 — מיצי עפה.</strong></p>
@@ -1524,6 +1558,24 @@ window.Quarto = {
 <img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
 <p>כדאי להפריד בין <strong>מה שנכון</strong> לבין <strong>מה שאנחנו יודעים</strong>. ייתכן שפסוק מסוים נכון או שגוי, ובכל זאת אנחנו עדיין לא יודעים איזו משתי האפשרויות מתקיימת. ״אני לא יודע״ מתאר את הידע שלנו; הוא אינו ערך אמת שלישי.</p>
 </div>
+<div id="check-definition-ch1-proposition" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: פסוק וערך אמת">
+<p><strong>בדיקה עצמית — בדיקת הבנה: פסוק וערך אמת.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>האם המשפט ״13 קטן מ־4״ הוא פסוק?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">זוהי טענה מוגדרת. היא שגויה, ולכן ערך האמת שלה הוא שקר.</div>
+</div>
+<p>האם לבקשה ״כתבו את שמכם״ יש ערך אמת?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">זו בקשה, ולא משפט שטוען טענה נכונה או שגויה.</div>
+</div>
+</div>
 </section>
 <section id="sec-naming-statements" class="level3" data-number="1.3.2">
 <h3 data-number="1.3.2" class="anchored" data-anchor-id="sec-naming-statements"><span class="header-section-number">1.3.2</span> איך נותנים לפסוק שם?</h3>
@@ -1608,10 +1660,46 @@ window.Quarto = {
 </ul>
 <p>אם אותה אות מופיעה כמה פעמים באותו משפט, מחליפים <strong>את כל ההופעות שלה באותו ערך</strong>. למשל, בהצבת <span class="math inline">\(3\)</span> ב-״<span class="math inline">\(x+x=10\)</span>״ מקבלים ״<span class="math inline">\(3+3=10\)</span>״. אי אפשר להחליף את ה־<span class="math inline">\(x\)</span> הראשון ב־3 ואת השני ב־7: זו אותה אות, ולכן אותה בחירה.</p>
 </div>
+<div id="check-definition-ch1-substitution" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: משתנה, ערך והצבה">
+<p><strong>בדיקה עצמית — בדיקת הבנה: משתנה, ערך והצבה.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>בהצבת <span class="math inline">\(x=4\)</span> ב־<span class="math inline">\(x+x=9\)</span>, האם מתקבל <span class="math inline">\(4+4=9\)</span>?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">מחליפים את שתי ההופעות של x ב־4. הפסוק שמתקבל שגוי, אך ההצבה בוצעה נכון.</div>
+</div>
+<p>באותה הצבה ב־<span class="math inline">\(x+x=9\)</span>, האם מותר להחליף את ההופעה הראשונה ב־4 ואת השנייה ב־5?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">שתי ההופעות הן של אותו משתנה, ולכן עליהן לקבל אותו ערך.</div>
+</div>
+</div>
 <div id="box-def-domain" class="thmbox thmbox-definition" title="מאילו ערכים מותר לבחור? זהו התחום">
 <p><strong>הגדרה 1.3.7 — מאילו ערכים מותר לבחור? זהו התחום.</strong></p>
 <p>לאוסף הערכים שמותר להציב קוראים <span class="term"><strong>תחום</strong></span>. למשל, אפשר להחליט שבפעילות מסוימת מותר לבחור רק <span class="math inline">\(2\)</span>, <span class="math inline">\(5\)</span> או <span class="math inline">\(7\)</span>. אז שלושת המספרים האלה הם התחום של הפעילות. בבחירת ערך לצורך ההצבה משתמשים בערכים שבתחום שנקבע.</p>
 <p>משתנה אינו חייב לייצג מספר. במשפט ״___ הגיש את העבודה״ אפשר למלא שם של סטודנט, והתחום יכול להיות אוסף הסטודנטים בקורס. בכל דוגמה צריך לדעת איזה סוג של ערך מותר לשים במקום האות.</p>
+</div>
+<div id="check-definition-ch1-domain" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: תחום של משתנה">
+<p><strong>בדיקה עצמית — בדיקת הבנה: תחום של משתנה.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>תחום המשתנה x כולל רק את 3, 6 ו־9. האם ההצבה <span class="math inline">\(x=6\)</span> מותרת?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">6 הוא אחד הערכים שנקבעו בתחום.</div>
+</div>
+<p>תחום המשתנה x כולל רק את 3, 6 ו־9. האם מותר להציב <span class="math inline">\(x=8\)</span> מפני שגם 8 הוא מספר?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">התחום אינו כל המספרים. 8 אינו אחד הערכים המותרים כאן.</div>
+</div>
 </div>
 <div class="thmbox thmbox-terminology has-helper-art" title="מספרים שלמים">
 <p><strong>מונח חדש — מספרים שלמים.</strong></p>
@@ -1623,6 +1711,24 @@ window.Quarto = {
 <p><span class="term"><strong>פסוק פתוח</strong></span> הוא ביטוי המתאר טענה באמצעות משתנה אחד או יותר שערכיהם ניתנים לבחירה. הצבת ערכים מן התחום במקום המשתנים האלה נותנת פסוק, שאפשר לקבוע אם הוא אמת או שקר.</p>
 </div>
 <p>המשפט שכבר בדקנו, ״המספר ___ גדול מ־5״, נכתב כ־<span class="math inline">\(x&gt;5\)</span> והוא <strong>פסוק פתוח</strong>. ההצבות 7 ו־2 שנתנו קודם משלימות אותו לשני פסוקים שונים.</p>
+<div id="check-definition-ch1-open-statement" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: פסוק פתוח">
+<p><strong>בדיקה עצמית — בדיקת הבנה: פסוק פתוח.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>תחום x הוא המספרים השלמים. האם <span class="math inline">\(x+2=7\)</span> הוא פסוק פתוח?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">הביטוי מתאר טענה שתלויה בערך שנבחר עבור x.</div>
+</div>
+<p>בביטוי <span class="math inline">\(x+2=7\)</span>, האם ההצבה <span class="math inline">\(x=6\)</span> נותנת פסוק אמת?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">מתקבל \(6+2=7\), כלומר \(8=7\). זהו פסוק שקר.</div>
+</div>
+</div>
 <div class="thmbox thmbox-terminology has-helper-art" title="נוסחה">
 <p><strong>מונח חדש — נוסחה.</strong></p>
 <img class="helper-box-art" src="images/box-helpers/terminology.svg" alt="" aria-hidden="true" width="56" height="56">
@@ -1940,6 +2046,24 @@ window.Quarto = {
 <p>נניח ש־<span class="math inline">\(A\)</span> הוא הפסוק ״המחשב טעון״ ו־<span class="math inline">\(B\)</span> הוא הפסוק ״יש חיבור לרשת אלחוטית״. אפשר לשאול על כל אחד מהם בנפרד, ואפשר לחבר אותם: ״המחשב טעון <strong>וגם</strong> יש חיבור לרשת אלחוטית״. קיבלנו <span class="term"><strong>פסוק מורכב</strong></span>, שבנוי משני פסוקים בעזרת הקשר ״וגם״.</p>
 <p>המילים ״לא״, ״וגם״ ו״או״ נקראות <span class="term"><strong>קשרים לוגיים</strong></span>. לכל קשר יש כלל שקובע את ערך האמת של הפסוק המורכב מתוך ערכי האמת של החלקים. למשל, כדי שהמשפט עם ״וגם״ יהיה נכון, שני החלקים שלו צריכים להיות נכונים. בהמשך נכיר גם את הקשר ״אם… אז…״ ונשתמש בו כדי לנסח טיעונים.</p>
 </div>
+<div id="check-definition-ch1-connective" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: פסוק מורכב וקשר לוגי">
+<p><strong>בדיקה עצמית — בדיקת הבנה: פסוק מורכב וקשר לוגי.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>האם ״החלון פתוח וגם הדלת סגורה״ מחבר שני פסוקים לקביעה מורכבת אחת?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">הקשר ״וגם״ מחבר את ״החלון פתוח״ ואת ״הדלת סגורה״.</div>
+</div>
+<p>האם קשר לוגי יכול לתת תוצאה שונה בשתי בדיקות שבהן ערכי האמת של כל חלקיו זהים?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">לכל קשר יש כלל קבוע. אותם ערכי אמת נותנים אותה תוצאה.</div>
+</div>
+</div>
 </section>
 <section id="sec-negation" class="level3" data-number="1.4.2">
 <h3 data-number="1.4.2" class="anchored" data-anchor-id="sec-negation"><span class="header-section-number">1.4.2</span> שלילה: ״לא״</h3>
@@ -1972,6 +2096,24 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+</div>
+<div id="check-definition-ch1-negation" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: שלילה">
+<p><strong>בדיקה עצמית — בדיקת הבנה: שלילה.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>נתון שהפסוק P שקר. האם <span class="math inline">\(\neg P\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">השלילה מחליפה שקר באמת.</div>
+</div>
+<p>נתון שהפסוק Q אמת. האם גם <span class="math inline">\(\neg Q\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">כאשר Q אמת, שלילתו שקר.</div>
 </div>
 </div>
 <section id="משחק-של-אור-ואמת" class="level4" data-number="1.4.2.1">
@@ -2117,6 +2259,24 @@ window.Quarto = {
 </div>
 </div>
 <p>למשל, בשורה <span class="math inline">\(A=T\)</span>, <span class="math inline">\(B=F\)</span>, המחשב טעון אבל אין חיבור לרשת. בעמודת <span class="math inline">\(A\land B\)</span> מופיע <span class="math inline">\(F\)</span>, ולכן המשפט ״המחשב טעון וגם יש חיבור לרשת״ שקר. רק השורה הראשונה נותנת אמת.</p>
+<div id="check-definition-ch1-conjunction" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: וגם">
+<p><strong>בדיקה עצמית — בדיקת הבנה: וגם.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>נתון <span class="math inline">\(P=T\)</span> ו־<span class="math inline">\(Q=F\)</span>. האם <span class="math inline">\(P\land Q\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">Q שקר, ולכן הדרישה ששני החלקים אמת אינה מתקיימת.</div>
+</div>
+<p>נתון <span class="math inline">\(P=T\)</span> ו־<span class="math inline">\(Q=T\)</span>. האם <span class="math inline">\(P\land Q\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">שני החלקים אמת, כפי שדורש הקשר ״וגם״.</div>
+</div>
+</div>
 <p>המשחק ממחיש את ״וגם״ בחיבור <strong>בטור</strong>: שני מגעים בזה אחר זה, ששניהם צריכים להיות סגורים כדי שהמנורה תידלק.</p>
 <div id="box-game-and" class="thmbox thmbox-game" title="האם שני החלקים נכונים?">
 <p><strong>משחק 1.4.6 — האם שני החלקים נכונים?</strong></p>
@@ -2185,6 +2345,24 @@ window.Quarto = {
 </tbody>
 </table>
 </div>
+<div id="check-definition-ch1-disjunction" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: או">
+<p><strong>בדיקה עצמית — בדיקת הבנה: או.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>נתון <span class="math inline">\(P=T\)</span> ו־<span class="math inline">\(Q=T\)</span>. האם <span class="math inline">\(P\lor Q\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">״או״ הלוגי כולל את האפשרות ששני החלקים אמת.</div>
+</div>
+<p>נתון <span class="math inline">\(P=F\)</span> ו־<span class="math inline">\(Q=F\)</span>. האם <span class="math inline">\(P\lor Q\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">אף אחד משני החלקים אינו אמת.</div>
+</div>
+</div>
 <p>נקרא שוב את השורה <span class="math inline">\(A=T\)</span>, <span class="math inline">\(B=F\)</span>. הפעם בעמודת <span class="math inline">\(A\lor B\)</span> מופיע <span class="math inline">\(T\)</span>: יש כרטיס, וזה מספיק כדי שהמשפט עם ״או״ יהיה אמת. גם השורה שבה שני החלקים אמת נותנת אמת; כך הגדרנו את ״או״ בלוגיקה.</p>
 <p>המשחק ממחיש את ״או״ בחיבור <strong>במקביל</strong>: שני מסלולים חלופיים, שדי באחד סגור כדי שהמנורה תידלק.</p>
 <div id="box-game-or" class="thmbox thmbox-game" title="האם לפחות חלק אחד נכון?">
@@ -2246,6 +2424,24 @@ window.Quarto = {
 </table>
 </div>
 <p>ההבדל מ״או״ הרגיל הוא בשורה הראשונה בלבד: כששני החלקים אמת, ״או״ הרגיל אמת, ואילו ״או מפריד״ שקר. הקו שמתחת ל־<span class="math inline">\(\lor\)</span> הוא חלק מהסימון, ולכן חשוב להבחין אם הוא מופיע.</p>
+<div id="check-definition-ch1-xor" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: או מפריד">
+<p><strong>בדיקה עצמית — בדיקת הבנה: או מפריד.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>נתון <span class="math inline">\(P=F\)</span> ו־<span class="math inline">\(Q=T\)</span>. האם <span class="math inline">\(P\oplus Q\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">בדיוק אחד משני החלקים אמת.</div>
+</div>
+<p>נתון <span class="math inline">\(P=T\)</span> ו־<span class="math inline">\(Q=T\)</span>. האם <span class="math inline">\(P\oplus Q\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">או מפריד אינו מתיר ששני החלקים יהיו אמת.</div>
+</div>
+</div>
 <p>נבדוק באילו מצבים ״או מפריד״ נותן אמת — בדיוק כשאחד משני החלקים אמת.</p>
 <div id="box-game-xor" class="thmbox thmbox-game" title="האור במדרגות">
 <p><strong>משחק 1.4.11 — האור במדרגות.</strong></p>
@@ -2708,6 +2904,24 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+<div id="check-definition-ch1-truth-table" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: טבלת אמת">
+<p><strong>בדיקה עצמית — בדיקת הבנה: טבלת אמת.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>האם בטבלת אמת מלאה לנוסחה <span class="math inline">\(P\land\neg P\)</span> יש שתי שורות?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">יש רק אות אחת שונה, P. הופעתה פעמיים אינה מוסיפה אות.</div>
+</div>
+<p>האם טבלה בת ארבע שורות מכסה את כל ההצבות לשלוש אותיות שונות P,Q,R?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">לשלוש אותיות שונות יש 8 צירופים, ולכן דרושות שמונה שורות.</div>
+</div>
+</div>
 </section>
 <section id="טבלה-של-פסוק-מורכב" class="level3" data-number="1.5.3">
 <h3 data-number="1.5.3" class="anchored" data-anchor-id="טבלה-של-פסוק-מורכב"><span class="header-section-number">1.5.3</span> טבלה של פסוק מורכב</h3>
@@ -2817,6 +3031,24 @@ window.Quarto = {
 </div>
 <p>המילה ״טאוטולוגיה״ נשמעת ארוכה, אבל הרעיון קצר: <strong>תמיד אמת</strong>, בכל שורה. ״סתירה״ היא המקרה ההפוך: <strong>תמיד שקר</strong>. אין צורך לנחש לפי שם המושג; מסתכלים בעמודת התוצאה.</p>
 <p>למשל, <span class="math inline">\(A \lor \neg A\)</span> (״יורד גשם או לא יורד גשם״) הוא טאוטולוגיה, ו־<span class="math inline">\(A \land \neg A\)</span> הוא סתירה. המנורה של טאוטולוגיה דולקת תמיד, ושל סתירה אף פעם לא נדלקת. כדי לדעת שפסוק הוא טאוטולוגיה לא מספיק ״לנסות הרבה פעמים ולא להצליח לכבות״: כאשר מוכיחים זאת באמצעות טבלת אמת, צריך לעבור על <strong>כל</strong> השורות. כך הטבלה מכסה את כל האפשרויות.</p>
+<div id="check-definition-ch1-tautology" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: טאוטולוגיה וסתירה">
+<p><strong>בדיקה עצמית — בדיקת הבנה: טאוטולוגיה וסתירה.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>האם <span class="math inline">\(\neg P\lor P\)</span> הוא טאוטולוגיה?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">אם P אמת, החלק השני אמת; אם P שקר, השלילה אמת. הפסוק עם ״או״ אמת בשני המקרים.</div>
+</div>
+<p>לנוסחה יש שלוש שורות אמת ושורת שקר אחת. האם היא סתירה?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">סתירה חייבת להיות שקר בכל השורות. הנוסחה הזאת גם אינה טאוטולוגיה.</div>
+</div>
+</div>
 <p>נבדוק בטבלה אם אפשר להדליק מנורה של סתירה ולכבות מנורה של טאוטולוגיה.</p>
 <div id="box-game-never-always" class="thmbox thmbox-game" title="מנורות עקשניות">
 <p><strong>משחק 1.5.6 — מנורות עקשניות.</strong></p>
@@ -3033,6 +3265,24 @@ window.Quarto = {
 </div>
 <p><span class="key-rule"><strong>שקילות פועלת בשני הכיוונים.</strong></span> אם <span class="math inline">\(P\equiv Q\)</span>, אז גם <span class="math inline">\(Q\equiv P\)</span>. אפשר להחליף את <span class="math inline">\(P\)</span> ב־<span class="math inline">\(Q\)</span>, ואפשר להחליף את <span class="math inline">\(Q\)</span> ב־<span class="math inline">\(P\)</span>: בשני המקרים ערך האמת נשמר. למשל, ״יש קפה וגם יש תה״ שקול ל״יש תה וגם יש קפה״, וגם להפך.</p>
 <p>שימו לב למילה <strong>בכל</strong>. למשל, ״יש קפה״ ו״יש תה״ יכולים להיות שניהם אמת בבוקר מסוים, אבל זה לא הופך אותם לשקולים. במצב שבו יש קפה ואין תה, הראשון אמת והשני שקר. כדי להראות שאין שקילות מספיקה <strong>שורה אחת</strong> כזאת. כדי להראות שיש שקילות באמצעות טבלה, צריך לבדוק <strong>את כל השורות</strong>.</p>
+<div id="check-definition-ch1-equivalence" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: שקילות לוגית">
+<p><strong>בדיקה עצמית — בדיקת הבנה: שקילות לוגית.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>האם <span class="math inline">\(P\land Q\)</span> ו־<span class="math inline">\(Q\land P\)</span> שקולים לוגית?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">בשתי הנוסחאות נדרש ששני הפסוקים יהיו אמת; סדרם אינו משנה את התוצאה.</div>
+</div>
+<p>הנוסחאות P ו־Q אמת שתיהן בהצבה מסוימת. האם זה מספיק כדי לקבוע שהן שקולות?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">צריך שוויון בכל ההצבות. למשל, כש־P אמת ו־Q שקר ערכיהן שונים.</div>
+</div>
+</div>
 </section>
 <section id="איך-שוללים-משפט-שיש-בו-וגם-או-או" class="level3" data-number="1.6.2">
 <h3 data-number="1.6.2" class="anchored" data-anchor-id="איך-שוללים-משפט-שיש-בו-וגם-או-או"><span class="header-section-number">1.6.2</span> איך שוללים משפט שיש בו ״וגם״ או ״או״?</h3>
@@ -3112,6 +3362,24 @@ window.Quarto = {
 <p>את החוק השני תבדקו בעצמכם <a href="#box-q-ex-demorgan2">בתרגול שבהמשך הסעיף</a>. גם שם נחשב את שני הניסוחים באותן שורות ונשווה את התוצאות.</p>
 </div>
 </details>
+</div>
+<div id="check-definition-ch1-demorgan" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: חוקי דה מורגן">
+<p><strong>בדיקה עצמית — בדיקת הבנה: חוקי דה מורגן.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>האם השלילה של <span class="math inline">\(P\lor Q\)</span> שקולה ל־<span class="math inline">\(\neg P\land\neg Q\)</span>?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">כדי ש״P או Q״ יהיה שקר, שני החלקים צריכים להיות שקר. לכן שתי השלילות צריכות להיות אמת יחד.</div>
+</div>
+<p>האם השלילה של <span class="math inline">\(P\land Q\)</span> שקולה ל־<span class="math inline">\(\neg P\land\neg Q\)</span>?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">כדי ש״P וגם Q״ יהיה שקר, מספיק שאחד החלקים יהיה שקר. החוק הנכון משתמש ב״או״ בין השלילות.</div>
+</div>
 </div>
 </section>
 <section id="sec-full-signal" class="level3" data-number="1.6.3">
@@ -3283,6 +3551,24 @@ window.Quarto = {
 </table>
 </div>
 <p>בשורה השנייה יש כרטיס, אבל השומר אינו מכניס את בעל הכרטיס. זהו המצב היחיד שמפר את ההבטחה. בשתי השורות האחרונות אין כרטיס. ההבטחה אינה קובעת מה יעשה השומר במקרה הזה, ולכן אף אחת מהן אינה מפרה אותה. לפי הגדרת הגרירה, בשתיהן ערך האמת הוא <span class="math inline">\(T\)</span>.</p>
+<div id="check-definition-ch1-implication" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: גרירה">
+<p><strong>בדיקה עצמית — בדיקת הבנה: גרירה.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>נתון <span class="math inline">\(P=F\)</span> ו־<span class="math inline">\(Q=F\)</span>. האם <span class="math inline">\(P\to Q\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">ההנחה P שקרית. זו אינה השורה שבה הגרירה שקר.</div>
+</div>
+<p>נתון <span class="math inline">\(P=T\)</span> ו־<span class="math inline">\(Q=F\)</span>. האם <span class="math inline">\(P\to Q\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">זה בדיוק המצב שבו ההנחה אמת והמסקנה שקר.</div>
+</div>
+</div>
 <div id="box-key-implication-not-cause" class="thmbox thmbox-explanation has-helper-art" title="החץ הלוגי: ערך אמת, הסקה וסיבה">
 <p><strong>הסבר — החץ הלוגי: ערך אמת, הסקה וסיבה.</strong></p>
 <img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
@@ -3428,6 +3714,24 @@ window.Quarto = {
 </ul>
 <p>בכל גרירה <span class="math inline">\(A \to B\)</span>, התנאי <span class="math inline">\(A\)</span> מספיק ל־<span class="math inline">\(B\)</span>, והתנאי <span class="math inline">\(B\)</span> הכרחי ל־<span class="math inline">\(.A\)</span> אלה שני ניסוחים של <strong>אותו כיוון</strong> של גרירה. אפשר לקרוא אותו גם ״אם <span class="math inline">\(A\)</span> אז <span class="math inline">\(B\)</span>״, ״<span class="math inline">\(A\)</span> גורר את <span class="math inline">\(B\)</span>״ או ״<span class="math inline">\(B\)</span> נובע מ־<span class="math inline">\(A\)</span>״.</p>
 </div>
+<div id="check-definition-ch1-necessary-sufficient" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: תנאי מספיק ותנאי הכרחי">
+<p><strong>בדיקה עצמית — בדיקת הבנה: תנאי מספיק ותנאי הכרחי.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>אם הכלל הוא <span class="math inline">\(P\to Q\)</span>, האם P הוא תנאי מספיק ל־Q?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">לפי הכלל, ברגע ש־P מתקיים גם Q מתקיים.</div>
+</div>
+<p>אם הכלל הוא <span class="math inline">\(P\to Q\)</span>, האם מותר להסיק ממנו בלבד ש־Q מספיק ל־P?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">הטענה ש־Q מספיק ל־P היא הגרירה ההפוכה, והיא אינה נובעת מן הכלל הנתון.</div>
+</div>
+</div>
 </section>
 <section id="sec-converse" class="level3" data-number="1.7.2">
 <h3 data-number="1.7.2" class="anchored" data-anchor-id="sec-converse"><span class="header-section-number">1.7.2</span> היפוך וגרירה נגדית</h3>
@@ -3437,6 +3741,24 @@ window.Quarto = {
 <li><strong>ההיפוך</strong> שלה: <span class="math inline">\(.B \to A\)</span></li>
 <li><strong>הגרירה הנגדית</strong> שלה (קונטרה־פוזיציה): <span class="math inline">\(.\neg B \to \neg A\)</span></li>
 </ul>
+<div id="check-definition-ch1-converse" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: היפוך וגרירה נגדית">
+<p><strong>בדיקה עצמית — בדיקת הבנה: היפוך וגרירה נגדית.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>האם ההיפוך של <span class="math inline">\(P\to Q\)</span> הוא <span class="math inline">\(Q\to P\)</span>?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">מחליפים את מקומות ההנחה והמסקנה בלי לשלול אותן.</div>
+</div>
+<p>האם הגרירה הנגדית של <span class="math inline">\(P\to Q\)</span> היא <span class="math inline">\(\neg P\to\neg Q\)</span>?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">צריך גם להחליף מקומות: הגרירה הנגדית היא שלילת Q גוררת את שלילת P.</div>
+</div>
+</div>
 <p>נבדוק אם ההיפוך והגרירה הנגדית שקולים לגרירה המקורית.</p>
 <div id="box-game-converse" class="thmbox thmbox-game" title="הפוך על הפוך">
 <p><strong>משחק 1.7.8 — הפוך על הפוך.</strong></p>
@@ -3496,6 +3818,24 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
+<div id="check-definition-ch1-biconditional" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: אם ורק אם">
+<p><strong>בדיקה עצמית — בדיקת הבנה: אם ורק אם.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>נתון <span class="math inline">\(P=F\)</span> ו־<span class="math inline">\(Q=F\)</span>. האם <span class="math inline">\(P\leftrightarrow Q\)</span> אמת?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">לשני הפסוקים אותו ערך אמת, ולכן האמ״מ אמת.</div>
+</div>
+<p>האם <span class="math inline">\(P\leftrightarrow Q\)</span> דורש רק את הכיוון <span class="math inline">\(P\to Q\)</span>?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">נדרש גם הכיוון ההפוך, Q גורר P.</div>
+</div>
 </div>
 <div class="thmbox thmbox-explanation has-helper-art" title="שני סימנים דומים — שתי שאלות שונות">
 <p><strong>הסבר — שני סימנים דומים — שתי שאלות שונות.</strong></p>
@@ -3779,6 +4119,24 @@ window.Quarto = {
 <li>כותבים כל <strong>נתון</strong> בנפרד, בעזרת האותיות והקשרים המתאימים.</li>
 <li>כותבים בנפרד את <strong>המסקנה שרוצים להוכיח</strong>. היא המטרה שלנו, ולא נתון שמותר להניח.</li>
 </ol>
+</div>
+<div id="check-definition-ch1-formalization" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: הצרנה">
+<p><strong>בדיקה עצמית — בדיקת הבנה: הצרנה.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>נסמן P: ״החדר מואר״, Q: ״החלון פתוח״. האם <span class="math inline">\(P\land Q\)</span> מצרין ״החדר מואר והחלון פתוח״?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">האותיות מייצגות את שני המשפטים, והקשר ״וגם״ מתאים לחיבור ביניהם.</div>
+</div>
+<p>באותם סימונים, האם <span class="math inline">\(Q\to P\)</span> מצרין ״אם החדר מואר, החלון פתוח״?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">המשפט המבוקש הוא P גורר Q; בנוסחה המוצעת הכיוון הפוך.</div>
+</div>
 </div>
 <div id="box-exm-formalization" class="thmbox thmbox-example" title="מפרידים בין הנתונים למטרה">
 <p><strong>דוגמה 1.8.3 — מפרידים בין הנתונים למטרה.</strong></p>
@@ -4802,7 +5160,8 @@ window.Quarto = {
 </details>
 <details class="thmcollapse thmfoldable lecture-answer"><summary>כך נראית ההוכחה כשהיא כתובה ברצף</summary>
 <div class="lecture-answer foldable" title="כך נראית ההוכחה כשהיא כתובה ברצף">
-<p>אחרי שבדקנו כל מעבר בנפרד, נכתוב את ההוכחה כשרשרת אחת. כל שורה שקולה לקודמת, ולצדה מופיע החוק שמצדיק את המעבר:</p>
+<p>אחרי שבדקנו כל מעבר בנפרד, נכתוב את ההוכחה כשרשרת אחת.</p>
+<p>כל שורה שקולה לקודמת, ולצדה מופיע החוק שמצדיק את המעבר:</p>
 <p><strong>נראה ש־<span class="math inline">\(\neg(A\to B)\equiv A\land\neg B\)</span>.</strong></p>
 <div class="proof-chain proof-model" aria-label="הוכחה מלאה לשלילת גרירה">
 <div class="proof-chain-line"><span class="proof-chain-sign"></span><span class="proof-formula">\(\neg(A\to B)\)</span><span class="proof-chain-reason" dir="rtl">נקודת המוצא</span></div>
@@ -4810,7 +5169,8 @@ window.Quarto = {
 <div class="proof-chain-line"><span class="proof-chain-sign">≡</span><span class="proof-formula">\(\neg\neg A\land\neg B\)</span><span class="proof-chain-reason" dir="rtl">דה מורגן</span></div>
 <div class="proof-chain-line"><span class="proof-chain-sign">≡</span><span class="proof-formula">\(A\land\neg B\)</span><span class="proof-chain-reason" dir="rtl">שלילה כפולה</span></div>
 </div>
-<p><strong>אין צורך לנחש מה עשינו בין השורות:</strong> כל שינוי מלווה בנימוק. אפשר גם לקרוא את השרשרת מהסוף להתחלה, משום שכל מעבר הוא שקילות.</p>
+<p><strong>אין צורך לנחש מה עשינו בין השורות:</strong> כל שינוי מלווה בנימוק.</p>
+<p>אפשר גם לקרוא את השרשרת מהסוף להתחלה, משום שכל מעבר הוא שקילות.</p>
 </div>
 </details>
 <details class="thmcollapse thmfoldable lecture-answer"><summary>הצגת הפירוש במילים</summary>
@@ -4840,6 +5200,24 @@ window.Quarto = {
 <p><strong>הגדרה 1.8.6 — טיעון ותקפות.</strong></p>
 <p><span class="term"><strong>טיעון</strong></span> מורכב מ<strong>הנחות</strong> ומ<strong>מסקנה</strong> שמציעים להסיק מהן.</p>
 <p>הטיעון <span class="term"><strong>תקף</strong></span> אם בכל מצב שבו <strong>כל ההנחות אמת</strong>, גם המסקנה אמת. כדי להראות שטיעון אינו תקף, מספיק למצוא מצב שבו כל ההנחות אמת והמסקנה שקר.</p>
+</div>
+<div id="check-definition-ch1-validity" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: תקפות של טיעון">
+<p><strong>בדיקה עצמית — בדיקת הבנה: תקפות של טיעון.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>הנחות הטיעון הן P וגם <span class="math inline">\(P\to Q\)</span>, ומסקנתו Q. האם הטיעון תקף?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">אם שתי ההנחות אמת, P אמת והגרירה אמת. לכן Q חייב להיות אמת.</div>
+</div>
+<p>בשורה מסוימת אחת ההנחות שקרית והמסקנה שקרית. האם השורה הזאת לבדה מפריכה תקפות?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">כדי להפריך תקפות צריך שכל ההנחות יהיו אמת באותה שורה.</div>
+</div>
 </div>
 <p><strong>איך זה קשור להוכחה?</strong> טיעון תקף מצדיק מעבר מנתונים למסקנה. הוא יכול לשמש צעד בהוכחה: ההנחות של הצעד הן נתונים או טענות שכבר הוכחנו, והמסקנה היא השורה החדשה. בהוכחה ארוכה מצרפים כמה צעדים כאלה; אפשר גם לבחון את הטיעון הכולל, מכל נתוני השאלה אל המסקנה הסופית.</p>
 <div class="thmbox thmbox-example" title="בודקים טיעון: הגשם והכביש">
@@ -4924,6 +5302,24 @@ window.Quarto = {
 <li>בשורות שבהן כל ההנחות אמת, מחשבים את <span class="math inline">\(Q\)</span>. אם בכולן מתקבל <span class="math inline">\(T\)</span>, הטיעון תקף. אם באחת מהשורות האלה מתקבל <span class="math inline">\(Q=F\)</span>, זו <span class="term"><strong>דוגמה נגדית</strong></span>, והטיעון אינו תקף.</li>
 </ol>
 </div>
+<div id="check-definition-ch1-counterexample" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: דוגמה נגדית לתקפות">
+<p><strong>בדיקה עצמית — בדיקת הבנה: דוגמה נגדית לתקפות.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>הנחות: <span class="math inline">\(P\to Q\)</span> ו־Q; מסקנה: P. האם <span class="math inline">\(P=F,Q=T\)</span> היא דוגמה נגדית?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">הגרירה אמת וגם Q אמת, ואילו המסקנה P שקר.</div>
+</div>
+<p>הנחות: <span class="math inline">\(P\to Q\)</span> ו־Q; מסקנה: P. האם <span class="math inline">\(P=F,Q=F\)</span> היא דוגמה נגדית?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">ההנחה Q שקרית בהצבה הזאת. לא כל ההנחות מתקיימות.</div>
+</div>
+</div>
 <p>נכתוב את הדרישה ״אם כל ההנחות אמת, אז המסקנה אמת״ כפסוק אחד:</p>
 <p><span class="math display">\[(P_1\land\dots\land P_n)\to Q.\]</span></p>
 <p><strong>הסיבה לדילוג על השורות האחרות:</strong> אם אפילו אחת ההנחות שקרית, אז <span class="math inline">\(P_1\land\dots\land P_n\)</span> שקר. הגרירה כולה אמת אוטומטית, בלי לחשב את <span class="math inline">\(Q\)</span>: גם <span class="math inline">\(F\to T\)</span> וגם <span class="math inline">\(F\to F\)</span> הם אמת. רק כאשר כל ההנחות אמת צריך לוודא שגם המסקנה אמת.</p>
@@ -4957,8 +5353,10 @@ window.Quarto = {
 <p>נחזור ל<a href="#box-exm-formalization">דוגמת הבקשה וההודעה</a>. ההצרנה כבר מוכנה; כלל השלילה מאפשר להשלים את ההוכחה.</p>
 <details class="thmcollapse thmfoldable lecture-answer"><summary>מן ההצרנה להוכחה</summary>
 <div class="lecture-answer foldable" title="מן ההצרנה להוכחה">
-<p><strong>נראה שהבקשה לא אושרה.</strong> נתון <span class="math inline">\(A\to B\)</span>, ונתון <span class="math inline">\(\neg B\)</span>. לפי כלל השלילה מסיקים <span class="math inline">\(\neg A\)</span>, כלומר הבקשה לא אושרה.</p>
-<p>במילים: אילו הבקשה אושרה, לפי הנתון הייתה נשלחת הודעה. לא נשלחה הודעה, ולכן הבקשה לא אושרה.</p>
+<p><strong>נראה שהבקשה לא אושרה.</strong> נתון <span class="math inline">\(A\to B\)</span>, ונתון <span class="math inline">\(\neg B\)</span>.</p>
+<p>לפי כלל השלילה מסיקים <span class="math inline">\(\neg A\)</span>, כלומר הבקשה לא אושרה.</p>
+<p>במילים: אילו הבקשה אושרה, לפי הנתון הייתה נשלחת הודעה.</p>
+<p>לא נשלחה הודעה, ולכן הבקשה לא אושרה.</p>
 </div>
 </details>
 </section>
@@ -5022,6 +5420,24 @@ window.Quarto = {
 <p><strong>משחק 1.8.10 — הבלש של הקפטריה.</strong></p>
 <iframe class="widget-frame" src="games/detective/index.html?levels=mp,mt,hs,judge,chain,culprit&amp;embed=1" loading="lazy" title="משחק: הבלש של הקפטריה"></iframe>
 </div>
+<div id="check-definition-ch1-inference" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: כלל היסק והוכחה ישירה">
+<p><strong>בדיקה עצמית — בדיקת הבנה: כלל היסק והוכחה ישירה.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>נתונים P וגם <span class="math inline">\(P\to Q\)</span>. האם מותר להוסיף את Q כצעד בהוכחה לפי כלל הניתוק?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">אלה בדיוק שתי ההנחות של כלל הניתוק.</div>
+</div>
+<p>המטרה היא להוכיח Q, ואין נתון שמצדיק אותו עדיין. האם מותר לרשום Q כנתון רק משום שזו המטרה?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">המסקנה המבוקשת אינה נתון. יש להגיע אליה באמצעות צעדים מוצדקים.</div>
+</div>
+</div>
 </section>
 </section>
 <section id="sec-proof-methods" class="level3" data-number="1.8.4">
@@ -5034,6 +5450,24 @@ window.Quarto = {
 <img class="helper-box-art" src="images/box-helpers/method.svg" alt="" aria-hidden="true" width="56" height="56">
 <p>כדי להוכיח טענה, מניחים <strong>באופן זמני שהיא שקרית</strong> — כלומר, מניחים את שלילתה. אם מן ההנחה הזאת ומהנתונים מגיעים לסתירה, ההנחה הזמנית אינה יכולה להתקיים, ולכן הטענה המבוקשת נכונה.</p>
 <p><strong>סתירה</strong> מתקבלת, למשל, כשמסיקים גם פסוק וגם את שלילתו. צריך לציין אילו שתי טענות סותרות זו את זו.</p>
+</div>
+<div id="check-definition-ch1-contradiction-proof" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: הוכחה בדרך השלילה">
+<p><strong>בדיקה עצמית — בדיקת הבנה: הוכחה בדרך השלילה.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>כדי להוכיח P בדרך השלילה, האם ההנחה הזמנית היא <span class="math inline">\(\neg P\)</span>?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">מניחים את שלילת הטענה שמבקשים להוכיח.</div>
+</div>
+<p>תחת ההנחה הזמנית <span class="math inline">\(\neg P\)</span> התקבלו R וגם <span class="math inline">\(\neg R\)</span>. האם מותר להמשיך להשתמש ב־<span class="math inline">\(\neg P\)</span> כנתון אחרי שסגרנו אותה?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">הסתירה מאפשרת לדחות את ההנחה הזמנית ולהסיק P; אין לשמור את ההנחה שנדחתה כעובדה.</div>
+</div>
 </div>
 <div id="box-exm-proof-fan" class="thmbox thmbox-example" title="המאוורר והנורית">
 <p><strong>דוגמה 1.8.12 — המאוורר והנורית.</strong></p>
@@ -5062,7 +5496,8 @@ window.Quarto = {
 <li>אבל נתון <span class="math inline">\(\neg B\)</span>. קיבלנו גם <span class="math inline">\(B\)</span> וגם <span class="math inline">\(\neg B\)</span> — סתירה.</li>
 <li>לכן ההנחה הזמנית <span class="math inline">\(A\)</span> אינה יכולה להתקיים, ומתקבל <span class="math inline">\(\neg A\)</span>: המאוורר אינו פועל. מש״ל.</li>
 </ol>
-<p>אפשר לפתור את התרגיל גם בצעד אחד בעזרת כלל השלילה. כאן פירטנו את הסתירה שמצדיקה את המסקנה.</p>
+<p>אפשר לפתור את התרגיל גם בצעד אחד בעזרת כלל השלילה.</p>
+<p>כאן פירטנו את הסתירה שמצדיקה את המסקנה.</p>
 </div>
 </details>
 </div>
@@ -5085,6 +5520,24 @@ window.Quarto = {
 <img class="helper-box-art" src="images/box-helpers/method.svg" alt="" aria-hidden="true" width="56" height="56">
 <p>מחלקים את האפשרויות למקרים שמכסים את כולן, ומוכיחים את <strong>אותה מסקנה בכל מקרה</strong>. מכיוון שאחד המקרים חייב להתקיים, המסקנה נכונה.</p>
 <p>למשל, אפשר לחלק לשני המקרים <span class="math inline">\(A\)</span> ו־<span class="math inline">\(\neg A\)</span>. לא צריך לדעת איזה מהם מתקיים בפועל.</p>
+</div>
+<div id="check-definition-ch1-cases-proof" class="thmbox thmbox-self-check has-helper-art" title="בדיקת הבנה: הוכחה לפי מקרים">
+<p><strong>בדיקה עצמית — בדיקת הבנה: הוכחה לפי מקרים.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>הוכחנו C במקרה P וגם במקרה <span class="math inline">\(\neg P\)</span>. האם אפשר להסיק C בלי לדעת איזה מקרה מתקיים?</p>
+<div class="tf-quiz" data-correct="true">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">P ושלילתו מכסים את כל האפשרויות, ובשניהם הוכחה אותה מסקנה.</div>
+</div>
+<p>ידוע <span class="math inline">\(P\lor Q\)</span>. הוכחנו C רק במקרה P. האם אפשר כבר להסיק C?</p>
+<div class="tf-quiz" data-correct="false">
+<button class="tf-opt" data-val="true">כן</button>
+<button class="tf-opt" data-val="false">לא</button>
+<div class="tf-feedback"></div>
+<div class="tf-why">ייתכן ש־Q מתקיים ו־P אינו מתקיים. צריך להוכיח C גם במקרה Q.</div>
+</div>
 </div>
 <div id="box-exm-proof-training" class="thmbox thmbox-example" title="האימון מתקיים בכל מזג אוויר">
 <p><strong>דוגמה 1.8.14 — האימון מתקיים בכל מזג אוויר.</strong></p>
@@ -5112,7 +5565,8 @@ window.Quarto = {
 <li><strong>מקרה שני: <span class="math inline">\(\neg A\)</span> אמת.</strong> מן הנתון <span class="math inline">\(\neg A\to B\)</span> ומן ההנחה של מקרה זה נסיק <span class="math inline">\(B\)</span>, לפי כלל הניתוק.</li>
 <li>שני המקרים מכסים את כל האפשרויות, ובשניהם קיבלנו <span class="math inline">\(B\)</span>. לכן האימון מתקיים. מש״ל.</li>
 </ol>
-<p>לא הנחנו שיורד גשם וגם שלא יורד גשם. בדקנו כל מקרה בנפרד.</p>
+<p>לא הנחנו שיורד גשם וגם שלא יורד גשם.</p>
+<p>בדקנו כל מקרה בנפרד.</p>
 </div>
 </details>
 </div>

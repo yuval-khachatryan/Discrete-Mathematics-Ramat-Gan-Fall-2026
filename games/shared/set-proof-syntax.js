@@ -49,14 +49,15 @@ export function parseStatement(src,{preserveDirection=false}={}){
       take();let variable=take();
       if(variable==='('){const a=take();if(take()!==',')throw Error('בזוג סדור מפרידים בין שני השמות בפסיק.');const b=take();if(take()!==')')throw Error('חסר סוגר בזוג הסדור.');variable=`(${a},${b})`;}
       const binder=parseBinder(variable||'');
-      if(take()!=='∈')throw Error('ציינו את התחום: למשל ∀x ∈ A (x ∈ B).');
-      const domain=setExpr();if(peek()===':')take();
+      const domain=peek()==='∈'?(take(),setExpr()):node('ambient');if(peek()===':')take();
       return node('forall',binder,domain,iff());
     }
     if(peek()==='¬'){take();return node('not',atom());}
     if(['T','F'].includes(peek())&&!['∈','∉','⊆','⊈','⊇','⊉','=','≠'].includes(tokens[i+1]))return node(take()==='T'?'true':'false');
-    const start=i;let lhs;
-    try{lhs=setExpr();}catch{ i=start; }
+    const start=i,startDepth=depth;let lhs;
+    // A parenthesized proposition is first tried as a set term. Backtracking
+    // must restore its nesting counter as well as its token position.
+    try{lhs=setExpr();}catch{ i=start;depth=startDepth; }
     if(lhs&&['∈','∉','⊆','⊈','⊇','⊉','=','≠'].includes(peek())){
       const op=take(),rhs=setExpr();
       if(['⊇','⊉'].includes(op)){
@@ -81,7 +82,8 @@ export function show(n){
   if(typeof n==='string')n=parseStatement(n);
   if(n.type==='name')return n.name;
   if(n.type==='pair')return `(${n.args.map(show).join(', ')})`;
-  if(n.type==='forall')return `∀${show(n.args[0])} ∈ ${show(n.args[1])} (${show(n.args[2])})`;
+  if(n.type==='forall')return `∀${show(n.args[0])}${n.args[1].type==='ambient'?'':' ∈ '+show(n.args[1])} (${show(n.args[2])})`;
+  if(n.type==='ambient')return 'תחום הדיון';
   if(n.type==='empty')return '∅';if(n.type==='true')return 'T';if(n.type==='false')return 'F';
   if(n.type==='power')return `P(${show(n.args[0])})`;
   if(n.type==='singleton')return `{${show(n.args[0])}}`;
@@ -99,7 +101,7 @@ export const showWritten=s=>show(parseStatement(s,{preserveDirection:true}));
 const wrapSet=n=>['intersection','union','difference','symmetric','product'].includes(n.type)?`(${show(n)})`:show(n);
 export function names(n){return n.type==='name'?[n.name]:(n.args||[]).flatMap(names);}
 export function validateTypes(n,config){
-  const sets=new Set(config.sets||['A','B','C','U']),objects=new Set(config.objects||['x']);
+  const sets=new Set([...(config.sets||['A','B','C','U']),...(config.setVariables||[])]),objects=new Set(config.objects||['x']);
   const set=t=>{
     if(t.type==='name'){if(!sets.has(t.name))throw Error(`⁦${t.name}⁩ אינו שם קבוצה בתרגיל. השתמשו בשמות הנתונים.`);return;}
     if(t.type==='empty')return;
@@ -109,7 +111,7 @@ export function validateTypes(n,config){
     t.args.forEach(set);
   };
   const object=t=>{if(t.type==='name'&&objects.has(t.name))return;if(t.type==='pair'){t.args.forEach(object);return;}set(t);};
-  const formula=t=>{if(t.type==='forall'){set(t.args[1]);const added=boundNames(t.args[0]).filter(name=>!objects.has(name));added.forEach(name=>objects.add(name));formula(t.args[2]);added.forEach(name=>objects.delete(name));}else if(t.type==='member'){object(t.args[0]);set(t.args[1]);}else if(['subset','equal'].includes(t.type))t.args.forEach(set);else if(['and','or','imp','iff','not'].includes(t.type))t.args.forEach(formula);else if(!['true','false'].includes(t.type))throw Error('נדרשת טענה ולא קבוצה.');};
+  const formula=t=>{if(t.type==='forall'){if(t.args[1].type!=='ambient')set(t.args[1]);const added=boundNames(t.args[0]).filter(name=>!objects.has(name)),setAdded=t.args[1].type==='power'?boundNames(t.args[0]).filter(name=>!sets.has(name)):[];added.forEach(name=>objects.add(name));setAdded.forEach(name=>sets.add(name));formula(t.args[2]);added.forEach(name=>objects.delete(name));setAdded.forEach(name=>sets.delete(name));}else if(t.type==='member'){object(t.args[0]);set(t.args[1]);}else if(t.type==='subset')t.args.forEach(set);else if(t.type==='equal')t.args.forEach(object);else if(['and','or','imp','iff','not'].includes(t.type))t.args.forEach(formula);else if(!['true','false'].includes(t.type))throw Error('נדרשת טענה ולא קבוצה.');};
   formula(n);return n;
 }
 export function mapTree(n,f){const rebuilt=n.args?{...n,args:n.args.map(a=>mapTree(a,f))}:n;return f(rebuilt);}
@@ -147,6 +149,7 @@ function alpha(n,bindings=new Map(),depth=0){
   return n.args?{...n,args:n.args.map(a=>alpha(a,bindings,depth))}:n;
 }
 export const equivalentShape=(a,b)=>same(canonical(alpha(a)),canonical(alpha(b)));
+export const equivalentBindingShape=(a,b)=>same(alpha(a),alpha(b));
 export function freeNames(n,bound=new Set()){
   if(n.type==='name')return bound.has(n.name)?[]:[n.name];
   if(n.type==='forall')return [...freeNames(n.args[1],bound),...freeNames(n.args[2],new Set([...bound,...boundNames(n.args[0])]))];

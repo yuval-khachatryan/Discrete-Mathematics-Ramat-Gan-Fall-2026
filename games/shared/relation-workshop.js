@@ -1,6 +1,6 @@
 import {parseObject,key,display,checkSetAnswer,readable} from './sets.js';
 import {attachSetAnswerInput} from './set-answer-input.js';
-import {answerPanel,answerReveal} from './answer-panel.js';
+import {answerPanel,answerReveal,fillAnswer} from './answer-panel.js';
 
 const pairKey=([a,b])=>JSON.stringify([a,b]);
 const labels={reflexive:'רפלקסיבי',symmetric:'סימטרי',transitive:'טרנזיטיבי',antisymmetric:'אנטי־סימטרי',identity:'יחס הזהות',equivalence:'יחס שקילות','partial-order':'יחס סדר חלקי'};
@@ -79,7 +79,7 @@ export function initRelationAnswer(box){
  const field=el('input',{class:'bk-input',dir:'ltr',type:'text','aria-label':box.dataset.prompt||'תשובה',maxlength:'1500'}),feedback=el('p',{'aria-live':'polite'});
  const form=el('form');const check=()=>say(feedback,checkRelationAnswer(box.dataset.answerKind,field.value,box.dataset.answer));
  form.addEventListener('submit',e=>{e.preventDefault();check();});
- form.append(field,button('בדיקה',check),button('איפוס',()=>{field.value='';feedback.textContent='';}),feedback,answerReveal(readable(box.dataset.answer)));
+ form.append(field,button('בדיקה',check),button('איפוס',()=>{field.value='';feedback.textContent='';}),feedback,answerReveal(readable(box.dataset.answer),()=>fillAnswer(field,box.dataset.answer)));
  field.addEventListener('input',()=>{feedback.textContent='';});box.append(answerPanel(form));attachSetAnswerInput(field);
 }
 export function initRelationProof(box){
@@ -128,6 +128,7 @@ function graphMarkup(left,right,pairs,{id,selected,hasse=false,levels=null,bipar
 export function initRelationBuilder(box,{onChange=()=>{}}={}){
  if(box.dataset.ready)return;box.dataset.ready='true';
  const hasse=box.classList.contains('hasse-builder'),explorer=box.classList.contains('relation-explorer'),bipartite=!!box.dataset.left;
+ const view=box.dataset.view||'both',rosterMode=box.dataset.rosterDisplay||'always';let showRoster=rosterMode==='always';
  const left=(box.dataset.left??box.dataset.universe??'').split(',').map(s=>s.trim()).filter(Boolean),right=bipartite?box.dataset.right.split(',').map(s=>s.trim()).filter(Boolean):left;
  const required=readPairs(box.dataset.required||'{}'),forbidden=readPairs(box.dataset.forbidden||'{}');
  const levels=hasse?box.dataset.levels.split(';').map(s=>s.split(',').map(x=>x.trim())):null;
@@ -139,10 +140,12 @@ export function initRelationBuilder(box,{onChange=()=>{}}={}){
  const board=el('div',{class:'relation-workshop-board'}),current=el('p',{dir:'ltr',class:'relation-current'}),feedback=el('p',{'aria-live':'polite'}),instruction=el('p',{'aria-live':'polite'}),matrix=el('div',{class:'relation-matrix'});
  const level=a=>levels.findIndex(row=>row.includes(a));
  function toggle(a,b){
+  if(rosterMode==='check')showRoster=false;
   feedback.textContent='';if(hasse&&level(a)>=level(b)){say(feedback,{ok:false,message:'בחרו תחילה את האיבר התחתון ואחר כך איבר גבוה ממנו. בדיאגרמת הסה אין לולאות.'});return;}
   const k=pairKey([a,b]);if(pairs.some(p=>pairKey(p)===k))pairs=pairs.filter(p=>pairKey(p)!==k);else pairs.push([a,b]);selected=null;draw();onChange(pairs.map(p=>[...p]));
  }
  function draw(){
+  current.hidden=rosterMode==='never'||!showRoster;
   board.innerHTML=graphMarkup(left,right,pairs,{id,selected,hasse,levels,bipartite});
   current.replaceChildren((hasse?'E':box.dataset.relationName||'R')+' = ');
   if(!pairs.length)current.append('∅');
@@ -151,7 +154,7 @@ export function initRelationBuilder(box,{onChange=()=>{}}={}){
    pairs.forEach(([a,b],i)=>{if(i)current.append(', ');current.append('(',el('bdi',{dir:'auto',text:a}),', ',el('bdi',{dir:'auto',text:b}),')');});
    current.append('}');
   }
-  instruction.textContent=selected===null?(hasse?'בחרו איבר תחתון ואחריו איבר גבוה ממנו כדי להוסיף או להסיר קטע.':'בחרו תחילה את הרכיב הראשון ואחריו את הרכיב השני. בחירה נוספת באותו זוג מסירה אותו.'):readable('נבחר הרכיב הראשון. בחרו כעת את הרכיב השני.');
+  instruction.textContent=view==='table'?'לחצו על תא כדי להחליף בין 0 ל־1. סמנו 1 בדיוק לזוגות ששייכים ליחס.':selected===null?(hasse?'בחרו איבר תחתון ואחריו איבר גבוה ממנו כדי להוסיף או להסיר קטע.':'בחרו תחילה את הרכיב הראשון ואחריו את הרכיב השני. בחירה נוספת באותו זוג מסירה אותו.'):readable('נבחר הרכיב הראשון. בחרו כעת את הרכיב השני.');
   if(hasse)return;
   const corner=bipartite?el('span',{class:'relation-corner',role:'img','aria-label':'שורות: A; עמודות: B'},[el('span',{class:'relation-corner-row','aria-hidden':'true',text:'A'}),el('span',{class:'relation-corner-column','aria-hidden':'true',text:'B'})]):el('span',{class:'relation-corner-single',role:'img','aria-label':'שורות ועמודות: A'},[el('span',{'aria-hidden':'true',text:'A'})]);
   const axes=el('th',{},[corner]);
@@ -165,9 +168,14 @@ export function initRelationBuilder(box,{onChange=()=>{}}={}){
  }
  board.addEventListener('click',e=>{const n=e.target.closest('[data-node]');if(n)choose(n.dataset.node);});board.addEventListener('keydown',e=>{const n=e.target.closest('[data-node]');if(n&&['Enter',' '].includes(e.key)){e.preventDefault();choose(n.dataset.node);}});
  const controls=el('div',{class:'bk-bar'});
- if(!explorer)controls.append(button('בדיקה',()=>say(feedback,checkRelationConstruction(left,pairs,{properties:(box.dataset.property||'').split(',').filter(Boolean),required,forbidden,target,right}))));
- function reset(){pairs=readPairs(box.dataset.initial||'{}');selected=null;feedback.textContent='';draw();onChange(pairs.map(p=>[...p]));}
+ if(!explorer)controls.append(button('בדיקה',()=>{showRoster=true;draw();say(feedback,checkRelationConstruction(left,pairs,{properties:(box.dataset.property||'').split(',').filter(Boolean),required,forbidden,target,right}));}));
+ let solution;
+ function reset(){pairs=readPairs(box.dataset.initial||'{}');selected=null;showRoster=rosterMode==='always';if(solution)solution.open=false;feedback.textContent='';draw();onChange(pairs.map(p=>[...p]));}
  controls.append(button('איפוס',reset));
- box.append(instruction,board,current);if(!hasse)box.append(el('p',{text:'השורות מציינות את הרכיב הראשון; העמודות מציינות את הרכיב השני. אפשר לשנות זוג גם בלחיצה על התא שלו.'}),matrix);box.append(controls,feedback);draw();
+ box.append(instruction);if(view!=='table')box.append(board);box.append(current);
+ if(!hasse&&view!=='graph')box.append(el('p',{text:'השורות מציינות את הרכיב הראשון; העמודות מציינות את הרכיב השני. אפשר לשנות זוג בלחיצה על התא שלו.'}),matrix);
+ box.append(controls,feedback);
+ if(target){solution=answerReveal('הפתרון מוצג בתרשים או בטבלה. אפשר לשנות אותו ולבדוק שוב.',()=>{pairs=target.map(p=>[...p]);selected=null;showRoster=true;feedback.textContent='';draw();onChange(pairs.map(p=>[...p]));});box.append(solution);}
+ draw();
  return {getPairs:()=>pairs.map(p=>[...p]),reset};
 }

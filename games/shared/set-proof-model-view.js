@@ -2,6 +2,7 @@ import {setProofRuleView,proofStepNarrative} from './set-proof-rule-view.js';
 import {getSetProofVariants} from './set-proof-models.js';
 import {checkSetProof} from './set-proof-checker.js';
 import {show,showWritten} from './set-proof-syntax.js';
+import {expandSetProofModel} from './set-proof-model-expand.js';
 
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
 const math=text=>{const n=el('span','set-proof-formula',text);n.dir='ltr';return n;};
@@ -26,8 +27,9 @@ export function createSetModelView(id,exercise){
       buttons.forEach((button,key)=>button.setAttribute('aria-pressed',String(key===solution.key)));
       const equivalence=solution.method==='equivalence',parts=equivalence?exercise.equivalence:exercise.parts;
       body.append(el('h5','set-model-method',solution.title));
-      parts.forEach((config,i)=>{
-        const result=checkSetProof(config,solution.models[i]);
+      parts.forEach((authoredConfig,i)=>{
+        const {config,steps}=expandSetProofModel(authoredConfig,solution.models[i]);
+        const result=checkSetProof(config,steps);
         if(!result.ok||!result.reached)throw Error(`Invalid model solution: ${id}/${solution.key}/${i}: ${result.error?.message||'target not reached'}`);
         const section=el('section','set-model-part');
         if(parts.length>1)section.append(el('h5','',config.title||`חלק ${i+1}`));

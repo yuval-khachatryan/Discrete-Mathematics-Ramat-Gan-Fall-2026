@@ -1,4 +1,4 @@
-import {answerPanel,answerReveal} from './answer-panel.js';
+import {answerPanel,answerReveal,fillAnswer} from './answer-panel.js';
 import {readable} from './sets.js';
 export const EVIDENCE_TASKS={
   witness:{domain:[2,6,11,14],accept:n=>n>10,hint:'בחרו מספר מתוך התחום שגדול מ־10.',failure:'המספר שייך לתחום, אבל אינו גדול מ־10.',success:n=>`${n} הוא עד: הוא שייך לתחום וגדול מ־10, ולכן מצדיק את טענת הקיום.`},
@@ -23,5 +23,5 @@ export function initQuantifierEvidence(box){
  const button=(text,fn)=>{const b=el('button',text);b.type='button';b.className='bk-btn';b.addEventListener('click',fn);return b;};
  const check=()=>{const r=checkQuantifierEvidence(input.value,kind);input.setAttribute('aria-invalid',String(!r.ok));feedback.textContent=readable(r.message);feedback.className='bk-msg '+(r.ok?'bk-good':'bk-bad');};
  form.addEventListener('submit',e=>{e.preventDefault();check();});input.addEventListener('input',clear);
- form.append(label,button('בדיקה',check),button('רמז',()=>{feedback.textContent=q.hint;feedback.className='bk-msg';}),button('איפוס',()=>{input.value='';clear();}),feedback,answerReveal(readable(q.success(q.domain.find(q.accept)))));box.append(answerPanel(form));
+ form.append(label,button('בדיקה',check),button('רמז',()=>{feedback.textContent=q.hint;feedback.className='bk-msg';}),button('איפוס',()=>{input.value='';clear();}),feedback,answerReveal(readable(q.success(q.domain.find(q.accept))),()=>fillAnswer(input,q.domain.find(q.accept))));box.append(answerPanel(form));
 }

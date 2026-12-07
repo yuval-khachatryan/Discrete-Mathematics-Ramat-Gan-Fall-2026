@@ -1,6 +1,7 @@
-import {node,parseStatement,show,same,neg,unfold,canonical,equivalentShape as eq,propStrings,validateTypes,mapTree,freeNames,substituteBinder,parseBinder,boundNames,isPairDomain,expandSubset,showWritten} from './set-proof-syntax.js';
+import {node,parseStatement,show,same,neg,unfold,canonical,equivalentShape as eq,equivalentBindingShape,propStrings,validateTypes,mapTree,freeNames,substituteBinder,parseBinder,boundNames,isPairDomain,expandSubset,showWritten} from './set-proof-syntax.js';
 import {checkStep as checkRewrite,RULES,replacementSuggestions} from './proof-rules.js';
 import {deductionCandidates} from './deduction-hints.js';
+const shapeEqual=eq;
 
 export const SET_RULE_CATEGORIES=[
   {id:'definitions',label:'הגדרות בקבוצות'},
@@ -11,17 +12,22 @@ export const SET_RULE_CATEGORIES=[
   {id:'methods',label:'הנחות, מקרים וסתירה'},
 ];
 export function setRuleCategory(id){
-  if(['subset-definition','intersection','union','difference','complement','empty','power','symmetric','product'].includes(id))return 'definitions';
+  if(['equality-definition','restricted-forall','subset-definition','intersection','union','difference','complement','empty','power','symmetric','product'].includes(id))return 'definitions';
   if(id.startsWith('set-')||['subset-use','subset-negative','equal-use','subset-chain','double-inclusion','universe-member'].includes(id))return 'sets';
   if(id==='goal-chain'||id.startsWith('eq:'))return 'equivalence';
   if(id==='forall-use')return 'quantifiers';
-  if(['open-forall','close-forall','assume','conditional','raa','case-close','cases'].includes(id))return 'methods';
+  if(['choose-goal','close-goal','open-implication','open-forall','close-forall','assume','conditional','raa','case-close','cases'].includes(id))return 'methods';
   if(['and-out','and-in','or-in','or-out','mp','mt','hs','iff-use','false'].includes(id))return 'inference';
   throw Error('Uncategorized set proof rule: '+id);
 }
 
 export const SET_PROOF_RULES=[
   ['goal-chain','הניסוחים השקולים שכבר נבדקו למטרה',1,1],
+  ['equality-definition','שוויון קבוצות — אותם איברים, או שתי הכלות',1,1],
+  ['restricted-forall','כמת מוגבל — תנאי שייכות בגרירה',1,1],
+  ['open-implication','פתיחת מטרת גרירה — מניחים את התנאי ומוכיחים את המסקנה',0,0],
+  ['choose-goal','בחירת חלק של מטרת וגם',0,0],
+  ['close-goal','סיום הוכחת חלק של המטרה',1,1],
   ['open-forall','הנחה — יהי',0,0],
   ['close-forall','סגירת הנחה — הכללה לכל איברי התחום',2,2],
   ['subset-definition','הגדרת ההכלה — X⊆Y ⇔ ∀x∈X (x∈Y)',1,1],
@@ -37,7 +43,7 @@ export const SET_PROOF_RULES=[
   ['product','הגדרת המכפלה הקרטזית — (a,b) ∈ A×B ⇔ a ∈ A וגם b ∈ B',1,2],
   ['subset-use','שימוש בהכלה — x ∈ X ו־X ⊆ Y נותנים x ∈ Y',2,2],
   ['subset-negative','שימוש בהכלה ובגרירה נגדית — x ∉ Y נותן x ∉ X',2,2],
-  ['equal-use','שימוש בשוויון — החלפת קבוצה בקבוצה שווה',2,2],
+  ['equal-use','שימוש בשוויון — החלפת ביטוי בביטוי שווה',2,2],
   ['subset-chain','שרשרת הכלות — X ⊆ Y ו־Y ⊆ Z נותנות X ⊆ Z',2,2],
   ['double-inclusion','שתי הכלות — X ⊆ Y ו־X ⊇ Y נותנות X = Y',2,2],
   ['and-out','הוצאת חלק מ״וגם״ — P₁ ∧ P₂ נותן P₁',1,1],
@@ -59,12 +65,33 @@ export const SET_PROOF_RULES=[
   ['set-distribute','פילוג בקבוצות — חיתוך על איחוד, או איחוד על חיתוך',1,1],
   ['set-demorgan','דה מורגן בקבוצות — משלים של איחוד או חיתוך',1,1],
   ['set-empty','קבוצה ריקה — חוקי האיחוד, החיתוך וההפרש עם עצמה',1,1],
-  ['set-double-complement','משלים פעמיים — בתוך אותו עולם U',1,1],
+  ['set-double-complement','משלים פעמיים — באותו תחום דיון',1,1],
   ...RULES.map(r=>['eq:'+r.id,r.name+' — '+r.pairs.map(pair=>pair.map(s=>formatLogic(parseLogic(s)).replace(/\bA\b/g,'P₁').replace(/\bB\b/g,'P₂').replace(/\bC\b/g,'P₃')).join(' ≡ ')).join('; '),1,1]),
 ].map(([id,label,min,max])=>({id,label,min,max}));
 export const ruleById=id=>SET_PROOF_RULES.find(r=>r.id===id);
-export const BASIC_RULES=['open-forall','close-forall','subset-definition','forall-use','subset-use','subset-negative','equal-use','subset-chain','double-inclusion','and-out','and-in','or-in','or-out','mp','mt','hs','iff-use','assume','false','conditional','raa','case-close','cases',...RULES.map(r=>'eq:'+r.id)];
+export const BASIC_RULES=['choose-goal','close-goal','open-implication','equality-definition','restricted-forall','open-forall','close-forall','subset-definition','forall-use','subset-use','subset-negative','equal-use','subset-chain','double-inclusion','and-out','and-in','or-in','or-out','mp','mt','hs','iff-use','assume','false','conditional','raa','case-close','cases',...RULES.map(r=>'eq:'+r.id)];
 const definitions=['intersection','union','difference','complement','empty','power','symmetric','product'];
+function equalityExpansionMatches(a,b,config){
+ if(a.type!=='equal')return false;
+ try{validateTypes(node('subset',...a.args),config);}catch{return false;}
+ const [left,right]=a.args;
+ if(eq(b,node('and',node('subset',left,right),node('subset',right,left))))return true;
+ if(b.type!=='forall'||b.args[1].type!=='ambient')return false;
+ const binder=b.args[0];
+ if(binder.type!=='name'||boundNames(binder).some(n=>freeNames(a).includes(n)))return false;
+ return eq(b.args[2],node('iff',node('member',binder,left),node('member',binder,right)));
+}
+function restrictedExpansionMatches(a,b){
+ if(a.type!=='forall'||a.args[1].type==='ambient'||b.type!=='forall'||b.args[1].type!=='ambient')return false;
+ if(a.args[0].type!==b.args[0].type||boundNames(b.args[0]).some(n=>freeNames(a).includes(n)))return false;
+ try{return eq(node('forall',b.args[0],node('ambient'),node('imp',node('member',b.args[0],a.args[1]),substituteBinder(a.args[2],a.args[0],b.args[0]))),b);}catch{return false;}
+}
+function structuralDefinitionMatches(rule,a,b,config){
+ const matches=rule==='equality-definition'?equalityExpansionMatches:restrictedExpansionMatches;
+ if(same(a,b))return true;
+ if(matches(a,b,config)||matches(b,a,config))return true;
+ return a.type===b.type&&!!a.args?.length&&a.args.length===b.args?.length&&a.args.every((n,i)=>structuralDefinitionMatches(rule,n,b.args[i],config));
+}
 function subsetExpansionMatches(subset,quantified,config){
   if(subset.type!=='subset'||quantified.type!=='forall')return false;
   const binder=quantified.args[0];
@@ -96,8 +123,9 @@ function setLawApplies(id,before,after){
 const parts=n=>n.type==='and'?n.args.flatMap(parts):[n];
 const opposite=(a,b)=>eq(neg(a),b);
 const permutations=xs=>xs.length===2?[xs,[xs[1],xs[0]]]:[xs];
-function directBoolean(rule,sources,target){
-  if(rule==='and-out')return parts(sources[0]).some(a=>eq(a,target));
+function directBoolean(rule,sources,target,config={}){
+  const eq=config.explicitSteps?equivalentBindingShape:shapeEqual;
+  if(rule==='and-out')return sources[0].type==='and'&&(config.explicitSteps?sources[0].args:[...sources[0].args,...parts(sources[0])]).some(a=>eq(a,target));
   if(rule==='and-in')return eq(node('and',...sources),target);
   if(rule==='or-in')return target.type==='or'&&target.args.some(a=>eq(a,sources[0]));
   if(rule==='or-out')return permutations(sources).some(([a,b])=>a.type==='or'&&a.args.length===2&&a.args.some((p,i)=>opposite(p,b)&&eq(a.args[1-i],target)));
@@ -150,16 +178,22 @@ function rewriteEqual(sources,target){
   });
 }
 export function checkLocal(rule,sources,target,config={}){
+  const equal=config.explicitSteps?equivalentBindingShape:eq;
   if(rule==='false'){
     if(target.type!=='false')return false;
     // Membership in a complement entails nonmembership in the original set.
     // Use the ambient universe convention, while respecting explicitly scoped tasks.
-    const facts=sources.flatMap(s=>parts(config.rules?.includes('complement')?unfold(s,'complement',config.universe,config.explicitComplement):s));
+    const facts=sources.flatMap(s=>parts(config.rules?.includes('complement')&&!config.explicitDefinitions?.includes('complement')?unfold(s,'complement',config.universe,config.explicitComplement):s));
     return facts.some((a,i)=>facts.slice(i+1).some(b=>opposite(a,b)));
   }
   if(rule==='subset-definition')return permutations([sources[0],target]).some(([a,b])=>subsetExpansionMatches(a,b,config));
+  if(['equality-definition','restricted-forall'].includes(rule))return !same(sources[0],target)&&structuralDefinitionMatches(rule,sources[0],target,config);
   if(rule==='forall-use'&&sources.length===1){
     const a=sources[0],membership=target.type==='imp'?target.args[0]:null;
+    if(a.type==='forall'&&a.args[1].type==='ambient'){
+      const candidates=[];mapTree(target,n=>{if(['name','pair'].includes(n.type))candidates.push(n);return n;});
+      return candidates.some(v=>{try{return eq(substituteBinder(a.args[2],a.args[0],v),target);}catch{return false;}});
+    }
     if(a.type!=='forall'||membership?.type!=='member'||!same(a.args[1],membership.args[1]))return false;
     if(a.args[0].type==='pair'&&membership.args[0].type!=='pair')return false;
     return eq(substituteBinder(a.args[2],a.args[0],membership.args[0]),target.args[1]);
@@ -177,6 +211,7 @@ export function checkLocal(rule,sources,target,config={}){
 
   if(laws[rule])return setLawApplies(rule,sources[0],target);
   if(definitions.includes(rule)){
+    if(config.explicitDefinitions?.includes(rule))return sources.length===1&&checkSetEquivalence(rule,sources[0],target,config);
     if(!definitionCheck(rule,sources,target,config))return false;
     // In introductory exercises, keep unfolding a definition separate from
     // conjunction elimination/introduction: the step must be an equivalence.
@@ -188,7 +223,7 @@ export function checkLocal(rule,sources,target,config={}){
   }
   if(['subset-use','subset-negative'].includes(rule))return permutations(sources).some(([p,q])=>{
     if(p.type!=='subset')return false;
-    if(rule==='subset-use')return q.type==='member'&&same(q.args[1],p.args[0])&&eq(target,node('member',q.args[0],p.args[1]));
+  if(rule==='subset-use')return q.type==='member'&&same(q.args[1],p.args[0])&&equal(target,node('member',q.args[0],p.args[1]));
     return q.type==='not'&&q.args[0].type==='member'&&same(q.args[0].args[1],p.args[1])&&eq(target,node('not',node('member',q.args[0].args[0],p.args[0])));
   });
   if(rule==='equal-use')return rewriteEqual(sources,target);
@@ -205,9 +240,9 @@ export function checkLocal(rule,sources,target,config={}){
     };
     return !same(sources[0],target)&&applies(sources[0],target);
   }
-  return directBoolean(rule,sources,target);
+  return directBoolean(rule,sources,target,config);
 }
-export const isEquivalenceRule=id=>id==='subset-definition'||definitions.includes(id)||!!laws[id]||id.startsWith('eq:');
+export const isEquivalenceRule=id=>['equality-definition','restricted-forall','subset-definition'].includes(id)||definitions.includes(id)||!!laws[id]||id.startsWith('eq:');
 export function checkSetEquivalence(rule,before,after,config){
  if(!isEquivalenceRule(rule)||!config.rules.includes(rule))return false;
  if(rule==='subset-definition'){
@@ -222,12 +257,14 @@ export function checkSetEquivalence(rule,before,after,config){
   if(rule==='complement'&&!config.explicitComplement&&config.universe&&checkSetEquivalence(rule,before,after,{...config,explicitComplement:true}))return true;
   const expand=s=>{for(let i=0;i<24;i++){const next=unfold(s,rule,config.universe,config.explicitComplement);if(same(s,next))return s;if(JSON.stringify(next).length>40000)throw Error('פצלו את השינוי לכמה צעדים.');s=next;}return s;};
   const a=expand(before),b=expand(after);
-  return (!same(a,before)||!same(b,after))&&!same(before,after)&&eq(a,b);
+  return (!same(a,before)||!same(b,after))&&!same(before,after)&&(config.explicitSteps?equivalentBindingShape(a,b):eq(a,b));
  }
  if(rule.startsWith('eq:')&&before.type==='forall'&&after.type==='forall'&&same(before.args[1],after.args[1])){
   if(before.args[0].type!==after.args[0].type)return false;
-  const body=substituteBinder(after.args[2],after.args[0],before.args[0]);
-  return checkSetEquivalence(rule,before.args[2],body,config);
+  const used=new Set([...freeNames(before),...freeNames(after),...boundNames(before.args[0]),...boundNames(after.args[0])]);
+  const fresh=()=>{let i=0;while(used.has('v'+i))i++;const name='v'+i;used.add(name);return {type:'name',name};};
+  const binder=before.args[0].type==='pair'?node('pair',fresh(),fresh()):fresh();
+  try{return checkSetEquivalence(rule,substituteBinder(before.args[2],before.args[0],binder),substituteBinder(after.args[2],after.args[0],binder),config);}catch{return false;}
  }
  return checkLocal(rule,[before],after,{...config,mode:'equivalence'});
 }
@@ -235,6 +272,15 @@ export function setEquivalenceHints(before,rule,config,extras=[]){
  const candidates=[...extras];
  const root=n=>{
   const out=[];
+  if(rule==='equality-definition'&&n.type==='equal'){
+   out.push(node('and',node('subset',...n.args),node('subset',...n.args.slice().reverse())));
+   const v=['x','y','z','x1'].find(v=>!freeNames(n).includes(v));
+   if(v){const x=parseBinder(v);out.push(node('forall',x,node('ambient'),node('iff',node('member',x,n.args[0]),node('member',x,n.args[1]))));}
+  }
+  if(rule==='restricted-forall'&&n.type==='forall'&&n.args[1].type!=='ambient'){
+   const v=boundNames(n.args[0]).some(v=>freeNames(n).includes(v))?['x','y','z','v0'].find(v=>!freeNames(n).includes(v)):show(n.args[0]);
+   if(v)try{const binder=parseBinder(v);out.push(node('forall',binder,node('ambient'),node('imp',node('member',binder,n.args[1]),substituteBinder(n.args[2],n.args[0],binder))));}catch{/* Keep the binder free of capture. */}
+  }
   if(rule==='complement'&&n.type==='not'&&n.args[0].type==='member'){
    const [x,set]=n.args[0].args;out.push(node('member',x,node('complement',set)));
   }
@@ -272,10 +318,12 @@ export function setEquivalenceHints(before,rule,config,extras=[]){
 
 const visible=(scope,stack)=>scope.every((id,i)=>stack[i]===id);
 export function checkSetProof(config,steps){
+  const eq=config.explicitSteps?equivalentBindingShape:shapeEqual;
   const rows=[],stack=[],frames=[];let error=null;
-  const parse=s=>validateTypes(parseStatement(s),{...config,objects:[...(config.objects||['x']),...frames.filter(f=>f.kind==='forall').flatMap(f=>f.variables||[f.variable])]});
+  const scopedConfig=()=>({...config,objects:[...(config.objects||['x']),...frames.filter(f=>f.kind==='forall').flatMap(f=>f.variables||[f.variable])],setVariables:[...(config.setVariables||[]),...frames.filter(f=>f.quantified?.args[1].type==='power').flatMap(f=>f.variables)]});
+  const parse=s=>validateTypes(parseStatement(s),scopedConfig());
   const goal=parse(config.goal),rootGoal={original:goal,current:goal,changes:[]};
-  const goalOwner=()=>frames.filter(f=>f.kind==='forall').at(-1)?.goalState||rootGoal;
+  const goalOwner=()=>frames.filter(f=>f.goalState).at(-1)?.goalState||rootGoal;
   (config.givens||[]).forEach((s,i)=>rows.push({id:'G'+(i+1),formula:parse(s),written:showWritten(s),scope:[],given:true}));
   if(config.start)rows.push({id:'S1',formula:parse(config.start),scope:[],fixed:true});
   const offset=config.start?1:0;let stepNumber=offset,goalNumber=0;
@@ -291,14 +339,16 @@ export function checkSetProof(config,steps){
         const membership=bare?null:parseStatement(text);
         if(!bare&&(membership.type!=='member'||!['name','pair'].includes(membership.args[0].type)))throw Error('כתבו שייכות אחרי ״יהי״, למשל x ∈ A או (a,b) ∈ R.');
         const binder=parseBinder(bare?text:show(membership.args[0])),variable=show(binder),variables=boundNames(binder);
+        if(config.requireGoalExpansion&&owner.type==='subset')throw Error('פתחו תחילה את הגדרת ההכלה בניסוח המטרה. לאחר שמתקבלת טענה עם ״לכל״ אפשר לבחור איבר שרירותי.');
         const quantified=owner.type==='subset'?expandSubset(owner,binder):owner;
         if(quantified.type!=='forall')throw Error('פתיחת ״יהי״ מתאימה כאן למטרת הכלה או לטענה לכל איברי תחום.');
         if(binder.type==='pair'&&(owner.type==='subset'||quantified.args[0].type!=='pair')&&!isPairDomain(quantified.args[1],config))throw Error('כדי לבחור זוג סדור שרירותי צריך לדעת שכל איבר בתחום הוא זוג סדור. השתמשו בנתוני היחסים או בחרו איבר x.');
-        const localConfig={...config,objects:[...(config.objects||['x']),...frames.filter(f=>f.kind==='forall').flatMap(f=>f.variables||[f.variable]),...variables]};
+        const localConfig={...scopedConfig(),objects:[...scopedConfig().objects,...variables],setVariables:[...scopedConfig().setVariables,...(quantified.args[1].type==='power'?variables:[])]};
         if(membership)validateTypes(membership,localConfig);
+        if(membership&&quantified.args[1].type==='ambient')throw Error('המטרה היא לכל איבר בתחום הדיון. כתבו רק שם, למשל x; תנאי נוסף פותחים אחר כך מתוך מטרת גרירה.');
         if(membership&&!same(membership.args[1],quantified.args[1]))throw Error(`ההנחה צריכה להיות שייכות ל־⁦${show(quantified.args[1])}⁩, התחום שבמטרה.`);
         const body=substituteBinder(quantified.args[2],quantified.args[0],binder);
-        const expected=bare?node('imp',node('member',binder,quantified.args[1]),body):body;
+        const expected=bare&&quantified.args[1].type!=='ambient'?node('imp',node('member',binder,quantified.args[1]),body):body;
         if(!step.formula?.trim())throw Error('כתבו גם מה נוכיח עבור האיבר הזה.');
         const local=validateTypes(parseStatement(step.formula),localConfig);
         if(!eq(local,expected))throw Error(`המטרה עבור האיבר שבחרתם היא ⁦${show(expected)}⁩. אפשר לשנות את ניסוחה בצעד שקילות נפרד.`);
@@ -308,9 +358,8 @@ export function checkSetProof(config,steps){
       let declaration=false,opens=null,closes=null,caseBranch=null,goalLinks=[];
       if(restating){
         if(refs.length)throw Error('ניסוח מחדש של מטרה אינו משתמש בה כנתון. בחרו כלל שקילות בלבד.');
-        if(frames.at(-1)?.kind==='assume')throw Error('סגרו תחילה את ההנחה הפנימית, ואז שנו את ניסוח המטרה.');
         const owner=goalOwner();
-        if(!checkSetEquivalence(step.rule,owner.current,target,config))throw Error('הניסוח שכתבתם אינו שקול למטרה לפי הכלל שנבחר. צריך לשמור על שני הכיוונים, על התחום ועל תנאי השייכות.');
+        if(!checkSetEquivalence(step.rule,owner.current,target,scopedConfig()))throw Error('הניסוח שכתבתם אינו שקול למטרה לפי הכלל שנבחר. צריך לשמור על שני הכיוונים, על התחום ועל תנאי השייכות.');
         const previous=owner.current;owner.current=target;owner.changes.push(id);
         rows.push({id,index:i,formula:target,written:showWritten(step.formula),previous,scope:[...stack],goalOnly:true,rule:step.rule,note:step.note||''});continue;
       }
@@ -326,7 +375,26 @@ export function checkSetProof(config,steps){
         return r;
       });
       let scope=[...stack];
-      if(step.kind==='match-goal'){
+      let goalOnly=false;
+      if(step.rule==='choose-goal'){
+        const owner=goalOwner().current;
+        if(owner.type!=='and'||!parts(owner).some(n=>eq(n,target)))throw Error('אפשר לבחור אחד מחלקי מטרת ״וגם״. לשקילות, נסחו תחילה את שני הכיוונים.');
+        opens={id,kind:'goal',innerGoal:target,goalState:{original:target,current:target,changes:[]}};
+        frames.push(opens);stack.push(id);scope=[...stack];goalOnly=true;
+      }
+      else if(step.rule==='close-goal'){
+        const frame=frames.at(-1),result=sources[0];
+        if(frame?.kind!=='goal'||!eq(target,frame.innerGoal)||!(eq(result.formula,frame.innerGoal)||eq(result.formula,frame.goalState.current)))throw Error('סיום חלק דורש צעד שמוכיח את החלק שנבחר, או את ניסוחו השקול האחרון.');
+        goalLinks=[...frame.goalState.changes];closes=stack.pop();frames.pop();scope=[...stack];
+      }
+      else if(step.rule==='open-implication'){
+        const owner=goalOwner().current;
+        if(owner.type!=='imp'||!eq(target,owner))throw Error('פתיחת גרירה חייבת להתאים למטרה הנוכחית.');
+        const [assumption,innerGoal]=owner.args;
+        opens={id,kind:'assume',fromGoal:owner,innerGoal,goalState:{original:innerGoal,current:innerGoal,changes:[]}};
+        frames.push(opens);stack.push(id);scope=[...stack];target=assumption;
+      }
+      else if(step.kind==='match-goal'){
         const owner=step.target==='R'?rootGoal:goalOwner();
         if(refs.length!==1||!eq(target,owner.original))throw Error('בחרו צעד מוכח אחד ואת המטרה שאליה רוצים לחזור.');
         if(step.rule==='goal-chain'){
@@ -336,13 +404,16 @@ export function checkSetProof(config,steps){
       }
       else if(step.rule==='open-forall'){
         if(target.type!=='forall')throw Error('לפתיחת הוכחה לכל איבר, כתבו טענה מהצורה ∀x ∈ A (x ∈ B).');
+        if(config.requireGoalExpansion&&!eq(goalOwner().current,target))throw Error('נסחו תחילה את המטרה כטענה הזאת עם ״לכל״. פתיחת איבר שרירותי היא הצעד הבא, לאחר פתיחת ההגדרה.');
         const binder=parseBinder(step.variable||show(target.args[0])),variable=show(binder),variables=boundNames(binder);
         if(variables.some(v=>config.sets?.includes(v)))throw Error('בחרו שמות לאיברים שאינם משמשים כשמות קבוצות.');
         if(binder.type==='pair'&&target.args[0].type!=='pair'&&!isPairDomain(target.args[1],config))throw Error('לא ידוע שכל איברי התחום הם זוגות סדורים. אי אפשר להוכיח טענה על כל האיברים באמצעות זוגות בלבד.');
         const forbidden=[goal,target,...rows.filter(r=>visible(r.scope,stack)&&!r.declaration&&!r.goalOnly).flatMap(r=>r.caseBranch?[r.formula,r.caseBranch.assumption]:[r.formula])];
         if(forbidden.some(n=>variables.some(v=>freeNames(n).includes(v)))||frames.some(f=>(f.variables||[f.variable]).some(v=>variables.includes(v))))throw Error(`השם ${variable} כבר משמש באחת הטענות הפתוחות. בחרו שמות חדשים לאיברים השרירותיים.`);
-        const membership=node('member',binder,target.args[1]),body=substituteBinder(target.args[2],target.args[0],binder);
-        const conditional=step.style==='conditional',innerGoal=conditional?node('imp',membership,body):body;
+        const ambient=target.args[1].type==='ambient';
+        if(ambient&&binder.type==='pair')throw Error('איבר שרירותי בתחום הדיון אינו בהכרח זוג סדור.');
+        const membership=ambient?null:node('member',binder,target.args[1]),body=substituteBinder(target.args[2],target.args[0],binder);
+        const conditional=ambient||step.style==='conditional',innerGoal=conditional&&!ambient?node('imp',membership,body):body;
         opens={id,kind:'forall',variable,variables,quantified:target,innerGoal,goalState:{original:innerGoal,current:innerGoal,changes:[]},style:conditional?'conditional':'member',membership};
         frames.push(opens);
         stack.push(id);scope=[...stack];declaration=conditional;target=conditional?binder:membership;
@@ -356,11 +427,17 @@ export function checkSetProof(config,steps){
         if(!eq(result.formula,frame.innerGoal))goalLinks=[...frame.goalState.changes];
         closes=stack.pop();frames.pop();scope=[...stack];
       }
-      else if(step.rule==='assume'){stack.push(id);opens={id,kind:'assume'};frames.push(opens);scope=[...stack];}
+      else if(step.rule==='assume'){
+        const innerGoal=goalOwner().current;
+        stack.push(id);opens={id,kind:'assume',innerGoal,goalState:{original:innerGoal,current:innerGoal,changes:[]}};frames.push(opens);scope=[...stack];
+      }
       else if(['conditional','raa'].includes(step.rule)){
         const assumption=sources.find(s=>s.id===stack.at(-1)),result=sources.find(s=>s!==assumption)||assumption;
         if(!assumption||frames.at(-1)?.kind!=='assume')throw Error('כדי לסגור הנחה, ציינו את ההנחה הזמנית הפתוחה האחרונה ואת המסקנה שהגעתם אליה.');
-        const expected=step.rule==='raa'?neg(assumption.formula):node('imp',assumption.formula,result.formula);
+        const frame=frames.at(-1);
+        const resultFormula=frame.fromGoal&&eq(result.formula,frame.goalState.current)?frame.innerGoal:result.formula;
+        if(resultFormula!==result.formula)goalLinks=[...frame.goalState.changes];
+        const expected=step.rule==='raa'?neg(assumption.formula):node('imp',assumption.formula,resultFormula);
         if(step.rule==='raa'&&result.formula.type!=='false')throw Error('לפני סגירה בדרך השלילה צריך להסיק סתירה (F).');
         if(step.rule==='conditional'&&result.formula.type==='false'&&eq(neg(assumption.formula),target))throw Error('כדי להסיק את שלילת ההנחה לאחר סתירה, בחרו ״סגירת הנחה בדרך השלילה״. סגירה כגרירה נותנת רק גרירה אל F.');
         if(!eq(expected,target))throw Error(`סגירת ההנחה הזאת נותנת ⁦${show(expected)}⁩. בדקו את ההנחה ואת המסקנה שציטטתם.`);
@@ -384,7 +461,7 @@ export function checkSetProof(config,steps){
         const possible=config.rules.filter(r=>!['goal-chain','open-forall','close-forall','assume','conditional','raa','case-close','cases'].includes(r)).find(r=>{const info=ruleById(r);return info&&refs.length>=info.min&&refs.length<=info.max&&checkLocal(r,sources.map(s=>s.formula),target,config);});
         throw Error(possible?`הטענה נובעת מן המקורות, אבל לפי כלל אחר: ${ruleById(possible).label}. שנו את הנימוק או הוסיפו צעד ביניים.`:`הכלל ״${rule.label.split(' — ')[0]}״ אינו נותן את הטענה הזאת מן המקורות שבחרתם. בדקו את כיוון ההכלה, השלילות והאיבר שעליו מדברים. אם דרושים שני כללים, כתבו צעד ביניים.`);
       }
-      rows.push({id,index:i,kind:step.kind,goalLinks,formula:target,written:step.rule==='open-forall'?show(target):showWritten(step.formula),scope,opens,closes,caseBranch,rule:step.rule,sources:sources.map(s=>s.id),note:step.note||'',assumption:step.rule==='assume'||(step.rule==='open-forall'&&!declaration),declaration,variable:step.variable||undefined});
+      rows.push({id,index:i,kind:step.kind,goalOnly,goalLinks,formula:target,written:['open-forall','open-implication'].includes(step.rule)?show(target):showWritten(step.formula),scope,opens,closes,caseBranch,rule:step.rule,sources:sources.map(s=>s.id),note:step.note||'',assumption:['assume','open-implication'].includes(step.rule)||(step.rule==='open-forall'&&!declaration),declaration,variable:step.variable||undefined});
     }catch(e){error={index:i,message:e.message};break;}
   }
   const reached=!error&&!stack.length&&rows.some(r=>!r.goalOnly&&!r.declaration&&!r.caseBranch&&!r.scope.length&&eq(r.formula,goal));
@@ -410,12 +487,13 @@ export function setStepHints(config,steps,rule,refs){
       const names=[...(config.objects||['x']),...state.frames.filter(f=>f.kind==='forall').map(f=>f.variable)];
       for(const name of [...new Set(names)])try{
         const binder=parseBinder(name);if(s.args[0].type==='pair'&&binder.type!=='pair')continue;
-        add(node('imp',node('member',binder,s.args[1]),substituteBinder(s.args[2],s.args[0],binder)));
+        add(s.args[1].type==='ambient'?substituteBinder(s.args[2],s.args[0],binder):node('imp',node('member',binder,s.args[1]),substituteBinder(s.args[2],s.args[0],binder)));
       }catch{/* Skip inadmissible binders and substitutions that capture a variable. */}
     }
     if(rule==='universe-member'&&s.type==='member'&&config.universe)add(node('member',s.args[0],{type:'name',name:config.universe}));
     if(definitions.includes(rule)){const n=unfold(s,rule,config.universe,config.explicitComplement);add(n);parts(n).forEach(add);}
     if(rule==='complement')setEquivalenceHints(s,rule,config).map(parseStatement).forEach(add);
+    if(['equality-definition','restricted-forall'].includes(rule))setEquivalenceHints(s,rule,config).map(parseStatement).forEach(add);
     if(rule==='and-out')parts(s).forEach(add);
   }
   if(sources.length===2){

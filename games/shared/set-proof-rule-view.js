@@ -19,7 +19,10 @@ export function proofStepNarrative(row,rows=[]){
  let text;
  if(row.given)text=`נתון כי ${result}.`;
  else if(row.fixed)text=`נבחן את הטענה ${result}.`;
+ else if(row.rule==='choose-goal')text=`נוכיח את החלק ${result} של המטרה. לאחר מכן נוכיח את החלק הנוסף ונצרף את המסקנות.`;
  else if(row.goalOnly)text=`לפי ${name}, הטענה ${show(row.previous)} שקולה לטענה ${result}. לכן מספיק להוכיח ${result}.`;
+ else if(row.rule==='open-implication')text=`כדי להוכיח את הגרירה, נניח ${result}. תחת הנחה זו נוכיח ${show(row.opens.innerGoal)}.`;
+ else if(row.rule==='close-goal')text=`הוכחנו ${premises}. לכן הושלם החלק ${result} של המטרה.`;
  else if(row.rule==='open-forall')text=row.declaration?`יהי ${result} איבר כלשהו בתחום הדיון. נוכיח ${show(row.opens.innerGoal)}.`:`יהי ${result}. נוכיח ${show(row.opens.innerGoal)}.`;
  else if(row.rule==='assume')text=`נניח כי ${result}. זוהי הנחה זמנית, והמסקנות התלויות בה תקפות במסגרת ההנחה.`;
  else if(row.caseBranch)text=`במקרה שבו ${show(row.caseBranch.assumption)} הוכחנו ${result}. בכך הסתיים מקרה זה.`;
@@ -36,7 +39,7 @@ export function proofStepNarrative(row,rows=[]){
  }
  else if(row.rule==='forall-use'){
   const universal=sources.find(r=>r.formula.type==='forall'),member=sources.find(r=>r!==universal);
-  text=member?`הטענה ${formula(universal)} חלה על כל איברי ${show(universal.formula.args[1])}. מכיוון ש־${formula(member)}, מתקבל ${result}.`:`נציב בטענה ${formula(universal)} את ${show(row.formula.args[0].args[0])}. תנאי השייכות נשאר תנאי בגרירה: ${result}.`;
+  text=member?`הטענה ${formula(universal)} חלה על כל איברי ${show(universal.formula.args[1])}. מכיוון ש־${formula(member)}, מתקבל ${result}.`:universal.formula.args[1].type==='ambient'?`הטענה ${formula(universal)} חלה על כל איבר בתחום הדיון. בהצבה מתקבל ${result}.`:`נציב בטענה ${formula(universal)} את ${show(row.formula.args[0].args[0])}. תנאי השייכות נשאר תנאי בגרירה: ${result}.`;
  }
  else if(row.rule==='close-forall'){
   const opening=sources.find(r=>r.opens?.kind==='forall'),frame=opening?.opens;
@@ -74,10 +77,10 @@ export function setProofRuleView(row,rows){
  const summary=el('summary',setProofJustification(row));
  summary.setAttribute('aria-label',setProofJustification(row)+' לחצו לפירוט.');
  const content=el('div');content.className='set-proof-rule-content';content.append(el('p',rule.label),el('p',proofStepNarrative(row,rows)));
- if(definitions[row.rule])content.append(math(definitions[row.rule]));
+ if(definitions[row.rule]){const schema=el('p');schema.className='set-proof-rule-schema';schema.append(math(definitions[row.rule]));content.append(schema);}
  if(row.rule==='difference')content.append(el('p','C ו־D מציינות כאן קבוצות כלשהן, גם כשהן ביטויים מורכבים. פתיחת ההגדרה נותנת את שני התנאים יחד. כדי להסיק אחד מהם בלבד משתמשים גם בהוצאת חלק מ״וגם״; אי־שייכות להפרש היא שלילת התנאי המלא.'));
  if(row.sources?.length){
-  content.append(el('strong','השורות שעליהן מסתמכים:'));
+  const heading=el('p');heading.append(el('strong','השורות שעליהן מסתמכים:'));content.append(heading);
   for(const id of row.sources){const source=rows.find(r=>r.id===id);if(!source)continue;const line=el('div');line.append(math(`${id}: ${source.written||show(source.formula)}`));content.append(line);}
  }
  const result=el('p','הטענה בצעד זה: ');result.append(math(row.written||show(row.formula)));content.append(result);

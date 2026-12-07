@@ -1,4 +1,4 @@
-import {answerPanel,answerReveal,exposeExampleAnswers} from './answer-panel.js';
+import {answerPanel,answerReveal,fillAnswer,initDefinitionAnswers,exposeExampleAnswers} from './answer-panel.js';
 import {initQuantifierEvidence} from './quantifier-evidence.js';
 import {initQuantifierNegation,initQuantifierStatement} from './quantifier-negation.js';
 import {initMethodProof} from './method-proof-editor.js';
@@ -68,6 +68,7 @@ import { initSetLab } from './set-labs.js';
 import {initRelationDrawing} from './relation-drawing.js';
 import {initRelationAnswer,initRelationProof,initRelationBuilder} from './relation-workshop.js';
 import {initStagedExercise,initRegistrationInput,initRegistrationFact} from './relation-practice.js';
+import {initSnackPartition} from './snack-partition.js';
 import { initPracticeChoice } from "./practice-choice.js";
 import { initLectureTable, initLectureAnswers } from "./lecture-reveal.js";
 import { evaluationSteps, show } from "../gate/knights.js";
@@ -325,6 +326,7 @@ function initFQ(box) {
     say(`עוד לא. הנה שורה שבה הנוסחה שלכם והנוסחה הנכונה נותנות ערכים שונים: ${rowText(names, env)}. אצלכם ${m(chain(f, env))}, אבל המשפט באמת ${evaluate(answer, env) ? "אמת" : "שקר"} במצב הזה.`, "bad");
   }
   function showAnswer() {
+    fillAnswer(input,format(answer));
     say(`תשובה אפשרית: ${m(format(answer))}`, "info");
     explain.forEach(x => { x.classList.remove("bk-hidden"); typeset(x); });
   }
@@ -334,9 +336,16 @@ function initFQ(box) {
 /* ---- 4. T/F quizzes: explanation after answering ------------------------- */
 function initTF(quiz) {
   if (!quiz.querySelector(".tf-why")) return;
-  const solution=answerReveal('');
-  const body=solution.lastElementChild;
   const correct=quiz.querySelector(`.tf-opt[data-val="${quiz.dataset.correct}"]`);
+  const solution=answerReveal('',()=>{
+    quiz.querySelectorAll('.tf-opt').forEach(option=>{
+      option.setAttribute('aria-pressed',String(option===correct));
+      option.classList.remove('correct','incorrect');
+    });
+    quiz.classList.remove('tf-answered');
+    const feedback=quiz.querySelector('.tf-feedback');if(feedback)feedback.textContent='מוצגת התשובה.';
+  });
+  const body=solution.lastElementChild;
   if(correct)body.append(el('p',{text:correct.textContent.trim()}));
   body.append(...[...quiz.querySelector('.tf-why').childNodes].map(n=>n.cloneNode(true)));
   solution.addEventListener('toggle',()=>{if(solution.open)typeset(body);});
@@ -350,6 +359,7 @@ function initTF(quiz) {
 }
 
 function init() {
+  initDefinitionAnswers();
   document.querySelectorAll("[data-quantifier-evidence]").forEach(initQuantifierEvidence);
   document.querySelectorAll("[data-quantifier-negation], [data-quantifier-writing]").forEach(initQuantifierNegation);
   document.querySelectorAll("[data-quantifier-statement]").forEach(initQuantifierStatement);
@@ -364,6 +374,7 @@ function init() {
   document.querySelectorAll('.relation-drawing').forEach(initRelationDrawing);
   document.querySelectorAll('.relation-answer').forEach(initRelationAnswer);
   document.querySelectorAll('.relation-proof').forEach(initRelationProof);
+  document.querySelectorAll('.snack-partition').forEach(initSnackPartition);
   document.querySelectorAll('.relation-builder,.relation-explorer,.hasse-builder').forEach(initRelationBuilder);
   document.querySelectorAll('.registration-input').forEach(initRegistrationInput);
   document.querySelectorAll('.registration-fact').forEach(initRegistrationFact);

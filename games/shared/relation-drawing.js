@@ -59,6 +59,11 @@ export function initRelationDrawing(box){
   const instruction=el('p',{'aria-live':'polite'}),feedback=el('p',{class:'bk-msg','aria-live':'polite'});
   const rosterPanel=el('div',{class:'relation-result','aria-live':'polite'},[el('p',{text:'החצים שציירתם מייצגים את היחס:'}),roster]);
   const model=el('details',{class:'answer-reveal'},[el('summary',{text:'הצגת תרשים הפתרון'}),el('div',{class:'relation-board'})]);
+  model.addEventListener('toggle',()=>{
+    if(!model.open)return;
+    states[active]={edges:new Set(RELATION_DRAWINGS[active].pairs.map(([a,b])=>`${a},${b}`)),done:false,checked:false};
+    selected=null;clear();draw();
+  });
   const pairs=()=>[...states[active].edges].map(k=>k.split(',').map(Number));
   const clear=()=>{feedback.textContent='';feedback.className='bk-msg';};
   const nav=stageNavigation(RELATION_DRAWINGS.map(q=>relationRoster(q.pairs)),index=>{active=index;selected=null;clear();model.open=false;draw();});

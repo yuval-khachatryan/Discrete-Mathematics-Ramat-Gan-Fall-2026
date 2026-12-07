@@ -1,3 +1,5 @@
+import {CHAPTER2_PROOFS} from './chapter2-drill-proofs.js';
+import {RELATION_DRILL_PROOFS} from './relation-drill-proofs.js';
 import {BASIC_RULES} from './set-proof-checker.js';
 const defaults={sets:['A','B','C','U','X'],objects:['x'],rules:[...BASIC_RULES,'intersection','union','difference','empty']};
 const part=(givens,start,goal,extra={})=>({...defaults,givens,start,goal,...extra});
@@ -62,3 +64,6 @@ for(const [id,exercise]of Object.entries(SET_PROOFS))if((id.startsWith('hw-')&&!
 
 // This first set-law proof translates membership through logical equivalences.
 SET_PROOFS['proof-demorgan'].defaultMethod='equivalence';
+
+// Additional practice chooses its own prerequisite rules.
+Object.assign(SET_PROOFS,CHAPTER2_PROOFS,RELATION_DRILL_PROOFS);
