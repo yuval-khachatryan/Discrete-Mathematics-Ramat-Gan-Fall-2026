@@ -89,13 +89,13 @@ export async function checkAnswerWidgets(page){
       for(const part of await page.locator('[data-quantifier-negation]').all()){
         await open(part);await reveal(part);
         const forall=await part.getAttribute('data-quantifier-negation')==='∀';
-        await part.locator('input').fill(`${forall?'exists':'forall'} x in D (not P(x))`);
+        await part.locator('input').fill(`${forall?'exists':'forall'} x (not P(x))`);
         await part.locator('input').press('Enter');assert.equal(await part.locator('.bk-good').count(),1);
       }
       for(const part of await page.locator('[data-quantifier-writing]').all()){
         await open(part);
         const positive=await part.getAttribute('data-quantifier-writing')==='menu';
-        await part.locator('input').fill(positive?'forall x in S exists y in M (L(x,y))':'exists x in S forall y in M (not L(x,y))');
+        await part.locator('input').fill(positive?'forall x exists y (L(x,y))':'exists x forall y (not L(x,y))');
         await part.locator('input').press('Enter');assert.equal(await part.locator('.bk-good').count(),1);
       }
       await page.setViewportSize({width:390,height:844});

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="270" viewBox="0 0 420 270" role="img" aria-labelledby="title desc">
+<title id="title">Hasse diagram on a, b, c, d</title><desc id="desc">a is below b and c; b and c are below d. Only four cover edges appear.</desc>
+<rect width="420" height="270" rx="12" fill="#f8fafc"/>
+<g stroke="#334155" stroke-width="3"><path d="M210 225L105 135L210 45L315 135Z" fill="none"/></g>
+<g fill="#fff" stroke="#0f766e" stroke-width="3"><circle cx="210" cy="225" r="22"/><circle cx="105" cy="135" r="22"/><circle cx="315" cy="135" r="22"/><circle cx="210" cy="45" r="22"/></g>
+<g font-family="Arial,sans-serif" font-size="23" text-anchor="middle" dominant-baseline="central" fill="#0f172a"><text x="210" y="225">a</text><text x="105" y="135">b</text><text x="315" y="135">c</text><text x="210" y="45">d</text></g>
+</svg>

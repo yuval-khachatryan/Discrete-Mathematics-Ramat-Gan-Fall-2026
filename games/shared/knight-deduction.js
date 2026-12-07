@@ -14,7 +14,8 @@ export const DEDUCTION_RULES=[
  {id:'false',name:'קבלת סתירה',count:2,help:'מן השורות P ו־¬P מסיקים F. יש לציין את שתי השורות שסותרות זו את זו.'},
  {id:'raa',name:'סגירת הנחה — דרך השלילה',count:2,help:'מציינים את שורת ההנחה הזמנית ואת שורת הסתירה F שבתוכה. מסיקים את שלילת ההנחה וסוגרים אותה. מהנחה ¬P וסתירה אפשר להסיק P.'},
  {id:'conditional',name:'סגירת הנחה — הוכחת גרירה',count:2,help:'אם תחת הנחה זמנית P הוכחנו Q, מסיקים P → Q וסוגרים את ההנחה. מציינים את שורת ההנחה ואת השורה שבה הוכחנו Q.'},
- {id:'cases',name:'איחוד מקרים',count:2,help:'מ־P → R ומ־¬P → R מסיקים R. הוכחנו אותה מסקנה בשני מקרים שמכסים את כל האפשרויות.'},
+ {id:'case-close',name:'סיום מקרה',count:2,help:'מציינים את ההנחה ואת המסקנה שהוכחה תחתיה. כותבים את המסקנה עצמה. היא נשארת תלויה במקרה עד לאיחוד המקרים.'},
+ {id:'cases',name:'איחוד מקרים',count:2,help:'אם במקרה P ובמקרה ¬P הוכחנו אותה מסקנה Q, מסיקים Q. אפשר גם לצטט שתי גרירות מתאימות שכבר הוכחו.'},
  {id:'table',name:'הסקה בעזרת טבלת אמת',count:null,help:'מציינים את שורות המקור. בודקים שבכל הצבה שבה כולן אמת גם המסקנה אמת. הטבלה המלאה מוצגת לצד הנימוק לאחר הבדיקה.'},
  {id:'eq:replacements',name:'החלפות מפורטות',count:1,help:'בחרו שורת מקור, ובתוכה את החלקים שתרצו לשנות. לכל חלק בחרו חוק שקילות וכתבו את הביטוי שיחליף אותו. שאר הנוסחה נשאר ללא שינוי. לבסוף אפשר ללחוץ על ״הרכבת הנוסחה מן ההחלפות״ כדי לקבל את השורה החדשה.'},
  ...RULES.map(r=>({id:'eq:'+r.id,name:r.name,count:1,help:'מחליפים בשורת המקור חלק אחד לפי חוק השקילות שבחרתם. מותר להשתמש בחוק בשני הכיוונים.'})),
@@ -40,11 +41,11 @@ export function tableEvidence(sources,conclusion,allowed){
 export function deductionSourceChoices(lines,beforeNumber,rule,slot=0){
  const prior=lines.filter(line=>line.number<beforeNumber),open=prior.at(-1)?.scope||[];
  if(rule==='assume'||!rule)return [];
- const available=prior.filter(line=>prefix(line.scope,open));
- if(['raa','conditional'].includes(rule)){
+ const available=prior.filter(line=>prefix(line.scope,open)&&(!line.caseBranch||rule==='cases'));
+ if(['raa','conditional','case-close'].includes(rule)){
   const assumption=open.at(-1);if(!assumption)return [];
   if(slot===0)return available.filter(line=>line.number===assumption);
-  return available.filter(line=>line.number>assumption&&line.scope.includes(assumption)&&(rule!=='raa'||(line.tree.type==='const'&&!line.tree.value)));
+  return available.filter(line=>line.number>=assumption&&line.scope.includes(assumption)&&(rule!=='raa'||(line.tree.type==='const'&&!line.tree.value)));
  }
  return available;
 }
@@ -57,21 +58,31 @@ export function checkDeduction(premises,steps,allowed,target){
    let tree=step.rule==='eq:replacements'?null:read(step.formula,allowed);
    const refs=step.refs||[],sources=refs.map(n=>known[n-1]);
    if(!rule)throw Error('בחרו נימוק לצעד.');
-   if((rule.count!==null&&refs.length!==rule.count)||(rule.count===null&&!refs.length)||new Set(refs).size!==refs.length)throw Error(rule.count===0?'להנחה זמנית לא בוחרים שורות מקור.':`בחרו ${rule.count===null?'לפחות שורת מקור אחת':rule.count===1?'שורת מקור אחת':'שתי שורות מקור שונות'}.`);
+   if((rule.count!==null&&refs.length!==rule.count)||(rule.count===null&&!refs.length)||(!['conditional','case-close'].includes(step.rule)&&new Set(refs).size!==refs.length))throw Error(rule.count===0?'להנחה זמנית לא בוחרים שורות מקור.':`בחרו ${rule.count===null?'לפחות שורת מקור אחת':rule.count===1?'שורת מקור אחת':'שתי שורות מקור שונות'}.`);
    if(refs.some(n=>!Number.isInteger(n)||n<1||n>=number))throw Error('בחרו רק שורות קודמות. אי אפשר להשתמש בשורה עצמה או בשורה עתידית.');
-   let scope=[...stack],valid=false,evidence=null,doubleNegationNote='';
+   let scope=[...stack],valid=false,evidence=null,doubleNegationNote='',caseBranch=null;
    if(step.rule==='assume'){scope.push(number);valid=true;}
-   else if(['raa','conditional'].includes(step.rule)){
+   else if(['raa','conditional','case-close'].includes(step.rule)){
     const assumption=known[stack.at(-1)-1];
     if(!assumption||refs[0]!==assumption.number)throw Error('מציינים תחילה את ההנחה הזמנית האחרונה שעדיין פתוחה, ואחריה את שורת הסיום שלה.');
     const end=sources[1];
+    if(end.caseBranch)throw Error('מסקנה של מקרה שנסגר אינה טענה בלתי מותנית. יש לאחד את המקרים תחילה.');
     if(end.number<assumption.number||!prefix(end.scope,stack)||!end.scope.includes(assumption.number))throw Error('שורת הסיום צריכה להיות בתוך ההנחה שסוגרים, ולא מתוך מקרה אחר שכבר נסגר.');
     if(step.rule==='raa')valid=end.tree.type==='const'&&!end.tree.value&&same(tree,negate(assumption.tree));
+    else if(step.rule==='case-close'){if(!same(tree,end.tree))throw Error('בסיום המקרה כותבים את המסקנה שהוכחה בו: ⁦'+format(end.tree)+'⁩. אין להחליף אותה בגרירה או במסקנה אחרת.');valid=true;caseBranch={assumption:assumption.tree,opening:assumption.number};}
     else valid=tree.type==='imp'&&same(tree.left,assumption.tree)&&same(tree.right,end.tree);
     scope=stack.slice(0,-1);
    }else{
     if(sources.some(s=>!prefix(s.scope,stack)))throw Error('אחת השורות שייכת להנחה שכבר נסגרה. מחוץ להנחה משתמשים רק במסקנה שהתקבלה בסגירתה.');
-    if(step.rule.startsWith('eq:')){
+    if(sources.some(s=>s.caseBranch)&&step.rule!=='cases')throw Error('זו מסקנה תחת הנחת מקרה. השתמשו בה רק באיחוד מקרים המכסים את כל האפשרויות.');
+    if(step.rule==='cases'&&sources.some(s=>s.caseBranch)){
+     if(!sources.every(s=>s.caseBranch))throw Error('בחרו שתי מסקנות של מקרים, או שתי גרירות.');
+     const [a,b]=sources;
+     if(!opposite(a.caseBranch.assumption,b.caseBranch.assumption))throw Error('המקרים אינם מכסים את כל האפשרויות. כאן צריך מקרה P ומקרה ¬P.');
+     if(!same(a.tree,b.tree))throw Error('בשני המקרים צריך להוכיח את אותה מסקנה.');
+     if(!same(tree,a.tree))throw Error('איחוד המקרים נותן את המסקנה המשותפת ⁦'+format(a.tree)+'⁩, ללא הנחות המקרים.');
+     valid=true;
+    }else if(step.rule.startsWith('eq:')){
      const rewrite=step.rule==='eq:replacements'?checkReplacements(sources[0].formula,step.formula,step.replacements||[],allowed):checkStep(sources[0].formula,step.formula,step.rule.slice(3),allowed);
      if(rewrite.kind!=='valid')throw Object.assign(Error(rewrite.message),{feedback:rewrite});tree=read(step.formula,allowed);valid=true;
     }else if(step.rule==='table'){
@@ -92,9 +103,9 @@ export function checkDeduction(premises,steps,allowed,target){
     const counter=evidence?.counterexample;
     result={ok:false,message:counter?'המעבר אינו נובע משורות המקור: בהצבה המוצגת כל שורות המקור אמת והמסקנה שקר.':'הנוסחה אינה מתקבלת מן השורות האלה לפי הכלל שנבחר. בדקו את תזכורת הכלל ואת שורות המקור.',evidence};
    }else{
-    const line={number,formula:step.formula.trim().toUpperCase(),tree,scope,rule:step.rule,refs:[...refs],evidence,replacements:step.replacements};known.push(line);stack.splice(0,stack.length,...scope);
-    if(stack.length===0&&compare(line.formula,target).equal)goalLine=line.number;
-    result={ok:true,line,message:step.rule==='assume'?'ההנחה נפתחה. היא זמנית ואינה נתון.':'הצעד מוצדק.'+doubleNegationNote};
+    const line={number,formula:step.formula.trim().toUpperCase(),tree,scope,caseBranch,rule:step.rule,refs:[...refs],evidence,replacements:step.replacements};known.push(line);stack.splice(0,stack.length,...scope);
+    if(!caseBranch&&stack.length===0&&compare(line.formula,target).equal)goalLine=line.number;
+    result={ok:true,line,message:step.rule==='assume'?'ההנחה נפתחה. היא זמנית ואינה נתון.':caseBranch?'המקרה הסתיים. המסקנה תלויה בהנחתו; לאחר המקרה השני אפשר לאחד את המקרים.':'הצעד מוצדק.'+doubleNegationNote};
    }
   }catch(error){result=error.feedback?{...error.feedback,ok:false}:failure(error.message);}
   results.push(result);if(!result.ok)return {ok:false,complete:false,results,lines:known,open:[...stack]};

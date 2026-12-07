@@ -1,5 +1,5 @@
 // Small, keyboard-accessible completions for the set proof editor only.
-const words={forall:'∀',in:'∈',notin:'∉',subset:'⊆',supset:'⊇',intersect:'∩',union:'∪',empty:'∅',not:'¬',and:'∧',or:'∨',iff:'↔'};
+const words={forall:'∀',in:'∈',notin:'∉',subset:'⊆',supset:'⊇',intersect:'∩',union:'∪',times:'×',product:'×',empty:'∅',not:'¬',and:'∧',or:'∨',iff:'↔'};
 let serial=0;
 export function attachSetFormulaInput(input,panel){
  const menu=document.createElement('div');menu.className='formula-autocomplete';menu.id='set-completion-'+(++serial);menu.hidden=true;menu.setAttribute('role','listbox');menu.setAttribute('aria-label','השלמת סימון מתמטי');panel.append(menu);
@@ -20,7 +20,7 @@ export function attachSetFormulaInput(input,panel){
  input.addEventListener('input',e=>{
   if(e.isComposing)return;
   // Convert completed words only after a delimiter, so "notin" can be typed fully.
-  const pos=input.selectionStart,before=input.value.slice(0,pos),m=/(<->|->|\b(forall|notin|subset|supset|intersect|union|empty|not|and|or|iff|in)(?=\s$))\s?$/i.exec(before);
+  const pos=input.selectionStart,before=input.value.slice(0,pos),m=/(<->|->|\b(forall|notin|subset|supset|intersect|union|times|product|empty|not|and|or|iff|in)(?=\s$))\s?$/i.exec(before);
   if(m){const value=m[1]==='<->'?'↔':m[1]==='->'?'→':words[m[2].toLowerCase()],space=/\s$/.test(m[0])?' ':'';input.setRangeText(value+space,m.index,pos,'end');}
   refresh();
  });

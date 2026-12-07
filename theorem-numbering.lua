@@ -1,19 +1,22 @@
 --[[
 theorem-numbering.lua
 
-One shared, section-scoped counter for numbered theorem-like boxes, numbered
+Two section-scoped counters: exercises (.thmqst) are labelled "תרגיל 1",
+"תרגיל 2", etc.; the other numbered theorem-like boxes share the format
 
     chapter.section.item        e.g.  2.4.1, 2.4.2, 2.4.3, 2.5.1, ...
 
-as a single running sequence per "##" section. The boxes use classes Quarto does
+with independent running sequences per "##" section. The boxes use classes Quarto does
 NOT recognise (.thmdef/.thmthm/.thmprp/.thmexm/.thmlem/.thmcor), so Quarto leaves
 them alone and this filter owns them: it prepends the numbered title and applies
 the styling classes (.thmbox / .thmbox-<type>, defined in _styles.html for HTML).
 The chapter number is read from the input filename NN-slug.qmd.
 
 Extensions:
-  * .thmsim   — interactive simulation. Numbered on the SAME running counter as
-                everything else, which is why the box must exist in both formats:
+  * .thmqst   — exercise. Has its own counter, starting at 1 in each "##" section.
+                Examples, games and other teaching boxes never advance it.
+  * .thmsim   — interactive simulation. Shares the teaching-box counter,
+                which is why the box must exist in both formats:
                 if it appeared only in HTML, every box after it in the section
                 would carry a different number in the PDF. So the box itself is
                 format-agnostic and only its contents are conditional — the
@@ -21,6 +24,8 @@ Extensions:
   * .thmgame  — a game from games/<name>/ (Discrete Mathematics notes). Numbered
                 like .thmsim; the box holds a one-line goal, the embedded iframe and
                 a link to the game's own page.
+  * .thmactivity — interactive activity or exploration; shares the teaching-box
+                   counter, but is not labelled or illustrated as a game.
   * .thmchk   — "בדיקה עצמית" (ported from the BGU book): a short check, normally a
                 quiz plus a foldable solution. UNNUMBERED, like .thmwarn/.thmkey.
   * .thmproof — proof box: label "הוכחה." but UNNUMBERED; styled .thmbox-proof.
@@ -38,6 +43,8 @@ Extensions:
                 hypothesis is needed. .thmkey (חשוב לזכור, blue): an insight or a
                 fact to carry forward. icon="idea|rule|calc|convention|method" adds
                 a glyph in HTML (.thmicon-*) and, except for idea, a role word.
+  * .thmexpl — explanation (הסבר): unnumbered, with its own helper illustration.
+               Unpacks a definition, statement or notation without advancing counters.
   * .foldable — in HTML the block is wrapped in <details> (click to reveal); in
                 PDF it is shown as-is. (Marker class only; deliberately NOT named
                 "collapse", which is a Bootstrap utility that forces display:none.)
@@ -55,9 +62,10 @@ local BOX = {
   thmthm = { word = "משפט",  css = "theorem"     },
   thmprp = { word = "טענה",  css = "proposition" },
   thmexm = { word = "דוגמה", css = "example"     },
-  thmqst = { word = "שאלה",  css = "question"   },
+  thmqst = { word = "תרגיל",  css = "question"   },
   thmsim = { word = "סימולציה", css = "simulation" },
   thmgame = { word = "משחק", css = "game" },
+  thmactivity = { word = "פעילות אינטראקטיבית", css = "activity" },
   thmlem = { word = "למה",   css = "lemma"       },
   thmcor = { word = "מסקנה", css = "corollary"   },
 }
@@ -70,6 +78,7 @@ local UNNUMBERED = {
   thmerror = { word = "טעות נפוצה", css = "warning" },
   thmwarn = { word = "שימו לב",    css = "warning"   },
   thmkey  = { word = "חשוב לזכור", css = "key-point" },
+  thmexpl = { word = "הסבר",       css = "explanation" },
   thmchk  = { word = "בדיקה עצמית", css = "self-check" },
 }
 
@@ -81,7 +90,7 @@ local ROLE_WORD = {
   convention = "מוסכמה",
 }
 
--- id -> the label this filter gave that box, e.g. "שאלה 2.4.9". Used to fill in
+-- id -> the label this filter gave that box, e.g. "תרגיל 9". Used to fill in
 -- cross-reference links written as [](#box-id), so a citation never carries a
 -- hardcoded number that goes stale when a box is inserted above it.
 local labels = {}
@@ -161,7 +170,7 @@ end
 
 -- Small decorative illustrations live in the body, below the label.
 local HELPER_ART = {
-  warning = true, ["key-point"] = true, terminology = true,
+  warning = true, ["key-point"] = true, explanation = true, terminology = true,
   summary = true, notation = true, method = true, ["self-check"] = true, components = true,
 }
 local function add_helper_art(b, css)
@@ -172,7 +181,7 @@ local function add_helper_art(b, css)
   end
 end
 
-local chap, section, item, is_html
+local chap, section, item, exercise_item, is_html
 local process
 
 process = function(blocks, in_optional)
@@ -188,11 +197,13 @@ process = function(blocks, in_optional)
         chap = n
         section = 0
         item = 0
+        exercise_item = 0
       end
       out[#out + 1] = b
     elseif b.t == "Header" and b.level == 2 and not in_optional then
       section = section + 1
       item = 0
+      exercise_item = 0
       out[#out + 1] = b
     elseif b.t == "Div" then
       local orig       = b.classes
@@ -264,8 +275,13 @@ process = function(blocks, in_optional)
           if in_optional or not chap or has_class(orig, "unnumbered") then
             text = word                                  -- unnumbered
           else
-            item = item + 1
-            text = word .. " " .. chap .. "." .. section .. "." .. item
+            if has_class(orig, "thmqst") then
+              exercise_item = exercise_item + 1
+              text = word .. " " .. exercise_item
+            else
+              item = item + 1
+              text = word .. " " .. chap .. "." .. section .. "." .. item
+            end
           end
           local t = b.attributes and b.attributes.title  -- optional title, e.g. "סדרת פיבונאצ׳י"
           if b.identifier and b.identifier ~= "" then labels[b.identifier] = text end
@@ -333,7 +349,7 @@ function Pandoc(doc)
   -- nil and each chapter's `#` heading sets it instead. Never bail out: a box met while
   -- `chap` is unknown still gets its label, just without a number.
   chap = chapter_number()
-  section, item = 0, 0
+  section, item, exercise_item = 0, 0, 0
   if quarto and quarto.doc and quarto.doc.is_format then
     is_html = quarto.doc.is_format("html")
   else

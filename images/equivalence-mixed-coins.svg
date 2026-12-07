@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="600" viewBox="0 0 760 600" role="img" aria-labelledby="title desc">
+<title id="title">תשעה עשר מטבעות בארבעה ערכים</title><desc id="desc">עשרה מטבעות של 5 שקלים מסומנים c₁ עד c₁₀; ארבעה של שקל אחד מסומנים d₁ עד d₄; שלושה של 2 שקלים מסומנים e₁ עד e₃; שניים של 10 שקלים מסומנים f₁ ו־f₂. כל סימון מזהה מטבע נפרד.</desc>
+<rect x="8" y="8" width="744" height="584" rx="24" fill="#f8fafb" stroke="#b7c7d1" stroke-width="2"/>
+<g transform="translate(96 70)" data-coin="c₁" data-value="5">
+<circle r="41" fill="#ebcb77" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-30 -15l5 -6M23 21l5 -5" stroke="#9a835d" stroke-width="1.5" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">5</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">c₁</text>
+</g>
+<g transform="translate(238 70)" data-coin="d₁" data-value="1">
+<circle r="41" fill="#e4e9ee" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-18 -28l8 -3M24 17l3 -8" stroke="#fff8df" stroke-width="2" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">1</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">d₁</text>
+</g>
+<g transform="translate(380 70)" data-coin="c₂" data-value="5">
+<circle r="41" fill="#e1bc68" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">5</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">c₂</text>
+</g>
+<g transform="translate(522 70)" data-coin="f₁" data-value="10">
+<circle r="41" fill="#f0d694" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<circle r="29" fill="#e2e7e8" stroke="#9a835d"/>
+<path d="M-30 -15l5 -6M23 21l5 -5" stroke="#9a835d" stroke-width="1.5" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">10</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">f₁</text>
+</g>
+<g transform="translate(664 70)" data-coin="e₁" data-value="2">
+<circle r="41" fill="#cbd8df" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-18 -28l8 -3M24 17l3 -8" stroke="#fff8df" stroke-width="2" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">2</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">e₁</text>
+</g>
+<g transform="translate(96 210)" data-coin="c₃" data-value="5">
+<circle r="41" fill="#e1bc68" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">5</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">c₃</text>
+</g>
+<g transform="translate(238 210)" data-coin="c₄" data-value="5">
+<circle r="41" fill="#ebcb77" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-30 -15l5 -6M23 21l5 -5" stroke="#9a835d" stroke-width="1.5" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">5</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">c₄</text>
+</g>
+<g transform="translate(380 210)" data-coin="d₂" data-value="1">
+<circle r="41" fill="#e4e9ee" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-18 -28l8 -3M24 17l3 -8" stroke="#fff8df" stroke-width="2" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">1</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">d₂</text>
+</g>
+<g transform="translate(522 210)" data-coin="c₅" data-value="5">
+<circle r="41" fill="#e1bc68" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">5</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">c₅</text>
+</g>
+<g transform="translate(664 210)" data-coin="e₂" data-value="2">
+<circle r="41" fill="#cbd8df" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-30 -15l5 -6M23 21l5 -5" stroke="#9a835d" stroke-width="1.5" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">2</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">e₂</text>
+</g>
+<g transform="translate(96 350)" data-coin="f₂" data-value="10">
+<circle r="41" fill="#f0d694" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<circle r="29" fill="#e2e7e8" stroke="#9a835d"/>
+<path d="M-18 -28l8 -3M24 17l3 -8" stroke="#fff8df" stroke-width="2" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">10</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">f₂</text>
+</g>
+<g transform="translate(238 350)" data-coin="c₆" data-value="5">
+<circle r="41" fill="#e1bc68" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">5</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">c₆</text>
+</g>
+<g transform="translate(380 350)" data-coin="c₇" data-value="5">
+<circle r="41" fill="#ebcb77" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-30 -15l5 -6M23 21l5 -5" stroke="#9a835d" stroke-width="1.5" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">5</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">c₇</text>
+</g>
+<g transform="translate(522 350)" data-coin="d₃" data-value="1">
+<circle r="41" fill="#e4e9ee" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-18 -28l8 -3M24 17l3 -8" stroke="#fff8df" stroke-width="2" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">1</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">d₃</text>
+</g>
+<g transform="translate(664 350)" data-coin="c₈" data-value="5">
+<circle r="41" fill="#e1bc68" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">5</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">c₈</text>
+</g>
+<g transform="translate(96 490)" data-coin="e₃" data-value="2">
+<circle r="41" fill="#cbd8df" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-30 -15l5 -6M23 21l5 -5" stroke="#9a835d" stroke-width="1.5" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">2</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">e₃</text>
+</g>
+<g transform="translate(238 490)" data-coin="c₉" data-value="5">
+<circle r="41" fill="#f1d792" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-18 -28l8 -3M24 17l3 -8" stroke="#fff8df" stroke-width="2" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">5</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">c₉</text>
+</g>
+<g transform="translate(380 490)" data-coin="d₄" data-value="1">
+<circle r="41" fill="#e4e9ee" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">1</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">d₄</text>
+</g>
+<g transform="translate(522 490)" data-coin="c₁₀" data-value="5">
+<circle r="41" fill="#ebcb77" stroke="#75644a" stroke-width="2.5"/>
+<circle r="35" fill="none" stroke="#9a835d" stroke-width="1"/>
+<path d="M-30 -15l5 -6M23 21l5 -5" stroke="#9a835d" stroke-width="1.5" fill="none"/>
+<text y="5" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-size="30" fill="#3e3529">5</text>
+<text y="25" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" fill="#3e3529">₪</text>
+<text y="65" text-anchor="middle" direction="ltr" font-family="Georgia,serif" font-style="italic" font-size="23" fill="#17364b">c₁₀</text>
+</g>
+</svg>

@@ -16,7 +16,8 @@ export function inferenceView(name,sources,conclusion){
 const forms={
  mp:[['P -> Q','P'],'Q'],mt:[['P -> Q','!Q'],'!P'],hs:[['P -> Q','Q -> R'],'P -> R'],
  'and-in':[['P','Q'],'P & Q'],'and-out':[['P & Q'],'P'],
- 'iff-use':[['P <-> Q','P'],'Q'],false:[['P','!P'],'F'],cases:[['P -> R','!P -> R'],'R'],
+ 'iff-use':[['P <-> Q','P'],'Q'],false:[['P','!P'],'F'],cases:[[{formula:'Q',label:'במקרה P'},{formula:'Q',label:'במקרה ¬P'}],'Q'],
+ 'case-close':[[{formula:'P',label:'הנחת המקרה'},{formula:'Q',label:'הוכח תחת ההנחה'}],'Q'],
  raa:[[{formula:'P',label:'הנחה זמנית'},{formula:'F',label:'תחת ההנחה'}],'!P'],
  conditional:[[{formula:'P',label:'הנחה זמנית'},{formula:'Q',label:'תחת ההנחה'}],'P -> Q'],
 };
@@ -28,6 +29,8 @@ export function formalRuleReminder(rule){
 export function ruleFormulaLabel(rule){
  const form=forms[rule.id];
  if(!form)return rule.name+(rule.id==='assume'?' — P':'');
+ if(rule.id==='case-close')return rule.name+' — מסקנה Q תחת הנחת המקרה';
+ if(rule.id==='cases')return rule.name+' — אותה מסקנה Q בשני המקרים';
  if(rule.id==='raa')return rule.name+' — ⁦(P → F) → ¬P⁩';
  if(rule.id==='conditional')return rule.name+' — ⁦P … Q; P → Q⁩';
  const premises=form[0].map(s=>typeof s==='string'?s:s.formula);

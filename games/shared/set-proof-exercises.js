@@ -1,3 +1,5 @@
+import {CHAPTER2_PROOFS} from './chapter2-drill-proofs.js';
+import {RELATION_DRILL_PROOFS} from './relation-drill-proofs.js';
 import {BASIC_RULES} from './set-proof-checker.js';
 const defaults={sets:['A','B','C','U','X'],objects:['x'],rules:[...BASIC_RULES,'intersection','union','difference','empty']};
 const part=(givens,start,goal,extra={})=>({...defaults,givens,start,goal,...extra});
@@ -11,11 +13,23 @@ function equality(title,givens,left,right,hint,extra={}){
     equivalence:[part(givens,`x ∈ (${left})`,`x ∈ (${right})`,{...extra,mode:'equivalence',intro:'יהי x. נראה שתנאי השייכות לשתי הקבוצות שקולים.',conclusion:`${left} = ${right}`,rules:rules.filter(r=>r.startsWith('eq:')||['equal-use','intersection','union','difference','complement','empty','symmetric','power'].includes(r))})]};
 }
 const withComplement={universe:'U',rules:[...defaults.rules,'complement']};
+const relationConfig={sets:['A','B','R','S'],objects:['x'],rules:[...defaults.rules,'product','symmetric'],explicitDefinitions:['product'],intro:'נוכיח שכל איבר x של הקבוצה המתקבלת שייך ל־A × B. בכך נראה שכל איבר שלה הוא זוג סדור עם רכיב ראשון ב־A ורכיב שני ב־B.'};
+const relationGivens=['R ⊆ A × B','S ⊆ A × B'];
+const productSwapGivens=['A × B = B × A','a0 ∈ A','b0 ∈ B'];
+const productSwapConfig={sets:['A','B'],objects:['x','a0','b0'],rules:[...BASIC_RULES,'product'],explicitDefinitions:['product'],intro:'מכיוון ששתי הקבוצות אינן ריקות, נבחר איברים קבועים a0 ∈ A ו־b0 ∈ B. אין מניחים שהם שווים. בהוכחת כל הכלה בוחרים איבר שרירותי נוסף, למשל x.'};
 export const SET_PROOFS={
-  'relation-union':inclusion('איחוד יחסים',['R ⊆ P','S ⊆ P'],'R ∪ S','P','כאן P = A × B. פתחו שני מקרים לפי השייכות ל־R או ל־S. בכל מקרה השתמשו בהכלה המתאימה.',{sets:['R','S','P']}),
+  'product-commutation':{title:'שוויון קבוצות משוויון המכפלות בסדר הפוך',target:'A = B',hint:'להוכחת A ⊆ B, קחו x ∈ A וצרפו אליו את b0 ∈ B. השתמשו בשוויון המכפלות ובדקו לאיזו קבוצה שייך הרכיב הראשון. להכלה השנייה השתמשו ב־a0 ∈ A ובאיבר שרירותי של B.',parts:[
+    inc(productSwapGivens,'A','B',{...productSwapConfig,title:'ההכלה הראשונה'}),
+    inc(productSwapGivens,'B','A',{...productSwapConfig,title:'ההכלה השנייה'}),
+  ]},
+  'relation-union':inclusion('איחוד יחסים',relationGivens,'R ∪ S','A × B','יהי x ∈ R ∪ S. לפי הגדרת האיחוד x ∈ R או x ∈ S. בכל מקרה, ההכלה הנתונה המתאימה נותנת x ∈ A × B.',relationConfig),
+  'relation-intersection':inclusion('חיתוך יחסים',relationGivens,'R ∩ S','A × B','איבר ששייך לחיתוך שייך בפרט ל־R. השתמשו בכך ש־R מוכל במכפלה A × B.',relationConfig),
+  'relation-difference':inclusion('הפרש יחסים',relationGivens,'R ∖ S','A × B','פתחו את הגדרת ההפרש. השייכות ל־R וההכלה הנתונה נותנות שייכות למכפלה.',relationConfig),
+  'relation-complement':inclusion('משלים יחס ביחס למכפלה',['R ⊆ A × B'],'(A × B) ∖ R','A × B','לפי הגדרת ההפרש, כל איבר ב־(A × B) ∖ R כבר שייך למכפלה. המשלים כאן נלקח ביחס ל־A × B.',relationConfig),
+  'relation-symmetric-difference':inclusion('הפרש סימטרי של יחסים',relationGivens,'R △ S','A × B','איבר בהפרש הסימטרי שייך ל־R ולא ל־S, או ל־S ולא ל־R. בכל מקרה השתמשו בשייכות ובהכלה המתאימות.',relationConfig),
   'inclusion-chain':inclusion('שרשרת הכלות',['A ⊆ B','B ⊆ C'],'A','C','פתחו את הגדרת ההכלה במטרה. עקבו אחר איבר כלשהו באמצעות שתי ההכלות הנתונות.'),
   'intersection-target':inclusion('שתי דרישות לאותו איבר',['A ⊆ B','A ⊆ C'],'A','B ∩ C','כדי להגיע לחיתוך, הראו בנפרד שייכות ל־B ול־C.'),
-  'union-target':inclusion('שתי דרכים לאותה קבוצה',['A ⊆ C','B ⊆ C'],'A ∪ B','C','פתחו שני מקרים על פי השייכות לאיחוד. סגרו כל ענף כגרירה, ואז השתמשו בכלל המקרים.'),
+  'union-target':inclusion('הכלת איחוד בקבוצה',['A ⊆ C','B ⊆ C'],'A ∪ B','C','לפי הגדרת האיחוד, x שייך ל־A או ל־B. בכל מקרה הוכיחו x ∈ C. סיימו כל מקרה עם אותה מסקנה, ואז הסיקו x ∈ C באיחוד המקרים. אפשר גם להשתמש בגרירות שמתקבלות מההכלות הנתונות.'),
   'mixed-union':inclusion('וגם, ואז או',[],'A ∩ (B ∪ C)','(A ∩ B) ∪ C','פצלו את השייכות לחיתוך. מן השייכות לאיחוד מתקבלים שני מקרים.'),
   'double-difference':equality('הפרש בתוך הפרש',[],'A ∖ (A ∖ B)','A ∩ B','פתחו את הגדרת ההפרש לתנאי השייכות המלא: שייכות לראשונה וגם אי־שייכות לשנייה. חילוץ אחד החלקים הוא צעד נפרד של הוצאת חלק מ״וגם״.',{explicitDefinitions:['difference']}),
   'proof-union':inclusion('מהאיחוד אל איחוד גדול יותר',['A ⊆ B'],'A ∪ C','B ∪ C','בשני המקרים אפשר להגיע לאיחוד המבוקש, אך לאותו מקור אין תפקיד בשניהם.'),
@@ -50,3 +64,6 @@ for(const [id,exercise]of Object.entries(SET_PROOFS))if((id.startsWith('hw-')&&!
 
 // This first set-law proof translates membership through logical equivalences.
 SET_PROOFS['proof-demorgan'].defaultMethod='equivalence';
+
+// Additional practice chooses its own prerequisite rules.
+Object.assign(SET_PROOFS,CHAPTER2_PROOFS,RELATION_DRILL_PROOFS);

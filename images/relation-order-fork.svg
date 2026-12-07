@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="240" viewBox="0 0 360 240" role="img" aria-labelledby="title desc">
+<title id="title">Hasse diagram on u, v, w</title>
+<desc id="desc">u and v are below w. There is a cover edge from each to w, and no comparison between u and v.</desc>
+<rect width="360" height="240" rx="12" fill="#f8fafc"/>
+<g stroke="#334155" stroke-width="3" fill="none"><path d="M90 190L180 50L270 190"/></g>
+<g fill="#fff" stroke="#0f766e" stroke-width="3"><circle cx="90" cy="190" r="22"/><circle cx="270" cy="190" r="22"/><circle cx="180" cy="50" r="22"/></g>
+<g font-family="Arial,sans-serif" font-size="23" text-anchor="middle" dominant-baseline="central" fill="#0f172a"><text x="90" y="190">u</text><text x="270" y="190">v</text><text x="180" y="50">w</text></g>
+</svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="650" viewBox="0 0 680 650" role="img" aria-labelledby="title desc">
+  <title id="title">שלושה ילדים, ארבע סוכריות לכל ילד — שנים עשר זוגות סדורים</title>
+  <desc id="desc">הילדים מסומנים a₁, a₂, a₃. לכל ילד ארבע סוכריות, המסומנות בזוגות שהרכיב הראשון שלהם הוא סימון הילד והרכיב השני הוא b₁, b₂, b₃ או b₄. כל אחד משנים עשר הזוגות מופיע בדיוק פעם אחת.</desc>
+  <defs>
+    <g id="child" stroke="#294555" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M-24 61L-29 94M24 61L29 94" fill="none" stroke-linecap="round"/>
+      <path d="M-27 100L-21 66Q0 51 21 66L27 100Z" fill="currentColor"/>
+      <circle cy="32" r="23" fill="#f3ceae"/>
+      <path d="M-23 29Q-24 4 0 8Q25 7 23 28Q11 24 5 16Q-6 28-23 29Z" fill="#5a4140"/>
+      <path d="M-8 44Q0 50 8 44" fill="none" stroke-linecap="round"/>
+      <path d="M-7 32v2M7 32v2" stroke-linecap="round"/>
+    </g>
+    <g id="candy" stroke="#294555" stroke-width="2" stroke-linejoin="round">
+      <path d="M-22-8L-43-18L-38 0L-43 18L-22 8M22-8L43-18L38 0L43 18L22 8" fill="#f8deaf"/>
+      <rect x="-25" y="-18" width="50" height="36" rx="13" fill="currentColor"/>
+      <path d="M-10-16L9 16M3-17L20 10" stroke="#fff" stroke-width="5" opacity=".6"/>
+    </g>
+  </defs>
+  <g transform="translate(0 0)" data-first="a₁">
+    <rect x="12" y="10" width="656" height="202" rx="20" fill="#eff7fb" stroke="#36829a" stroke-width="2"/>
+    <use href="#child" x="78" y="43" color="#80c7d8"/>
+    <text x="78" y="135" font-family="Georgia, serif" font-size="27" text-anchor="middle" direction="ltr" fill="#17364b">a₁</text>
+    <path d="M145 28V193" stroke="#c5d5df" stroke-width="2"/>
+    <use href="#candy" x="214" y="77" color="#e6ad54"/>
+    <text x="214" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₁, b₁)</text>
+    <use href="#candy" x="342" y="77" color="#82b99a"/>
+    <text x="342" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₁, b₂)</text>
+    <use href="#candy" x="470" y="77" color="#b7a1d7"/>
+    <text x="470" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₁, b₃)</text>
+    <use href="#candy" x="598" y="77" color="#e4a39e"/>
+    <text x="598" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₁, b₄)</text>
+    <text x="405" y="181" font-family="Arial, sans-serif" font-size="22" text-anchor="middle" direction="rtl" fill="#294555">ארבע סוכריות</text>
+  </g>
+  <g transform="translate(0 214)" data-first="a₂">
+    <rect x="12" y="10" width="656" height="202" rx="20" fill="#f5f1fa" stroke="#82639c" stroke-width="2"/>
+    <use href="#child" x="78" y="43" color="#b5a1d2"/>
+    <text x="78" y="135" font-family="Georgia, serif" font-size="27" text-anchor="middle" direction="ltr" fill="#17364b">a₂</text>
+    <path d="M145 28V193" stroke="#c5d5df" stroke-width="2"/>
+    <use href="#candy" x="214" y="77" color="#e6ad54"/>
+    <text x="214" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₂, b₁)</text>
+    <use href="#candy" x="342" y="77" color="#82b99a"/>
+    <text x="342" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₂, b₂)</text>
+    <use href="#candy" x="470" y="77" color="#b7a1d7"/>
+    <text x="470" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₂, b₃)</text>
+    <use href="#candy" x="598" y="77" color="#e4a39e"/>
+    <text x="598" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₂, b₄)</text>
+    <text x="405" y="181" font-family="Arial, sans-serif" font-size="22" text-anchor="middle" direction="rtl" fill="#294555">ארבע סוכריות</text>
+  </g>
+  <g transform="translate(0 428)" data-first="a₃">
+    <rect x="12" y="10" width="656" height="202" rx="20" fill="#fcf4e9" stroke="#ac7a38" stroke-width="2"/>
+    <use href="#child" x="78" y="43" color="#e3ba7b"/>
+    <text x="78" y="135" font-family="Georgia, serif" font-size="27" text-anchor="middle" direction="ltr" fill="#17364b">a₃</text>
+    <path d="M145 28V193" stroke="#c5d5df" stroke-width="2"/>
+    <use href="#candy" x="214" y="77" color="#e6ad54"/>
+    <text x="214" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₃, b₁)</text>
+    <use href="#candy" x="342" y="77" color="#82b99a"/>
+    <text x="342" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₃, b₂)</text>
+    <use href="#candy" x="470" y="77" color="#b7a1d7"/>
+    <text x="470" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₃, b₃)</text>
+    <use href="#candy" x="598" y="77" color="#e4a39e"/>
+    <text x="598" y="132" font-family="Georgia, serif" font-size="29" text-anchor="middle" direction="ltr" fill="#17364b">(a₃, b₄)</text>
+    <text x="405" y="181" font-family="Arial, sans-serif" font-size="22" text-anchor="middle" direction="rtl" fill="#294555">ארבע סוכריות</text>
+  </g>
+</svg>

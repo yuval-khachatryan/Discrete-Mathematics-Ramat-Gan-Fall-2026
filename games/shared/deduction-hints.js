@@ -14,6 +14,8 @@ export function deductionCandidates(rule,formulas){
   if(rule==='and-in')candidates.push({type:'and',args:[a,b]},{type:'and',args:[b,a]});
   if(rule==='false'&&opposite(a,b))candidates.push({type:'const',value:false});
   if(rule==='raa'&&b.type==='const'&&!b.value)candidates.push(a.type==='not'?a.arg:neg(a));
+  if(rule==='case-close')candidates.push(b);
+  if(rule==='cases'&&same(a,b))candidates.push(a);
   if(rule==='conditional')candidates.push({type:'imp',left:a,right:b});
   for(const [p,q]of [[a,b],[b,a]]){
    if(p.type==='imp'){

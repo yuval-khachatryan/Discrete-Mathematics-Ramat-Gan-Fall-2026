@@ -104,9 +104,9 @@ try{
  assert.equal(await answerA.getAttribute('open'),null);
  assert.equal(await answerB.getAttribute('open'),'');
  await answerB.locator('summary').click();
- for(const [kind,answer]of [['menu','forall a in S exists b in M (L(a,b))'],['menu-negation','exists a in S forall b in M (not L(a,b))']]){
+ for(const [kind,answer]of [['menu','forall a exists b (L(a,b))'],['menu-negation','exists a forall b (not L(a,b))']]){
   const part=page.locator(`[data-quantifier-writing="${kind}"]`),field=part.locator('input');
-  await field.fill('forall x in S: exists y in M: L(y,x)');await field.press('Enter');assert.equal(await part.locator('.bk-bad').count(),1);
+  await field.fill('forall x: exists y: L(y,x)');await field.press('Enter');assert.equal(await part.locator('.bk-bad').count(),1);
   await field.fill(answer);await field.press('Enter');assert.equal(await part.locator('.bk-good').count(),1);
  }
  const games=await browser.newPage();
@@ -144,11 +144,11 @@ try{
  await games.close();
  const negations=page.locator('[data-quantifier-negation]');
  assert.equal(await negations.count(),2);
- for(const [i,answer]of ['exists x in D (not P(x))','forall x in D (not P(x))'].entries()){
+ for(const [i,answer]of ['exists x (not P(x))','forall x (not P(x))'].entries()){
   const part=negations.nth(i),input=part.locator('input');
   await part.getByRole('button',{name:'בדיקה',exact:true}).click();
   assert.equal(await part.locator('.bk-bad').count(),1);
-  await input.fill(i===0?'∀x ∈ D: ¬P(x)':'∃x ∈ D: ¬P(x)');
+  await input.fill(i===0?'∀x: ¬P(x)':'∃x: ¬P(x)');
   await input.press('Enter');assert.match(await part.locator('.bk-bad').innerText(),/מחליפים את הכמת/);
   await input.fill(answer);await input.press('Enter');
   assert.equal(await part.locator('.bk-good').count(),1);
@@ -189,10 +189,16 @@ try{
  const drawPair=async(a,b)=>{await vertex(a).click();await vertex(b).click();};
  const checkDrawing=()=>drawing.getByRole('button',{name:'בדיקה',exact:true}).click();
  assert.equal(await drawing.locator('[role="button"]').count(),4);
- await drawPair(1,2);await drawPair(2,3);await drawPair(1,3);await checkDrawing();
+ assert.equal(await drawing.locator('.relation-result').isVisible(),false);
+ await drawPair(1,2);await drawPair(2,3);await drawPair(1,3);
+ assert.equal(await drawing.locator('.relation-result').isVisible(),false);
+ await checkDrawing();
+ assert.equal(await drawing.locator('.relation-result').isVisible(),true);
  assert.equal(await drawing.locator('> .bk-bad').count(),1,'a route does not justify adding its shortcut');
- await drawPair(1,3);await checkDrawing();assert.equal(await drawing.locator('> .bk-good').count(),1);
+ await drawPair(1,3);assert.equal(await drawing.locator('.relation-result').isVisible(),false);
+ await checkDrawing();assert.equal(await drawing.locator('> .bk-good').count(),1);
  await drawing.locator('.stage-navigation [data-stage="1"]').click();
+ assert.equal(await drawing.locator('.relation-result').isVisible(),false);
  await vertex(1).focus();await vertex(1).press('Enter');await vertex(2).press('Space');
  await drawPair(2,1);await checkDrawing();assert.equal(await drawing.locator('> .bk-good').count(),1);
  await drawing.locator('.stage-navigation [data-stage="2"]').click();
@@ -203,6 +209,7 @@ try{
  assert.equal(await drawing.locator('.relation-current').innerText(),current);
  assert.equal(await drawing.locator('.answer-reveal [data-pair]').count(),3);
  await drawing.getByRole('button',{name:'איפוס',exact:true}).click();
+ assert.equal(await drawing.locator('.relation-result').isVisible(),false);
  assert.equal(await drawing.locator('.relation-board').first().locator('[data-pair]').count(),0);
  assert.equal(await drawing.locator('[role="button"]').count(),4,'reset retains isolated vertices');
  assert.equal(await drawing.locator('.answer-reveal').getAttribute('open'),null);
@@ -309,21 +316,17 @@ try{
    await box.getByRole('button',{name:'איפוס',exact:true}).click();assert.equal(await box.locator('[aria-pressed=true]').count(),0);
   }
   if(data.type==='venn'){
-   const stages=box.locator('.stage-navigation [data-stage]');
-   assert.equal(await stages.count(),data.tasks.length);
-   await box.locator('.sets-cards button').first().click();
-   await stages.nth(1).click();await stages.nth(0).click();
-   assert.equal(await box.locator('.sets-cards button').first().getAttribute('aria-pressed'),'true');
-   await box.getByRole('button',{name:'איפוס',exact:true}).click();
+   assert.equal(await box.locator('.stage-navigation,.sets-stage').count(),0);
+   assert.equal(await box.locator('.sets-venn-question').count(),data.tasks.length);
    for(const [i,t]of data.tasks.entries()){
-    await check();assert.equal(await box.locator('.bk-bad').count(),1);
-    for(const region of t.regions){const b=box.locator('.sets-cards button').nth(region);await b.focus();await page.keyboard.press('Space');}
-    await check();assert.equal(await box.locator('.bk-good').count(),1);
-    assert.equal(await box.locator('.sets-venn .selected').count(),t.regions.length);
-    if(i<data.tasks.length-1)await box.getByRole('button',{name:'לשלב הבא',exact:true}).click();
+    const part=box.locator('.sets-venn-question').nth(i);
+    await part.getByRole('button',{name:'בדיקה',exact:true}).click();assert.equal(await part.locator('.bk-bad').count(),1);
+    for(const region of t.regions){const b=part.locator('.sets-cards button').nth(region);await b.focus();await page.keyboard.press('Space');}
+    await part.getByRole('button',{name:'בדיקה',exact:true}).click();assert.equal(await part.locator('.bk-good').count(),1);
+    assert.equal(await part.locator('.sets-venn .selected').count(),t.regions.length);
+    await part.getByRole('button',{name:'איפוס',exact:true}).click();
+    await part.locator('[data-region="1"]').click();assert.equal(await part.locator('.sets-cards button').nth(1).getAttribute('aria-pressed'),'true');
    }
-   await box.getByRole('button',{name:'איפוס',exact:true}).click();
-   await box.locator('[data-region="1"]').click();assert.equal(await box.locator('.sets-cards button').nth(1).getAttribute('aria-pressed'),'true');
   }
   if(data.type==='power'){
    for(const subset of subsets(data.atoms)){

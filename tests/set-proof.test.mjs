@@ -331,3 +331,36 @@ test('De Morgan opens with a short equivalence proof before set laws are availab
  const invalid=[...steps];invalid[0]=step('complement','x ∉ A','S1');
  assert.equal(checkSetProof(exercise.equivalence[0],invalid).ok,false);
 });
+
+test('complement inclusion accepts contradiction from nonmembership in the target complement',async()=>{
+ const {getSetProofVariants}=await import('../games/shared/set-proof-models.js');
+ const variant=getSetProofVariants('complement-inclusion').find(v=>v.id==='negated-complement');
+ const steps=variant.models[0],state=verify('complement-inclusion',steps);
+ const assumed=state.rows.find(r=>r.rule==='assume');assert.equal(show(assumed.formula),'x ∉ Aᶜ');
+ const closed=state.rows.find(r=>r.rule==='raa');assert.equal(show(closed.formula),'x ∈ Aᶜ');
+ // Neither the contradiction under the temporary assumption nor its unclosed
+ // conclusion is enough to finish the inclusion for an arbitrary element.
+ const closeIndex=steps.findIndex(s=>s.rule==='raa');
+ assert.equal(checkSetProof(SET_PROOFS['complement-inclusion'].parts[0],steps.slice(0,closeIndex)).reached,false);
+ const wrong=steps.map((s,i)=>i===closeIndex?{...s,formula:'x ∈ A'}:s);
+ assert.equal(checkSetProof(SET_PROOFS['complement-inclusion'].parts[0],wrong).ok,false);
+});
+
+test('complement inclusion accepts a student-derived implication followed by modus tollens',()=>{
+ const config=SET_PROOFS['complement-inclusion'].parts[0];
+ const body=[
+  step('assume','x ∈ A'),
+  step('subset-definition','∀t ∈ A (t ∈ B)','G1'),
+  step('forall-use','x ∈ B','S3','S2'),
+  step('conditional','(x ∈ A) → (x ∈ B)','S2','S4'),
+  step('complement','x ∉ B','S1'),
+  step('mt','x ∉ A','S5','S6'),
+  step('complement','x ∈ Aᶜ','S7'),
+ ];
+ verify('complement-inclusion',wrapInclusion(config,body));
+ // The same proof remains valid when the two inference sources are selected
+ // in reverse order; acceptance is based on the rule, not a model transcript.
+ verify('complement-inclusion',wrapInclusion(config,body.map(s=>['forall-use','mt'].includes(s.rule)?{...s,sources:[...s.sources].reverse()}:s)));
+ const wrong=body.map(s=>s.rule==='mt'?{...s,formula:'x ∈ A'}:s);
+ const result=checkSetProof(config,wrapInclusion(config,wrong));assert.equal(result.ok,false);assert.equal(result.error.index,6);
+});

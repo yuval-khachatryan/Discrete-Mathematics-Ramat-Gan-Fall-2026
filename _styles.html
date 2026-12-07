@@ -2,6 +2,8 @@
 <link rel="stylesheet" href="games/shared/venn-workshop.css">
 <link rel="stylesheet" href="games/shared/knight-workshop.css">
 <link rel="stylesheet" href="games/shared/set-proof.css">
+<link rel="stylesheet" href="games/shared/relation-workshop.css">
+<link rel="stylesheet" href="games/shared/snack-partition.css">
 <style>
 .todo {
   color: #8a8a8a;
@@ -28,6 +30,7 @@
 .tf-quiz .tf-opt:hover {
   background: #ececec;
 }
+.tf-quiz .tf-opt[aria-pressed="true"] { outline: 2px solid #245a7a; outline-offset: 2px; }
 .tf-quiz .tf-opt.correct {
   background: #d4edda;
   border-color: #28a745;
@@ -141,6 +144,7 @@ iframe.widget-frame {
 .thmbox-self-check  { border-color: #db2777; background: #fdf2f8; }
 /* Game (.thmgame): the embedded game sits flush; the box supplies the padding. */
 .thmbox-game        { border-color: #ca8a04; background: #fefce8; }
+.thmbox-activity    { border-color: #0891b2; background: #ecfeff; }
 .thmbox-game > p:first-child > strong::before { content: "🎮"; margin-inline-end: 0.35em; }
 .thmbox-game iframe.widget-frame { margin: 0.5rem 0 0.2rem; }
 .thmbox-game .game-link { font-size: 0.92em; margin: 0.3rem 0 0; }
@@ -246,6 +250,8 @@ main table.table th, main table.table td { padding: 0.3rem 1rem; text-align: cen
 .thmbox-warning > p:first-child > strong { font-weight: 700; color: #be123c; }
 .thmbox-key-point   { border-color: #0891b2; border-inline-start-width: 6px; background: #ecfeff; }
 .thmbox-key-point > p:first-child > strong { font-weight: 700; color: #0e7490; }
+.thmbox-explanation { border-color: #6366a1; background: #f5f5fc; }
+.thmbox-explanation > p:first-child > strong { font-weight: 700; color: #494b80; }
 /* Helper illustrations are part of the box body, not the title. */
 .thmbox.has-helper-art { display: flow-root; }
 .thmbox.has-helper-art > p:first-child > strong::before { content: none; }
@@ -707,6 +713,7 @@ document.addEventListener("DOMContentLoaded", function () {
       btn.addEventListener("click", function () {
         quiz.querySelectorAll(".tf-opt").forEach(function (b) {
           b.classList.remove("correct", "incorrect");
+          b.setAttribute("aria-pressed", String(b === btn));
         });
         if (btn.getAttribute("data-val") === correct) {
           btn.classList.add("correct");
@@ -785,12 +792,12 @@ window.addEventListener("message", function (e) {
 </script>
 
 <style>
-.sets-ready { border:1px solid #cbd5e1; border-radius:12px; padding:1rem; margin:1rem 0; background:#fff; }
+.sets-ready { margin:1rem 0; padding:0; border:0; background:transparent; }
 .sets-ready button,.sets-ready select { min-height:44px; margin:.2rem; font:inherit; max-width:100%; }
 .sets-ready select { padding:.35rem; border:1px solid #94a3b8; border-radius:6px; }
-.sets-item { border:0; border-bottom:1px solid #e2e8f0; margin:0 0 1rem; padding:.5rem 0; min-width:0; }
-.sets-item legend,.sets-prompt { font-size:1rem; font-weight:600; line-height:1.8; }
-.sets-item input { width:100%; max-width:32rem; display:block; margin-bottom:.6rem; }
+.sets-item { border:0; margin:0 0 1.2rem; padding:0; min-width:0; }
+.sets-item legend,.sets-prompt { font:inherit; line-height:inherit; }
+.sets-item input { max-width:100%; }
 .sets-cards,.sets-saved { display:flex; flex-wrap:wrap; gap:.3rem; margin:.65rem 0; }
 .sets-cards button[aria-pressed=true] { background:#e0e7ff; border:2px solid #4f46e5; box-shadow:inset 0 0 0 1px #4f46e5; }
 .sets-cards button[aria-pressed=true]::before { content:'✓ '; }
@@ -801,7 +808,8 @@ window.addEventListener("message", function (e) {
 .playing-card[data-suit="♥"] .playing-card-suit,.playing-card[data-suit="♦"] .playing-card-suit { color:#b91c1c; }
 .sets-cards .playing-card[aria-pressed=true]::before { position:absolute; top:.25rem; right:.35rem; color:#3730a3; font-weight:700; }
 .sets-math { display:inline-block; direction:ltr; unicode-bidi:isolate; font-family:'Cambria Math',serif; font-size:1.12em; overflow-wrap:anywhere; }
-.sets-stage { color:#5b21b6; font-weight:700; }
+.sets-venn-question + .sets-venn-question { margin-top:2rem; padding-top:1rem; border-top:1px solid #cbd5e1; }
+.sets-venn-question .sets-venn-target { display:block; font-size:1.6rem; font-weight:700; text-align:center; margin:1rem 0; }
 .sets-venn { max-width:460px; margin:auto; direction:ltr; }
 .sets-venn svg { width:100%; display:block; }
 .sets-venn [data-region] { fill:#f8fafc; stroke:#64748b; stroke-width:2; cursor:pointer; }
@@ -812,12 +820,12 @@ window.addEventListener("message", function (e) {
 .sets-ready [aria-invalid=true] { outline:2px solid #b91c1c; }
 .sets-ready :focus-visible { outline:3px solid #4338ca; outline-offset:2px; }
 .sets-ready button:disabled { opacity:.5; }
-@media(max-width:480px){.sets-ready{padding:.6rem}.sets-ready select{width:100%;margin:.2rem 0}.sets-proof-preview{padding:.5rem 1.8rem}}
+@media(max-width:480px){.sets-ready{padding:0}.sets-ready select{width:100%;margin:.2rem 0}.sets-proof-preview{padding:.5rem 1.8rem}}
 </style>
 
 <style>
-.sets-item-number { color:#5b21b6; font-size:.9rem; font-weight:700; margin:.3rem 0; }
-.sets-given { background:#f1f5ff; color:#3730a3; padding:.4rem .6rem; border-radius:6px; font-weight:700; font-family:'Cambria Math',serif; overflow-wrap:anywhere; margin:.4rem 0; }
+.sets-item-number { color:inherit; font-size:inherit; font-weight:700; margin:.3rem 0; }
+.sets-given { color:inherit; padding:0; font:inherit; margin:.4rem 0; }
 .sets-proof-preview .sets-math { display:block; }
 .sets-selected-formula { font-weight:600; line-height:1.8; overflow-wrap:anywhere; }
 </style>
@@ -1040,4 +1048,16 @@ window.addEventListener("message", function (e) {
 .proof-table-practice .bk-tt select { min-width:3.4rem; padding:.3rem; text-align:center; }
 .proof-table-practice [aria-invalid="true"] { outline:2px solid #b91c1c; }
 .proof-table-practice th { vertical-align:top; }
+</style>
+
+<style>
+.sets-counterexample-fields { display:grid; gap:.6rem; margin:.8rem 0; }
+.sets-counterexample-fields label { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.sets-counterexample-fields[hidden] { display:none !important; }
+</style>
+
+<style>
+.sets-venn-roster-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:.7rem; margin:1rem 0; }
+.sets-venn-roster-fields label { display:flex; flex-direction:column; gap:.3rem; }
+.sets-venn-roster-fields .bk-input { width:100%; max-width:100%; }
 </style>

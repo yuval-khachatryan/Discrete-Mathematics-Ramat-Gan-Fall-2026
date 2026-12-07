@@ -1,4 +1,4 @@
-import {answerPanel,answerReveal} from './answer-panel.js';
+import {answerPanel,answerReveal,fillAnswer} from './answer-panel.js';
 import { PRACTICE_CHOICES } from "./practice-choices.js";
 
 export function checkSubstitution(input, spec) {
@@ -87,7 +87,7 @@ export function initPracticeChoice(box) {
     };
     const checkButton=el("button",{type:"submit",class:"bk-btn bk-main",text:"בדיקה"});
     const correct=question.options.find(o=>o.correct);
-    const solution=answerReveal((question.substitution?`P(${question.substitution.value}): ${question.substitution.expected}. `:"")+correct.text+". "+correct.feedback);
+    const solution=answerReveal((question.substitution?`P(${question.substitution.value}): ${question.substitution.expected}. `:"")+correct.text+". "+correct.feedback,()=>{if(input){fillAnswer(input,question.substitution.expected);select.disabled=false;}fillAnswer(select,question.options.indexOf(correct),"change");});
     const reset=el("button",{type:"button",class:"bk-btn bk-quiet",text:"ניסיון חדש"});
     reset.addEventListener("click",()=>{
       form.reset();select.value="";select.removeAttribute("aria-invalid");feedback.textContent="";feedback.className="bk-msg";solution.open=false;

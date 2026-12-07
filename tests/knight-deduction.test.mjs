@@ -87,7 +87,7 @@ test('source choices exclude future lines and closed scopes; discharge sources h
  const state=checkDeduction(['A -> B'],steps,['A','B'],'A -> B');assert.ok(state.ok);
  const numbers=(before,rule,slot=0)=>deductionSourceChoices(state.lines,before,rule,slot).map(l=>l.number);
  assert.deepEqual(numbers(3,'mp'),[1,2]);
- assert.deepEqual(numbers(4,'conditional',0),[2]);assert.deepEqual(numbers(4,'conditional',1),[3]);
+ assert.deepEqual(numbers(4,'conditional',0),[2]);assert.deepEqual(numbers(4,'conditional',1),[2,3]);
  assert.deepEqual(numbers(5,'mp'),[1,4]); // A and B depended on the closed assumption.
  assert.deepEqual(numbers(5,'raa'),[]);
  assert.deepEqual(numbers(3,'assume'),[]);

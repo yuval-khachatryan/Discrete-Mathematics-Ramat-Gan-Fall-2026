@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseObject,key,checkSetAnswer,subsets,readable,checkCardinalityAnswer} from '../games/shared/sets.js';
+
+test('plain quantified formulas stay in one LTR unit in Hebrew feedback',()=>{
+ for(const formula of ['∀x (P(x))','∃x (¬P(x))','∀x ∃y (L(x,y))','¬∀x (P(x)) ⇔ ∃x (¬P(x))','∄x (P(x))']){
+  assert.equal(readable('בדקו '+formula+'.'),'בדקו \u2066'+formula+'\u2069.');
+ }
+});
 import {SET_TASKS} from '../games/shared/sets-data.js';
 const same=(a,b)=>key(parseObject(a))===key(parseObject(b));
 test('sets ignore order and repeats, but preserve nesting and pair order',()=>{
@@ -28,6 +34,15 @@ test('Venn solutions follow the logical membership tests',()=>{
  const tests=[(a,b)=>a&&b,(a,b)=>a||b,(a,b)=>a&&!b,(a,b)=>b&&!a,a=>!a,(a,b)=>a!==b];
  const tasks=[...SET_TASKS['venn-basic'].tasks,...SET_TASKS['venn-difference'].tasks];
  tasks.forEach((t,i)=>assert.deepEqual(t.regions,rows.flatMap((r,j)=>tests[i](...r)?[j]:[])));
+});
+test('each operation understanding check shades exactly its defining membership regions',()=>{
+ const rows=[[true,false],[true,true],[false,true],[false,false]];
+ const operations={intersection:(a,b)=>a&&b,union:(a,b)=>a||b,outside:a=>!a,'symmetric-difference':(a,b)=>a!==b};
+ for(const [name,predicate]of Object.entries(operations)){
+  const tasks=SET_TASKS['definition-venn-'+name].tasks;
+  assert.equal(tasks.length,1);
+  assert.deepEqual(tasks[0].regions,rows.flatMap(([a,b],region)=>predicate(a,b)?[region]:[]),name);
+ }
 });
 test('activities are linked and written exercise answers are well-formed sets',()=>{
  const qmd=['02-sets.qmd','03-relations.qmd'].map(file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')).join('\n');
@@ -71,9 +86,9 @@ test('power-set rows separate empty, singleton, and two-element subsets',async()
 test('Cartesian example accepts a complete typed roster; both power counts use numeric entry',()=>{
  const task=SET_TASKS['product-full-roster'];assert.equal(task.type,'write');
  const answer=task.items[0].answer;
- assert.ok(checkSetAnswer('{(2,4),(1,4),(2,2),(1,2)}',answer).ok);
- assert.equal(checkSetAnswer('{(1,2),(1,4),(2,2)}',answer).ok,false);
- assert.equal(checkSetAnswer('{(1,2),(1,4),(2,2),(4,2)}',answer).ok,false);
+ assert.ok(checkSetAnswer('{(7,5),(3,5),(7,0),(3,0)}',answer).ok);
+ assert.equal(checkSetAnswer('{(3,0),(3,5),(7,0)}',answer).ok,false);
+ assert.equal(checkSetAnswer('{(3,0),(3,5),(7,0),(5,7)}',answer).ok,false);
  assert.ok(SET_TASKS['count-power'].items.every(q=>q.input==='number'));
  const seats=SET_TASKS['product-seating-roster'];assert.equal(seats.type,'write');
  assert.ok(checkSetAnswer('{(2,3),(1,3),(2,2),(1,2),(2,1),(1,1)}',seats.items[0].answer).ok);
@@ -121,4 +136,31 @@ test('exercise prompts keep arithmetic formulas whole and prose punctuation outs
   assert.equal(readable('בדקו '+formula+', ואז נמקו.'),'בדקו '+ltr(formula)+', ואז נמקו.');
  }
  assert.equal(readable('נתון x = 1.5. מצאו את y.'),'נתון '+ltr('x = 1.5')+'. מצאו את '+ltr('y')+'.');
+});
+
+test('a false difference-commutativity claim requires a valid student counterexample',async()=>{
+ const {checkDifferenceCounterexample:check}=await import('../games/shared/sets.js');
+ assert.equal(check('','{1}','{2}').ok,false);
+ assert.equal(check('true','{1}','{2}').ok,false);
+ for(const [A,B]of [['','{2}'],['{1}',''],['1','{2}'],['{2,1,2}','{1,2}'],['∅','{}'],['{1','{2}']])assert.equal(check('false',A,B).ok,false,`${A}, ${B}`);
+ for(const [A,B]of [['{1}','{2}'],['∅','{7}'],['{7}','{}'],['{{1,2},3}','{{2,1}}'],['{(1,2)}','{(2,1)}']])assert.equal(check('false',A,B).ok,true,`${A}, ${B}`);
+ assert.equal(SET_TASKS['practice-false-law'].type,'counterexample-claim');
+ assert.equal(SET_TASKS['practice-false-law'].robot,undefined);
+});
+
+test('set prompts convert complete formulas to the lecture math notation',async()=>{
+ const {setMathTeX}=await import('../games/shared/sets.js');
+ assert.equal(setMathTeX('U ∖ (A ∩ B)'),'U \\setminus  (A \\cap  B)');
+ assert.equal(setMathTeX('A = {0,2,5,8}'),'A = \\{0,2,5,8\\}');
+ assert.equal(setMathTeX('Aᶜ'),'A^{c} ');
+ assert.equal(setMathTeX('P(A)'),'\\mathcal{P}(A)');
+});
+
+test('numeric Venn placement checks all four regions, including outside both sets',async()=>{
+ const {vennRegionRosters,checkVennRosters}=await import('../games/shared/sets.js');
+ const data=SET_TASKS['definition-venn-difference'];assert.equal(data.type,'venn-roster');
+ assert.deepEqual(vennRegionRosters(data),['{7,34}','{20}','{46,59}','{63}']);
+ assert.equal(checkVennRosters(['{34,7,7}','{20}','{59,46}','{63}'],data).ok,true);
+ for(const answer of [['{7}','{20}','{46,59}','{63}'],['{7,20,34}','{20}','{46,59}','{63}'],['{7,34}','{20}','{46,59}','{}'],['{7,34}','{20}','{46,59}','{63,99}'],['{7,34}','{20}','{46,59}',''],['{7,34}','{46,59}','{20}','{63}']])assert.equal(checkVennRosters(answer,data).ok,false,answer.join(';'));
+ assert.equal(Object.values(SET_TASKS).filter(t=>t.type==='venn-roster').length,1,'only one coloring task is replaced');
 });

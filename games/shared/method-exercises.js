@@ -241,11 +241,12 @@ export const METHOD_EXERCISES = {
       "assume",
       "eq:replacements",
       "conditional",
+      "case-close",
       "cases"
     ],
     "hints": [
       "חלקו לפי השאלה אם המדפסת פועלת. בכל מקרה צריך להגיע לאותה מסקנה, גם אם דרך הביניים שונה.",
-      "במקרה הראשון עוברים דרך העותק המודפס; בשני דרך העותק הדיגיטלי. סגרו כל מקרה כגרירה לפני שתאחדו אותם."
+      "במקרה הראשון עוברים דרך העותק המודפס; בשני דרך העותק הדיגיטלי. סיימו כל מקרה במסקנה המשותפת, ואז אחדו את המקרים."
     ],
     "solution": [
       {
@@ -270,8 +271,8 @@ export const METHOD_EXERCISES = {
         ]
       },
       {
-        "formula": "A -> D",
-        "rule": "conditional",
+        "formula": "D",
+        "rule": "case-close",
         "refs": [
           5,
           7
@@ -300,8 +301,8 @@ export const METHOD_EXERCISES = {
         ]
       },
       {
-        "formula": "!A -> D",
-        "rule": "conditional",
+        "formula": "D",
+        "rule": "case-close",
         "refs": [
           9,
           11
@@ -361,6 +362,7 @@ export const METHOD_EXERCISES = {
       "assume",
       "eq:replacements",
       "conditional",
+      "case-close",
       "cases"
     ],
     "hints": [
@@ -382,8 +384,8 @@ export const METHOD_EXERCISES = {
         ]
       },
       {
-        "formula": "A -> (B & C)",
-        "rule": "conditional",
+        "formula": "B & C",
+        "rule": "case-close",
         "refs": [
           4,
           5
@@ -420,8 +422,8 @@ export const METHOD_EXERCISES = {
         ]
       },
       {
-        "formula": "!A -> (B & C)",
-        "rule": "conditional",
+        "formula": "B & C",
+        "rule": "case-close",
         "refs": [
           7,
           10

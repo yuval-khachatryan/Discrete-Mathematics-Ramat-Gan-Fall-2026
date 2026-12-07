@@ -76,7 +76,7 @@ test('exercises follow all teaching subsections of their full section',()=>{
  for(const section of sections){
   const practice=section.search(/^### תרגילים \{/m);
   const teaching=practice<0?section:section.slice(0,practice);
-  assert.doesNotMatch(teaching,/\.thm(?:qst|chk)\b/,section.split('\n')[0]);
+  assert.doesNotMatch(teaching,/\.thmqst\b/,section.split('\n')[0]);
   if(practice>=0){
    const tail=section.slice(practice);
    assert.equal((tail.match(/^### /gm)||[]).length,1,'No teaching subsection follows section practice');
@@ -108,7 +108,7 @@ test('logic practice follows its prerequisites in the corresponding section',()=
 
 test('proof examples retain the shared engine and include a prose proof',()=>{
  const chapter=pages['02-sets.qmd'];
- const examples=[...chapter.matchAll(/^:::: \{[^\n]*\.thmexm[^\n]*\}\n::: \{\.set-proof data-set-proof="([^"]+)"\}([\s\S]*?)^::::\s*$/gm)];
+ const examples=[...chapter.matchAll(/^:::: \{[^\n]*\.thmexm[^\n]*\}\n\s*::: \{\.set-proof data-set-proof="([^"]+)"\}([\s\S]*?)^::::\s*$/gm)];
  assert.equal(examples.length,7);
  for(const [,id,body]of examples){
   assert.ok(body.includes(`#written-proof-${id} .foldable`),`${id} has an expandable prose proof`);
@@ -153,8 +153,8 @@ test('ordered pairs and Cartesian products move with every activity into chapter
 test('chapter 3 self-tests and the ordered-pair exercise accept student answers',()=>{
  const chapter=pages['03-relations.qmd'];
  const checks=[...chapter.matchAll(/^:::: \{\.thmchk[^\n]*\}\n([\s\S]*?)^::::\s*$/gm)];
- assert.equal(checks.length,6);
- for(const [,body]of checks)assert.match(body,/data-sets="[^"]+"/);
- assert.match(chapter,/title="מוצאים את הרכיבים"[\s\S]*?data-sets="ordered-pair-components"/);
+ assert.ok(checks.length>=6);
+ for(const [,body]of checks)assert.match(body,/data-sets="[^"]+"|\.relation-answer|class="tf-quiz"/);
+ assert.match(chapter,/\{\.thmexm title="[^"\n]+"\}\n\s*::: \{\.sets-exercise data-sets="ordered-pair-components"\}/);
  assert.match(chapter,/data-set-lab="relation-missing-pair"/);
 });

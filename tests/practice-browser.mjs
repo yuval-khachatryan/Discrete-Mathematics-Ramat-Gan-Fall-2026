@@ -132,8 +132,9 @@ try {
   await page.goto(`${base}/02-sets.html#sec-quantifiers`,{waitUntil:'networkidle'});
   await page.evaluate(async()=>{if(window.MathJax?.startup?.promise)await window.MathJax.startup.promise;});
   const quant=page.locator('#sec-quantifiers');
-  assert.match(await quant.innerText(),/עולם הדיון/);
-  assert.match(await page.locator('#box-def-quantifiers').innerText(),/∈/);
+  assert.match(await quant.innerText(),/תחום/);
+  assert.match(await page.locator('#box-def-quantifiers').innerText(),/בתחום של/);
+  assert.doesNotMatch(await page.locator('#box-def-quantifiers').innerText(),/∈|\bD\b/);
   for(const width of [1280,390,320]) {
    await page.setViewportSize({width,height:1000});
    await page.locator('#box-def-quantifiers').screenshot({path:`/tmp/quantifiers-definition-${width}.png`});
@@ -141,9 +142,15 @@ try {
   await page.goto(`${base}/02-sets.html#practice-quantifiers`,{waitUntil:'networkidle'});
   for(const [id,questions]of Object.entries(PRACTICE_CHOICES).filter(([id])=>(id.startsWith('quant-')||id==='free'))) {
    const box=page.locator(`[data-choice="${id}"]`);
-   for(const [i,q]of questions.entries())await box.locator('select').nth(i).selectOption(String(q.options.findIndex(o=>o.correct)));
-   await box.getByRole('button',{name:'בדיקת התשובות',exact:true}).click();
-   assert.match(await box.locator('form > .bk-msg').innerText(),/כל התשובות נכונות/);
+   for(const [i,q]of questions.entries()){
+    const part=box.locator('.choice-item').nth(i),answer=q.options.findIndex(o=>o.correct);
+    await part.locator('.answer-panel > summary').click();
+    const control=part.locator('.choice-select');
+    if(await control.evaluate(n=>n.tagName==='SELECT'))await control.selectOption(String(answer));
+    else await control.locator('button').nth(answer).click();
+    await part.getByRole('button',{name:'בדיקה',exact:true}).click();
+    assert.equal(await part.locator('.bk-good').count(),1);
+   }
    await box.locator('..').getByRole('button',{name:'כל הפתרון',exact:true}).click();
   }
   assert.equal(await page.locator('mjx-merror').count(),0);
@@ -161,7 +168,8 @@ try {
    for(const id of ['witness','counter','check-all','nobody','negation','order']) {
     await page.goto(`${base}/games/witness/index.html?level=${id}&embed=1`);
     await page.locator('.w-world').waitFor();
-    assert.match(await page.locator('.w-world').innerText(),/∈/);
+    assert.match(await page.locator('.w-world').innerText(),/תחום המשתנה/);
+    assert.doesNotMatch(await page.locator('.w-world').innerText(),/∈|\bD\b/);
     await page.getByRole('button',{name:'פתרון',exact:true}).click();
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);
     assert.equal(overflow,false,`${id} game overflow ${width}`);
@@ -169,7 +177,7 @@ try {
    }
   }
   assert.deepEqual(problems,[]);
-  console.log('Passed: explicit domains, eight quantifier choice exercises and solutions, math rendering, six witness-game levels and narrow layouts.');
+  console.log('Passed: stated domains, quantifier choice exercises and solutions, math rendering, six witness-game levels and narrow layouts.');
  } else {
  await page.goto(`${base}/01-logic.html#practice-statements`,{waitUntil:'networkidle'});
  await page.evaluate(async()=>{if(window.MathJax?.startup?.promise)await window.MathJax.startup.promise;});

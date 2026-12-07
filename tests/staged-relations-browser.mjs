@@ -31,19 +31,39 @@ try{
   }
   const registration=page.locator('.staged-exercise').filter({has:page.locator('.registration-input')}),first=registration.locator('.registration-input'),second=registration.locator('.exercise-second');
   await first.locator('.answer-panel > summary').click();
-  const inputs=first.locator('input');
-  for(const i of [0,1,2,6,7,8])await inputs.nth(i).check();
+  assert.equal(await first.locator('input[type="checkbox"]').count(),0);
+  const editors=first.locator('.relation-explorer');
+  const cell=(i,key)=>editors.nth(i).locator(`[data-cell="${key}"]`);
+  const arrow=async(i,from,to)=>{
+    await editors.nth(i).locator(`[data-node="l${from}"]`).click();
+    await editors.nth(i).locator(`[data-node="r${to}"]`).click();
+  };
+  for(const [a,b]of [[0,0],[0,1],[1,0]])await arrow(0,a,b);
+  for(const key of ['0-0','0-1','1-0']){
+    assert.equal(await cell(0,key).getAttribute('aria-pressed'),'true','arrows update the matrix');
+    await cell(1,key).click();
+  }
+  assert.equal(await editors.nth(1).locator('svg > path').count(),3,'matrix edits update arrows');
   await first.getByRole('button',{name:'בדיקת שני היחסים'}).click();assert.equal(await second.isVisible(),false,'duplicate relations do not complete the first stage');
-  await inputs.nth(8).uncheck();await inputs.nth(9).check();
+  await cell(1,'1-0').click();await cell(1,'1-1').click();
   await first.getByRole('button',{name:'בדיקת שני היחסים'}).click();assert.equal(await second.isVisible(),true);
-  await second.getByRole('button',{name:'נועם נרשם לצילום',exact:true}).click();
-  await second.locator('fieldset').nth(0).getByRole('button',{name:'לא',exact:true}).click();
-  await second.locator('fieldset').nth(1).getByRole('button',{name:'כן',exact:true}).click();
-  await second.getByRole('button',{name:'בדיקת השייכויות'}).click();assert.equal(await second.locator('.bk-good').count(),1);
-  await second.getByRole('button',{name:'נועם נרשם לשחמט',exact:true}).click();assert.equal(await second.locator('fieldset [aria-pressed="true"]').count(),0);
-  await inputs.nth(0).uncheck();assert.equal(await second.isVisible(),false);
-  await inputs.nth(0).check();await first.getByRole('button',{name:'בדיקת שני היחסים'}).click();
+  assert.doesNotMatch(await second.innerText(),/בחרו פרט נוסף|האם נועם נרשם/);
+  await second.getByRole('button',{name:'בדיקת התשובות',exact:true}).click();
+  assert.equal(await second.locator('fieldset[aria-invalid="true"]').count(),3);
+  for(const [i,answer]of ['יחס אחד בלבד','שני היחסים','אף יחס'].entries())await second.locator('fieldset').nth(i).getByRole('button',{name:answer,exact:true}).click();
+  await second.getByRole('button',{name:'בדיקת התשובות',exact:true}).click();
+  assert.equal(await second.locator('fieldset[aria-invalid="true"]').count(),0);
+  assert.equal(await second.locator('fieldset .bk-good').count(),3);
+  await second.locator('fieldset').nth(0).getByRole('button',{name:'שני היחסים',exact:true}).click();
+  await second.getByRole('button',{name:'בדיקת התשובות',exact:true}).click();
+  assert.equal(await second.locator('fieldset[aria-invalid="true"]').count(),1);
+  await arrow(0,0,0);assert.equal(await second.isVisible(),false);
+  await cell(0,'0-0').click();await first.getByRole('button',{name:'בדיקת שני היחסים'}).click();
   assert.equal(await second.locator('[aria-pressed="true"]').count(),0);
+  await first.getByRole('button',{name:'איפוס שני היחסים',exact:true}).click();
+  assert.equal(await second.isVisible(),false);
+  assert.equal(await first.locator('.relation-matrix [aria-pressed="true"]').count(),0);
+  assert.equal(await first.locator('svg > path').count(),0);
   assert.equal(await page.locator('[data-set-proof="relation-union"].set-proof-editor').count(),1);
   await page.setViewportSize({width:390,height:844});
   assert.equal(await registration.evaluate(n=>n.scrollWidth>n.clientWidth+2),false);

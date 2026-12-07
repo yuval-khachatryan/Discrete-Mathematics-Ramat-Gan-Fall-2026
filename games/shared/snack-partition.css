@@ -1,0 +1,20 @@
+.snack-partition{margin-block:1rem;--snack-ink:#213342}
+.snack-prompt{font-weight:600;margin-block:1rem}
+.snack-inventory{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.6rem;max-width:760px;margin:auto}
+.snack-pack{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;min-width:0;min-height:100px;padding:.8rem .25rem;border:3px solid transparent;border-radius:10px;background:var(--packet);color:var(--snack-ink);box-shadow:inset 0 6px 0 #ffffff80,inset 0 -6px 0 #00000012;cursor:pointer;font:inherit;transform:rotate(-2deg)}
+.snack-pack:nth-child(even){transform:rotate(2deg)}
+.snack-bamba{--packet:#ffd65c}.snack-tapuchips{--packet:#f4d7a9}.snack-bisli{--packet:#b8dfc9}
+.snack-name{font-weight:800;font-size:1.05rem}.snack-number{background:#fff9;border-radius:1rem;padding:.12rem .4rem;font-size:.8rem}
+.snack-pack[aria-pressed="true"]{border-color:#164b5a;box-shadow:0 0 0 2px #fff,inset 0 6px 0 #ffffff80;transform:none}
+.snack-partition button:focus-visible{outline:3px solid #2856bd;outline-offset:3px}
+.snack-selected{min-height:3em;margin-block:1.1rem .5rem}
+.snack-baskets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:1rem;align-items:start}
+.snack-basket{border:2px solid #aa7849;border-bottom:7px solid #aa7849;border-radius:12px 12px 24px 24px;background:#fff4df;padding:.75rem;color:var(--snack-ink)}
+.snack-basket h5{margin:0 0 .6rem;font-size:1.05rem;color:inherit}.snack-contents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;min-height:94px;margin-bottom:.75rem}
+.snack-small{min-height:78px}.snack-small .snack-name{font-size:.9rem}.snack-basket>.bk-btn{display:block;margin-top:.45rem;width:100%;white-space:normal}
+.snack-empty{grid-column:1/-1;align-self:center;text-align:center;font-style:italic}
+.snack-feedback p{margin-block:.7rem}.snack-formula{overflow-wrap:anywhere;font-family:serif;font-size:1.2rem}
+@media(max-width:520px){.snack-inventory{grid-template-columns:repeat(3,minmax(0,1fr))}.snack-pack{min-height:90px}.snack-small{min-height:78px}}
+@media(prefers-reduced-motion:no-preference){.snack-pack{transition:transform .12s}.snack-pack:hover{transform:translateY(-3px)}}
+.snack-pack.snack-equivalent{outline:2px dashed #164b5a;outline-offset:2px}
+.snack-pack[aria-pressed="true"]{outline:3px solid #164b5a}

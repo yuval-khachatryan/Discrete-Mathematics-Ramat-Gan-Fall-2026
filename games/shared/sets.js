@@ -1,6 +1,5 @@
 import {attachSetAnswerInput} from "./set-answer-input.js";
-import {stageNavigation} from "./stage-navigation.js";
-import {answerPanel,answerReveal} from './answer-panel.js';
+import {answerPanel,answerReveal as makeAnswerReveal,fillAnswer} from './answer-panel.js';
 import {robotSpeech} from './robot-speech.js';
 import { SET_TASKS } from './sets-data.js';
 
@@ -53,6 +52,30 @@ export function checkCardinalityAnswer(number,roster,expected){
   const elements=checkSetAnswer(roster,expected);
   return {ok:count.ok&&elements.ok,count,elements};
 }
+export function checkDifferenceCounterexample(choice,first,second){
+  if(choice==='')return {ok:false,message:'בחרו אם הטענה נכונה.'};
+  if(choice!=='false')return {ok:false,message:'הטענה אינה נכונה לכל שתי קבוצות. בחרו ״לא״ ובנו דוגמה שבה שינוי הסדר משנה את ההפרש.'};
+  if(!first.trim()||!second.trim())return {ok:false,message:'כתבו את שתי הקבוצות. אפשר להשתמש גם בקבוצה הריקה.'};
+  try{
+    const a=parseObject(first),b=parseObject(second);
+    if(a.type!=='set'||b.type!=='set')return {ok:false,message:'כתבו קבוצות בתוך סוגריים מסולסלים, או ∅.'};
+    const A=new Set(a.items.map(key)),B=new Set(b.items.map(key));
+    const left=new Set([...A].filter(x=>!B.has(x))),right=new Set([...B].filter(x=>!A.has(x)));
+    if(left.size===right.size&&[...left].every(x=>right.has(x)))return {ok:false,message:'בדוגמה הזאת שני ההפרשים שווים. בחרו קבוצות שעבורן A ∖ B ו־B ∖ A שונות.'};
+    return {ok:true,message:'נכון. בדוגמה שכתבתם A ∖ B ו־B ∖ A שונות, ולכן היא מפריכה את הטענה.'};
+  }catch(e){return {ok:false,message:e.message};}
+}
+export function vennRegionRosters({universe,A,B}){
+  const regions=[[],[],[],[]];
+  for(const n of universe){const a=A.includes(n),b=B.includes(n);regions[a?(b?1:0):(b?2:3)].push(n);}
+  return regions.map(values=>'{'+values.join(',')+'}');
+}
+export function checkVennRosters(values,data){
+  const answers=vennRegionRosters(data);
+  if(values.length!==4)return {ok:false,parts:[],message:'מלאו את ארבעת האזורים.'};
+  const parts=values.map((value,i)=>checkSetAnswer(value,answers[i]));
+  return {ok:parts.every(p=>p.ok),parts,message:parts.every(p=>p.ok)?'נכון. כל מספר נמצא באזור המתאים לשייכותו ל־A ול־B.':'בדקו את האזורים המסומנים. כל מספר צריך להופיע באזור המתאים לו.'};
+}
 export function subsets(atoms){
   return Array.from({length:2**atoms.length},(_,mask)=>({type:'set',items:atoms.filter((_,j)=>mask&(1<<j)).map(parseObject)}));
 }
@@ -60,7 +83,7 @@ export function readable(text){
   if(text.includes('\u2066'))return text;
   // Isolate whole expressions, including arithmetic and their delimiters.
   // Sentence punctuation belongs to the surrounding RTL prose, not the formula.
-  return text.replace(/[A-Za-z0-9∅{}()[\]|+\-−√∈∉⊆⊇∩∪ᶜ△×¬⇒⇔∖≥≤][A-Za-z0-9_₀-₉²³ⁿ∅{}()[\]|,. :+*/^%·÷√\-−=≠<>∈∉⊆⊇∩∪ᶜ△×¬⇒⇔∖≥≤]*/g,chunk=>{
+  return text.replace(/[A-Za-z0-9∅{}()[\]|+\-−√∈∉⊆⊇∩∪ᶜ△×¬∀∃∄⇒⇔∖≥≤∧∨→↔≡⊕][A-Za-z0-9_₀-₉²³ⁿ∅{}()[\]|,. :+*/^%·÷√\-−=≠<>∈∉⊆⊇∩∪ᶜ△×¬∀∃∄⇒⇔∖≥≤∧∨→↔≡⊕]*/g,chunk=>{
     const core=chunk.replace(/[\s.,:]+$/,'');
     return '\u2066'+core+'\u2069'+chunk.slice(core.length);
   });
@@ -70,10 +93,32 @@ const button=(text,fn)=>{const n=el('button',{type:'button',class:'bk-btn',text}
 const math=t=>el('span',{class:'sets-math',dir:/[א-ת]/.test(t)?'rtl':'ltr',text:t});
 const msg=()=>el('p',{class:'bk-msg','aria-live':'polite'});
 function say(n,text,ok){n.textContent=readable(text);n.className='bk-msg '+(ok===true?'bk-good':ok===false?'bk-bad':'');}
-function mixedText(text){
-  const match=text.match(/^([A-Z][^.]*?)\. (.+)$/);
-  if(match){return el('div',{class:'sets-prompt'},[el('div',{class:'sets-given',dir:'ltr',text:match[1]}),el('p',{text:match[2]})]);}
-  return el('p',{class:'sets-prompt',text});
+// Authored set prompts use the same MathJax inline math as the lecture prose.
+export function setMathTeX(source){
+  const symbols={'∅':'\\varnothing','∈':'\\in','∉':'\\notin','⊆':'\\subseteq','⊇':'\\supseteq','∩':'\\cap','∪':'\\cup','∖':'\\setminus','△':'\\triangle','×':'\\times','≤':'\\le','≥':'\\ge','≠':'\\ne','⇒':'\\Rightarrow','⇔':'\\Leftrightarrow','∀':'\\forall','∃':'\\exists','∧':'\\land','∨':'\\lor','¬':'\\neg','→':'\\to','↔':'\\leftrightarrow','≡':'\\equiv','⊕':'\\oplus','−':'-','ᶜ':'^{c}','²':'^{2}','³':'^{3}','⁴':'^{4}','⁰':'^{0}','ⁿ':'^{n}','₀':'_{0}','₁':'_{1}','₂':'_{2}','₃':'_{3}','₄':'_{4}','√':'\\sqrt','ℕ':'\\mathbb N','ℤ':'\\mathbb Z','ℝ':'\\mathbb R','·':'\\cdot','÷':'\\div'};
+  return [...source].map(c=>symbols[c]?symbols[c]+' ':c==='{'?'\\{':c==='}'?'\\}':c).join('').replace(/\bP\(/g,'\\mathcal{P}(');
+}
+function appendSetText(parent,text){
+  for(const part of readable(text).split(/(\u2066[^\u2069]*\u2069)/)){
+    if(!part)continue;
+    if(part.startsWith('\u2066')){const n=el('span',{class:'math inline',dir:'ltr'});n.textContent='\\('+setMathTeX(part.slice(1,-1))+'\\)';parent.append(n);}
+    else parent.append(document.createTextNode(part));
+  }
+  return parent;
+}
+function typesetSetText(node){
+  const mj=globalThis.window?.MathJax;if(!mj?.typesetPromise)return;
+  (mj.startup?.promise||Promise.resolve()).then(()=>mj.typesetPromise([node])).catch(()=>{});
+}
+function mixedText(text){return appendSetText(el('p',{class:'sets-prompt'}),text);}
+function answerReveal(text,onReveal){
+  const panel=makeAnswerReveal('',onReveal);appendSetText(panel.lastElementChild,text);
+  panel.addEventListener('toggle',()=>{if(panel.open)typesetSetText(panel);});return panel;
+}
+function partPrompt(text,index,numbered=true){
+  const p=el('p',{class:'sets-prompt'});
+  if(numbered&&!/^[א-ת]\.\s/.test(text)){p.append(el('strong',{text:String.fromCharCode(1488+index)+'.'}),' ');}
+  return appendSetText(p,text);
 }
 const rotate=(xs,n)=>xs.slice(n%xs.length).concat(xs.slice(0,n%xs.length));
 function selectOptions(options,seed=0){const s=el('select',{'aria-label':'בחרו תשובה',dir:options.every(t=>!/[א-ת]/.test(t))?'ltr':'rtl'},[el('option',{value:'',text:'בחרו…'})]);for(const {text,i}of rotate(options.map((text,i)=>({text,i})),seed))s.append(el('option',{value:String(i),text}));return s;}
@@ -81,15 +126,41 @@ function selectOptions(options,seed=0){const s=el('select',{'aria-label':'בחר
 export function initSets(box){
   if(box.dataset.ready)return;const data=SET_TASKS[box.dataset.sets];if(!data)return;
   box.dataset.ready='true';box.classList.add('sets-ready');box.replaceChildren();
+  if(data.introduction)box.append(mixedText(data.introduction));
   if(data.robot)box.append(robotSpeech(data.robot.text,data.robot.formula));
-  if(data.type==='choice')return choices(box,data);
-  if(data.type==='number-fields')return numberFields(box,data);
-  if(data.type==='cardinality')return cardinality(box,data);
-  if(data.type==='write')return writes(box,data);
-  if(data.type==='select')return selection(box,data);
-  if(data.type==='venn')return venn(box,data);
-  if(data.type==='power')return power(box,data);
-  if(data.type==='power-layers')return powerLayers(box,data);
+  const renderers={choice:choices,'number-fields':numberFields,cardinality,write:writes,select:selection,venn,'venn-roster':vennRoster,power,'power-layers':powerLayers,'counterexample-claim':counterexampleClaim};
+  renderers[data.type]?.(box,data);
+  typesetSetText(box);
+}
+function vennRoster(box,data){
+  const form=el('form'),board=el('div',{class:'sets-venn'}),fields=el('div',{class:'sets-venn-roster-fields'}),feedback=msg();
+  board.innerHTML='<svg viewBox="0 0 380 240" role="img" aria-label="ארבעה אזורים: 1 רק ב־A, 2 בחיתוך, 3 רק ב־B, 4 מחוץ לשתיהן"><rect x="4" y="4" width="372" height="232" rx="9" fill="none" stroke="#64748b" stroke-width="2"/><circle cx="140" cy="120" r="76" fill="none" stroke="#64748b" stroke-width="2"/><circle cx="240" cy="120" r="76" fill="none" stroke="#64748b" stroke-width="2"/><g class="sets-venn-label"><text x="24" y="28">U</text><text x="95" y="64">A</text><text x="277" y="64">B</text><text x="100" y="125">1</text><text x="185" y="125">2</text><text x="275" y="125">3</text><text x="340" y="210">4</text></g></svg>';
+  const inputs=REGIONS.map((name,i)=>{
+    const input=el('input',{type:'text',class:'bk-input',dir:'ltr',maxlength:'1500','aria-label':`אזור ${i+1}: ${name}`,placeholder:'{ ... }'});
+    fields.append(el('label',{},[appendSetText(el('span'),`אזור ${i+1} — ${name}: `),input]));
+    input.addEventListener('input',()=>{input.removeAttribute('aria-invalid');say(feedback,'');});return input;
+  });
+  const answers=vennRegionRosters(data),solution=answerReveal(readable(answers.map((a,i)=>`אזור ${i+1}: ${a}`).join('; ')),()=>inputs.forEach((input,i)=>fillAnswer(input,answers[i])));
+  const check=()=>{const result=checkVennRosters(inputs.map(input=>input.value),data);inputs.forEach((input,i)=>input.setAttribute('aria-invalid',String(!result.parts[i].ok)));say(feedback,result.message,result.ok);};
+  form.addEventListener('submit',e=>{e.preventDefault();check();});
+  form.append(board,mixedText('כתבו בכל שדה את קבוצת המספרים שבאזור המסומן בדיאגרמה.'),fields,button('בדיקה',check),button('איפוס',()=>{inputs.forEach(input=>fillAnswer(input,''));solution.open=false;}),feedback,solution);
+  box.append(form);inputs.forEach(attachSetAnswerInput);
+}
+function counterexampleClaim(box,data){
+  let choice='';
+  const form=el('form'),options=el('div',{class:'sets-binary',role:'group','aria-label':'האם הטענה נכונה?'}),feedback=msg();
+  const fields=el('div',{class:'sets-counterexample-fields',hidden:''});
+  const inputs=['A','B'].map(name=>{
+    const field=el('input',{type:'text',class:'bk-input',dir:'ltr',maxlength:'1500','aria-label':'קבוצה '+name,placeholder:'{ ... }'});
+    fields.append(el('label',{},[math(name+' ='),field]));field.addEventListener('input',()=>say(feedback,''));return field;
+  });
+  const choose=value=>{choice=value;fields.hidden=value!=='false';[...options.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===value)));say(feedback,'');};
+  for(const [value,text]of [['true','כן'],['false','לא']]){const b=button(text,()=>choose(value));b.dataset.value=value;b.setAttribute('aria-pressed','false');options.append(b);}
+  const check=()=>{const result=checkDifferenceCounterexample(choice,inputs[0].value,inputs[1].value);say(feedback,result.message,result.ok);};
+  const solution=answerReveal(readable('לא. למשל: A = '+data.model.A+', B = '+data.model.B+'. אז A ∖ B = '+data.model.A+' ואילו B ∖ A = '+data.model.B+'.'),()=>{choose('false');fillAnswer(inputs[0],data.model.A);fillAnswer(inputs[1],data.model.B);});
+  form.addEventListener('submit',e=>{e.preventDefault();check();});
+  form.append(options,fields,button('בדיקה',check),button('איפוס',()=>{choose('');inputs.forEach(field=>fillAnswer(field,''));solution.open=false;}),feedback,solution);
+  box.append(mixedText(data.prompt),answerPanel(form));inputs.forEach(attachSetAnswerInput);
 }
 function numberFields(box,data){
   const form=el('form',{class:'sets-item'}),fields=el('div',{class:'sets-number-fields'}),feedback=msg();
@@ -100,7 +171,8 @@ function numberFields(box,data){
     fields.append(el('label',{dir:'ltr'},[math(q.name+' ='),input]));
     return input;
   });
-  const solution=answerReveal(readable(data.fields.map(q=>q.why).join(' ')));
+  const solution=answerReveal('',()=>inputs.forEach((input,i)=>fillAnswer(input,data.fields[i].answer))),body=solution.lastElementChild;
+  for(const text of [data.explanation,...data.fields.map(q=>q.why),data.verification].filter(Boolean))body.append(mixedText(text));
   const check=()=>{
     const incorrect=[];
     inputs.forEach((input,i)=>{
@@ -122,8 +194,8 @@ function choices(box,data,offset=0){
     if(binary){
       s.value='';q.options.forEach((text,j)=>{const b=button(text,()=>{s.value=String(j);[...s.children].forEach((n,k)=>n.setAttribute('aria-pressed',String(j===k)));s.dispatchEvent(new Event('change'));});b.setAttribute('aria-pressed','false');if(!/[א-ת]/.test(text))b.dir='ltr';s.append(b);});
     }
-    const row=el('fieldset',{class:'sets-item'},[el('legend',{class:'sets-item-number',text:`סעיף ${i+1+offset}`}),mixedText(q.prompt)]),form=el('form',{},[s]);
-    const solution=answerReveal(readable(q.options[q.answer]+'. '+q.why));
+    const row=el('div',{class:'sets-item'},[partPrompt(q.prompt,i+offset,data.numbered!==false)]),form=el('form',{},[s]);
+    const solution=answerReveal(readable(q.options[q.answer]+'. '+q.why),()=>{fillAnswer(s,numeric?q.options[q.answer]:q.answer,numeric?'input':'change');if(binary)[...s.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===q.answer)));});
     const check=()=>{
       const ok=numeric?(/^\d+$/.test(s.value.trim())&&Number(s.value)===Number(q.options[q.answer])):s.value!==''&&Number(s.value)===q.answer;
       s.setAttribute('aria-invalid',String(!ok));say(feedback,s.value.trim()===''?(q.emptyMessage||(numeric?'כתבו את מספר האיברים.':'בחרו תשובה.')):numeric&&!/^\d+$/.test(s.value.trim())?'כתבו מספר שלם שאינו שלילי.':(ok?'נכון. ':'כדאי לבדוק שוב. ')+q.why,ok);
@@ -139,7 +211,7 @@ function cardinality(box,data){
     const roster=el('input',{type:'text',dir:'ltr',class:'bk-input sets-roster-input',maxlength:'1500',autocomplete:'off',spellcheck:'false','aria-label':`סעיף ${i+1}: איברי הקבוצה`,placeholder:'{ ... }'});
     const countMsg=msg(),rosterMsg=msg(),summary=msg();
     const form=el('form',{class:'sets-item sets-count-item'},[
-      el('strong',{class:'sets-item-number',text:`סעיף ${i+1}`}),el('div',{class:'sets-given',dir:'ltr',text:q.given}),
+      partPrompt(q.given,i),
       el('label',{},[el('span',{text:'כמה איברים שונים יש בקבוצה?'}),count]),countMsg,
       el('label',{},[el('span',{text:'כתבו את איברי הקבוצה בתוך סוגריים מסולסלים.'}),roster]),rosterMsg,
     ]);
@@ -150,8 +222,8 @@ function cardinality(box,data){
       say(summary,result.ok?'נכון — גם מספר האיברים וגם רשימת האיברים מתאימים.':'תקנו את השדות המסומנים ונסו שוב.',result.ok);
     };
     [count,roster].forEach(n=>n.addEventListener('input',clear));form.addEventListener('submit',e=>{e.preventDefault();check();});
-    form.append(el('button',{type:'submit',class:'bk-btn',text:'בדיקה'}),button('רמז',()=>say(summary,q.hint)),button('איפוס',()=>{count.value='';roster.value='';clear();}),summary,answerReveal(readable('מספר האיברים: '+new Set(parseObject(q.answer).items.map(key)).size+'. האיברים: '+q.answer)));
-    const controls=[...form.children].slice(2);form.append(answerPanel(...controls));box.append(form);attachSetAnswerInput(roster);
+    form.append(el('button',{type:'submit',class:'bk-btn',text:'בדיקה'}),button('רמז',()=>say(summary,q.hint)),button('איפוס',()=>{count.value='';roster.value='';clear();}),summary,answerReveal(readable('מספר האיברים: '+new Set(parseObject(q.answer).items.map(key)).size+'. האיברים: '+q.answer),()=>{fillAnswer(count,new Set(parseObject(q.answer).items.map(key)).size);fillAnswer(roster,q.answer);}));
+    const controls=[...form.children].slice(1);form.append(answerPanel(...controls));box.append(form);attachSetAnswerInput(roster);
   });
   if(data.comparison?.length)choices(box,{items:data.comparison,success:'התשובה להשוואת הקבוצות נכונה.'},data.items.length);
 }
@@ -159,13 +231,13 @@ function writes(box,data){
   const checked=data.items.map(()=>false);
   data.items.forEach((q,i)=>{
     const input=el('input',{type:'text',dir:'ltr',class:'bk-input',maxlength:'1500',autocomplete:'off',spellcheck:'false','aria-label':q.prompt,placeholder:'{ ... }'}),feedback=msg();
-    const form=el('form',{class:'sets-item'},[el('label',{},[...(data.numbered===false?[]:[el('span',{class:'sets-item-number',text:`סעיף ${i+1}`})]),mixedText(q.prompt),input])]);
+    const form=el('form',{class:'sets-item'},[partPrompt(q.prompt,i,data.numbered!==false)]);
     const notify=(name,detail)=>box.dispatchEvent(new CustomEvent(name,{bubbles:true,detail}));
     const clear=()=>{checked[i]=false;say(feedback,'');input.removeAttribute('aria-invalid');notify('sets-answer-edited');};
     const check=()=>{const r=checkSetAnswer(input.value,q.answer);checked[i]=r.ok;input.setAttribute('aria-invalid',String(!r.ok));say(feedback,r.message,r.ok);notify('sets-answer-checked',{...r,complete:checked.every(Boolean)});};
     form.addEventListener('submit',e=>{e.preventDefault();check();});input.addEventListener('input',clear);
     input.remove();
-    form.append(answerPanel(input,button('בדיקה',check),button('רמז',()=>say(feedback,q.hint)),button('איפוס',()=>{input.value='';clear();}),feedback,answerReveal(readable(q.answer))));box.append(form);attachSetAnswerInput(input);
+    form.append(answerPanel(input,button('בדיקה',check),button('רמז',()=>say(feedback,q.hint)),button('איפוס',()=>{input.value='';clear();}),feedback,answerReveal(readable(q.answer),()=>fillAnswer(input,q.answer))));box.append(form);attachSetAnswerInput(input);
   });
 }
 function selection(box,data){
@@ -182,27 +254,27 @@ function selection(box,data){
     }
     cards.append(b);return b;
   });
-  box.append(answerPanel(cards,button('בדיקה',()=>{const extra=[...selected].find(x=>!data.answer.includes(x));const missing=data.answer.some(x=>!selected.has(x));say(feedback,extra?(data.playingCards?`הקלף ${data.playingCards[extra].name} אינו מתאים לתנאי. ${data.hint}`:`⁦${extra}⁩ אינו מתאים לתנאי. ${data.hint}`):missing?'עדיין חסרה בחירה. '+data.hint:'נכון! נבחרו בדיוק כל האפשרויות המתאימות.',!extra&&!missing);}),button('רמז',()=>say(feedback,data.hint)),button('איפוס',()=>{selected.clear();buttons.forEach(b=>b.setAttribute('aria-pressed','false'));say(feedback,'');}),feedback,answerReveal(readable(data.playingCards?data.answer.map(c=>data.playingCards[c].name).join(', '):data.answer.join(', ')))));
+  box.append(answerPanel(cards,button('בדיקה',()=>{const extra=[...selected].find(x=>!data.answer.includes(x));const missing=data.answer.some(x=>!selected.has(x));say(feedback,extra?(data.playingCards?`הקלף ${data.playingCards[extra].name} אינו מתאים לתנאי. ${data.hint}`:`⁦${extra}⁩ אינו מתאים לתנאי. ${data.hint}`):missing?'עדיין חסרה בחירה. '+data.hint:'נכון! נבחרו בדיוק כל האפשרויות המתאימות.',!extra&&!missing);}),button('רמז',()=>say(feedback,data.hint)),button('איפוס',()=>{selected.clear();buttons.forEach(b=>b.setAttribute('aria-pressed','false'));say(feedback,'');}),feedback,answerReveal(readable(data.playingCards?data.answer.map(c=>data.playingCards[c].name).join(', '):data.answer.join(', ')),()=>{selected.clear();data.answer.forEach(c=>selected.add(c));buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(selected.has(data.candidates[i]))));say(feedback,'');})));
 }
 const REGIONS=['רק ב־A','גם ב־A וגם ב־B','רק ב־B','מחוץ לשתי הקבוצות'];
 function venn(box,data){
-  let stage=0,selected=new Set(),solved=false;
-  const states=data.tasks.map(()=>({selected:new Set(),solved:false,text:'',kind:''}));
-  const nav=stageNavigation(data.tasks.map(q=>q.formula),go);
-  function save(){states[stage]={selected,solved,text:feedback.textContent,kind:feedback.className};}
-  function go(i){save();stage=i;const state=states[i];selected=state.selected;solved=state.solved;feedback.textContent=state.text;feedback.className=state.kind;draw();}
-  const heading=el('p',{class:'sets-stage'}),formula=math(''),svgHost=el('div',{class:'sets-venn'}),cards=el('div',{class:'sets-cards'}),feedback=msg();
+  for(const q of data.tasks){
+  const question=el('div',{class:'sets-venn-question'});
+  let selected=new Set();
+  const formula=math(q.formula),svgHost=el('div',{class:'sets-venn'}),cards=el('div',{class:'sets-cards'}),feedback=msg();
+  formula.classList.add('sets-venn-target');
   // Four disjoint regions. The outer rectangle is behind the three inner paths.
   const lens='M190 62.76 A76 76 0 0 1 190 177.24 A76 76 0 0 1 190 62.76 Z';
   const circleA='M64 120 a76 76 0 1 0 152 0 a76 76 0 1 0 -152 0 Z';
   const circleB='M164 120 a76 76 0 1 0 152 0 a76 76 0 1 0 -152 0 Z';
-  svgHost.innerHTML=`<svg viewBox="0 0 380 240" role="img" aria-label="שתי קבוצות חופפות A ו־B בתוך מלבן"><rect data-region="3" x="4" y="4" width="372" height="232" rx="9"/><path data-region="0" fill-rule="evenodd" d="${circleA} ${lens}"/><path data-region="2" fill-rule="evenodd" d="${circleB} ${lens}"/><path data-region="1" d="${lens}"/><g class="sets-venn-label"><text x="120" y="115">A</text><text x="260" y="115">B</text></g></svg>`;
+  svgHost.innerHTML=`<svg viewBox="0 0 380 240" role="img" aria-label="שתי קבוצות חופפות A ו־B בתוך מלבן"><rect data-region="3" x="4" y="4" width="372" height="232" rx="9"/><path data-region="0" fill-rule="evenodd" d="${circleA} ${lens}"/><path data-region="2" fill-rule="evenodd" d="${circleB} ${lens}"/><path data-region="1" d="${lens}"/><g class="sets-venn-label"><text x="24" y="28">U</text><text x="120" y="115">A</text><text x="260" y="115">B</text></g></svg>`;
   const paths=[0,1,2,3].map(i=>svgHost.querySelector(`[data-region="${i}"]`));
   const buttons=REGIONS.map((name,i)=>{const b=button(name,()=>toggle(i));b.setAttribute('aria-pressed','false');cards.append(b);paths[i].addEventListener('click',()=>toggle(i));return b;});
-  function toggle(i){selected.has(i)?selected.delete(i):selected.add(i);solved=false;say(feedback,'');draw();}
-  function draw(){nav.update(stage,states.map((s,i)=>i===stage?solved:s.solved));heading.textContent=`שלב ${stage+1} מתוך ${data.tasks.length}`;formula.textContent=data.tasks[stage].formula;paths.forEach((p,i)=>p.classList.toggle('selected',selected.has(i)));buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(selected.has(i))));next.hidden=stage===data.tasks.length-1;}
-  const next=button('לשלב הבא',()=>go(stage+1));
-  box.append(nav.root,heading,mixedText('בחרו בתרשים או בכפתורים את כל האזורים ששייכים לקבוצה הבאה, ואז לחצו ״בדיקה״.'),formula,svgHost,cards,button('בדיקה',()=>{const q=data.tasks[stage];solved=selected.size===q.regions.length&&q.regions.every(i=>selected.has(i));say(feedback,(solved?'נכון! ':'האזורים שבחרתם עדיין אינם מתאימים. ')+q.why,solved);draw();}),next,button('איפוס',()=>{selected.clear();solved=false;say(feedback,'');draw();}),feedback);draw();
+  function toggle(i){selected.has(i)?selected.delete(i):selected.add(i);say(feedback,'');draw();}
+  function draw(){paths.forEach((p,i)=>p.classList.toggle('selected',selected.has(i)));buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(selected.has(i))));}
+  const solution=answerReveal('',()=>{selected=new Set(q.regions);say(feedback,'');solution.lastElementChild.textContent=readable(q.why);draw();});
+  question.append(mixedText('בחרו בתרשים או בכפתורים את כל האזורים ששייכים לקבוצה הבאה, ואז לחצו ״בדיקה״.'),formula,svgHost,cards,button('בדיקה',()=>{const solved=selected.size===q.regions.length&&q.regions.every(i=>selected.has(i));say(feedback,(solved?'נכון! ':'האזורים שבחרתם עדיין אינם מתאימים. ')+q.why,solved);}),button('איפוס',()=>{selected.clear();solution.open=false;say(feedback,'');draw();}),feedback,solution);box.append(question);draw();
+  }
 }
 function power(box,data){
   const expected=subsets(data.atoms),saved=new Map(),chosen=new Set(),feedback=msg(),progress=el('p'),list=el('div',{class:'sets-saved'}),cards=el('div',{class:'sets-cards'});
@@ -232,7 +304,7 @@ function powerLayers(box,data){
   const inputs=expected.map((_,i)=>{const field=el('input',{type:'text',class:'bk-input',dir:'ltr',placeholder:'{ ... }',maxlength:'100','aria-label':`${title} — תת־קבוצה ${i+1}`,autocomplete:'off',spellcheck:'false'});field.addEventListener('input',()=>say(feedback,''));fields.append(field);return field;});
   const check=()=>{const result=checkPowerLayer(inputs.map(n=>n.value),data.atoms,size);say(feedback,result.message,result.ok);};
   row.addEventListener('submit',e=>{e.preventDefault();check();});
-  row.append(fields,button('בדיקת השורה',check),feedback,answerReveal(readable(expected.map(display).join(' , '))));box.append(row);inputs.forEach(attachSetAnswerInput);
+  row.append(fields,button('בדיקת השורה',check),feedback,answerReveal(readable(expected.map(display).join(' , ')),()=>inputs.forEach((input,i)=>fillAnswer(input,display(expected[i])))));box.append(row);inputs.forEach(attachSetAnswerInput);
  }
  const full=answerReveal(readable('P({'+data.atoms.join(', ')+'}) = {'+all.map(display).join(', ')+'}. בקבוצת החזקה ארבעה איברים, וכל אחד מהם הוא קבוצה.'));
  full.querySelector('summary').textContent='הצגת קבוצת החזקה כולה';box.append(full);

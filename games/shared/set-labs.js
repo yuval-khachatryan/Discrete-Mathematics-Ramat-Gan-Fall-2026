@@ -4,7 +4,7 @@ import {stageNavigation} from "./stage-navigation.js";
 import {robotSpeech} from './robot-speech.js';
 import {initCountingLab} from './set-counting-lab.js';
 import {parseObject,key,display,readable} from './sets.js';
-import {answerReveal} from './answer-panel.js';
+import {answerReveal,fillAnswer} from './answer-panel.js';
 const el=(t,a={},children=[])=>{const n=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==='text')n.textContent=v;else n.setAttribute(k,v);}n.append(...children);return n;};
 const btn=(text,fn)=>{const b=el('button',{type:'button',class:'bk-btn',text});b.addEventListener('click',fn);return b;};
 const message=()=>el('p',{'aria-live':'polite',class:'bk-msg'});
@@ -26,7 +26,7 @@ export function checkCounterexample(kind,values,witness){
       if(!R.items.every(inProduct))return {ok:false,message:'כל איבר של R צריך להיות זוג שהרכיב הראשון שלו ב־A והרכיב השני שלו ב־B.'};
       if(!inProduct(pair))return {ok:false,message:'הזוג שנבחר צריך להשתייך למכפלה: הרכיב הראשון ב־A והרכיב השני ב־B.'};
       if(R.items.some(p=>key(p)===w))return {ok:false,message:'הזוג שנבחר כבר נמצא ב־R. כדי להפריך את הטענה צריך זוג מן המכפלה שאינו ב־R.'};
-      return {ok:true,message:'נכון. R הוא יחס לא ריק מ־A ל־B, והזוג שכתבתם שייך למכפלה אך אינו שייך ל־R.'};
+      return {ok:true,message:'נכון. R הוא יחס לא ריק בין A ל־B, והזוג שכתבתם שייך למכפלה אך אינו שייך ל־R.'};
     }
     if(kind==='union-equal'){left=union(A,B);right=intersect(A,B);}
     else if(kind==='inclusion-error'){
@@ -36,7 +36,11 @@ export function checkCounterexample(kind,values,witness){
       if(!A.size||!B.size)return {ok:false,message:'שתי הקבוצות צריכות להיות לא ריקות כדי לקיים את הנתונים.'};
       if(intersect(A,B).size)return {ok:false,message:'החיתוך עדיין אינו ריק. בנו שתי קבוצות לא ריקות שאין להן איבר משותף.'};
       return {ok:true,message:'נכון. לכל קבוצה קיים איבר, אבל אין איבר משותף. שני עדים אינם חייבים להיות אותו עצם.'};
-    }else if(kind==='strict-union-diff'){left=difference(union(A,B),C);right=union(A,difference(B,C));}
+    }else if(kind==='strict-union-diff'){
+      left=difference(union(A,B),C);right=union(A,difference(B,C));
+      if(!right.has(w)||left.has(w))return {ok:false,message:readable('האיבר שבחרתם צריך להשתייך לקבוצה A ∪ (B ∖ C), ולא להשתייך לקבוצה (A ∪ B) ∖ C. בדקו את הקבוצות ואת האיבר שכתבתם.')};
+      return {ok:true,message:readable('נכון. האיבר שכתבתם שייך לקבוצה A ∪ (B ∖ C), אך אינו שייך לקבוצה (A ∪ B) ∖ C. לכן שתי הקבוצות אינן שוות.')};
+    }
     else if(kind==='difference-brackets'){left=difference(A,difference(B,C));right=difference(difference(A,B),C);}
     else throw Error('תרגיל לא מוכר.');
     if(left.has(w)===right.has(w))return {ok:false,message:'האיבר שנבחר אינו מבדיל בין שני הצדדים. בחרו איבר שנמצא בצד אחד בלבד.'};
@@ -70,7 +74,7 @@ function grid(box){
  table.append(el('thead',{},[el('tr',{},[el('th',{text:'מי אוהב איזה שיר?'}),...songs.map(text=>el('th',{text}))])]));
  const body=el('tbody');people.forEach((name,i)=>{const row=el('tr',{},[el('th',{text:name,scope:'row'})]);songs.forEach((song,j)=>{const b=btn('לא',()=>{matrix[i][j]=!matrix[i][j];b.textContent=matrix[i][j]?'♥':'לא';b.setAttribute('aria-pressed',String(matrix[i][j]));feedback.textContent='';});b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',`${name} אוהב/ת את ${song}`);buttons.push(b);row.append(el('td',{},[b]));});body.append(row);});table.append(body);
  function update(){nav.update(stage);task.textContent=stage===0?'בנו מצב שבו לכל אדם קיים שיר אהוב, אבל אין שיר שכולם אוהבים. לחצו על התאים כדי לקבוע מי אוהב מה.':'כעת שנו את הלוח כך שלכל אדם יהיה שיר אהוב, וגם יהיה שיר אחד שכולם אוהבים.';}
- box.append(nav.root,robotSpeech('אם לכל אחד קיים שיר אהוב, בטח קיים שיר שכולם אוהבים!'),task,el('p',{text:'S היא קבוצת שלושת האנשים; M היא קבוצת שלושת השירים; L(x,y) אומר ש־x אוהב את y.'}),el('p',{dir:'ltr',class:'set-proof-formula',text:'∀x ∈ S (∃y ∈ M (L(x,y)))     /     ∃y ∈ M (∀x ∈ S (L(x,y)))'}),table,
+ box.append(nav.root,robotSpeech('אם לכל אחד קיים שיר אהוב, בטח קיים שיר שכולם אוהבים!'),task,el('p',{text:'תחום המשתנה x הוא שלושת האנשים, ותחום המשתנה y הוא שלושת השירים. L(x,y) אומר ש־x אוהב את y.'}),el('p',{dir:'ltr',class:'set-proof-formula',text:'∀x (∃y (L(x,y)))     /     ∃y (∀x (L(x,y)))'}),table,
  btn('בדיקת הלוח',()=>{const bad=matrix.findIndex(row=>!row.some(Boolean)),common=songs.findIndex((_,j)=>matrix.every(row=>row[j]));
    if(bad>=0){say(feedback,`ל־${people[bad]} עדיין אין שיר אהוב. הטענה ״לכל אדם קיים שיר״ אינה מתקיימת.`);return;}
    if(stage===0&&common>=0){say(feedback,`${songs[common]} אהוב על כולם. צריך לבנות מצב שבו אין שיר משותף לכולם.`);return;}
@@ -115,18 +119,19 @@ function counter(box,kind){
  'union-equal':'בנו קבוצות A ו־B שמפריכות את טענת הרובוט. כתבו גם איבר שמבדיל בין שני הצדדים.',
  'inclusion-error':'נתון A ⊆ C וגם B ⊆ C. הטענה היא ש־A ⊆ B. בנו דוגמה שמקיימת את שני הנתונים, וכתבו איבר של A שאינו ב־B.',
  'two-witnesses':'מישהו טוען: ״אם A ו־B אינן ריקות, אז קיים איבר משותף לשתיהן״. כתבו שתי קבוצות לא ריקות שמפריכות את הטענה.',
- 'strict-union-diff':'ההכלה (A ∪ B) ∖ C ⊆ A ∪ (B ∖ C) נכונה. בנו דוגמה שבה אין שוויון, וכתבו איבר שמבדיל בין הצדדים.',
+ 'strict-union-diff':readable('בחרו שלוש קבוצות A, B, C שעבורן הקבוצות (A ∪ B) ∖ C ו־A ∪ (B ∖ C) אינן שוות. כתבו איבר ששייך לקבוצה A ∪ (B ∖ C), אך אינו שייך לקבוצה (A ∪ B) ∖ C.'),
  'difference-brackets':'בנו דוגמה שמראה כי A ∖ (B ∖ C) אינה בהכרח שווה ל־(A ∖ B) ∖ C. כתבו גם איבר שמבדיל בין הצדדים.',
  };
  if(kind==='union-equal')box.append(robotSpeech('לכל שתי קבוצות, האיחוד והחיתוך שווים!', 'A ∪ B = A ∩ B'));
  const feedback=message(),fields={},form=el('form');form.append(el('p',{text:descriptions[kind]}));
  for(const name of ['A','B',...(kind==='relation-missing-pair'?['R']:[]),...(['inclusion-error','strict-union-diff','difference-brackets'].includes(kind)?['C']:[])]){fields[name]=input('קבוצה '+name);form.append(lab(name,fields[name]));}
  const relation=kind==='relation-missing-pair';
- const witness=input(relation?'זוג במכפלה שאינו ביחס':'איבר שמפריך את הטענה',relation?'למשל (1,3)':'למשל 4');if(kind!=='two-witnesses')form.append(lab(relation?'זוג ששייך למכפלה אך אינו שייך ליחס':'איבר שמראה את הכישלון',witness));
+ const witnessLabel=kind==='strict-union-diff'?readable('איבר ששייך לקבוצה A ∪ (B ∖ C), אך אינו שייך לקבוצה (A ∪ B) ∖ C'):null;
+ const witness=input(witnessLabel||(relation?'זוג במכפלה שאינו ביחס':'איבר שמפריך את הטענה'),relation?'למשל (1,3)':'למשל 4');if(kind!=='two-witnesses')form.append(lab(witnessLabel||(relation?'זוג ששייך למכפלה אך אינו שייך ליחס':'איבר שמראה את הכישלון'),witness));
  const check=()=>{const result=checkCounterexample(kind,Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),kind==='two-witnesses'?'0':witness.value);say(feedback,result.message,result.ok);};
  form.addEventListener('submit',e=>{e.preventDefault();check();});form.append(btn('בדיקת הדוגמה',check),feedback);box.append(form);Object.values(fields).forEach(attachSetAnswerInput);if(kind!=='two-witnesses')attachSetAnswerInput(witness);
  if(relation){
-   form.append(btn('איפוס',()=>{form.reset();feedback.textContent='';}),answerReveal(readable('למשל: A = {1}, B = {2,3}, R = {(1,2)}. הזוג (1,3) שייך למכפלה ואינו ב־R.')));
+   form.append(btn('איפוס',()=>{form.reset();feedback.textContent='';}),answerReveal(readable('למשל: A = {1}, B = {2,3}, R = {(1,2)}. הזוג (1,3) שייך למכפלה ואינו ב־R.'),()=>{fillAnswer(fields.A,'{1}');fillAnswer(fields.B,'{2,3}');fillAnswer(fields.R,'{(1,2)}');fillAnswer(witness,'(1,3)');}));
    [...Object.values(fields),witness].forEach(field=>field.addEventListener('input',()=>{feedback.textContent='';}));
  }
 }

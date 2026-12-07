@@ -83,14 +83,21 @@ test("quantifier answers respect domains, order and negation", () => {
   assert.equal(books.some(row => row.every(read => !read)), false);
 });
 
-test("quantifiers introduce context before restrictions and keep numerical restrictions explicit",()=>{
+test("quantifiers use the predicate domain, and restrictions follow the basic examples",()=>{
   const intro=qmd.slice(qmd.indexOf('### מן האיבר'),qmd.indexOf('### שלושה מתמטיקאים'));
-  assert.ok(intro.includes('נדון במספרים ממשיים'));
+  const restricted=intro.indexOf('title="מגבילים את הטענה לאיברי קבוצה"');
+  assert.ok(restricted>intro.indexOf('title="כמת על משתנה אחד, ומשתנה נוסף"'));
+  assert.doesNotMatch(intro.slice(0,restricted),/\\(?:forall|exists) [xy]\\in/);
+  assert.ok(intro.includes('בתחום של $P(x)$'));
   assert.ok(intro.indexOf('\\forall x\\,(P(x))')<intro.indexOf('כמת המוגבל לקבוצה'));
-  assert.ok(intro.includes('\\forall x\\,\\bigl((x\\in\\mathbb N)\\to(x\\ge0)\\bigr)'));
-  assert.ok(intro.includes('\\exists x\\,\\bigl((x\\in\\mathbb N)\\land(x+1=0)\\bigr)'));
+  assert.ok(intro.includes('\\forall x\\,(x\\ge0)'));
+  assert.ok(intro.includes('\\exists x\\,(x+1=0)'));
+  assert.ok(intro.includes('\\forall x\\,\\bigl((x\\in A)\\to P(x)\\bigr)'));
+  assert.ok(intro.includes('\\exists x\\,\\bigl((x\\in A)\\land P(x)\\bigr)'));
+  const quantifiers=qmd.slice(qmd.indexOf('## כמתים'),qmd.indexOf('## שוויון והכלה'));
+  assert.doesNotMatch(quantifiers,/\bD\b/);
   assert.ok(qmd.indexOf('## קבוצות, איברים ושייכות') < qmd.indexOf('## כמתים'));
   for(const items of Object.values(PRACTICE_CHOICES))for(const item of items)for(const option of item.options) {
-    assert.doesNotMatch(option.text,/[∀∃][xy](?!∈)/);
+    assert.doesNotMatch(option.text,/[∀∃][xy]\s*∈/);
   }
 });
