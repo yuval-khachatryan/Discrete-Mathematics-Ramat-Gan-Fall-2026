@@ -10920,6 +10920,70 @@
     box.append(answerPanel(form));
     attachSetAnswerInput(field);
   }
+  function initEquivalenceCollection(box) {
+    if (box.dataset.ready) return;
+    const vertices = box.dataset.universe.split(",").map((s) => s.trim());
+    if (vertices.length !== 3 || new Set(vertices).size !== 3 || vertices.includes("")) throw Error("Expected three distinct elements");
+    const links = vertices.flatMap((a, i) => vertices.slice(i + 1).map((b) => [a, b]));
+    const choices3 = el19("div", { class: "choice-buttons", role: "group", "aria-label": "קשרים דו־כיווניים בין איברים שונים" });
+    const roster = el19("span");
+    const current = el19("p", { dir: "ltr", class: "relation-current" }, ["R = ", roster]);
+    const feedback = el19("p", { "aria-live": "polite" });
+    const found = el19("ol", { "aria-label": "יחסי השקילות שמצאתם" });
+    const history = el19("div", {}, [el19("strong", { text: "יחסי השקילות שמצאתם" }), found]);
+    const saved = /* @__PURE__ */ new Set();
+    const switches = links.map(([a, b]) => {
+      const toggle = button8(a + " ↔ " + b, () => {
+        toggle.setAttribute("aria-pressed", String(!selected(toggle)));
+        draw();
+      });
+      toggle.setAttribute("dir", "ltr");
+      toggle.setAttribute("aria-pressed", "false");
+      toggle.setAttribute("aria-label", "קשר בין " + a + " ל־" + b + " בשני הכיוונים");
+      return toggle;
+    });
+    function selected(toggle) {
+      return toggle.getAttribute("aria-pressed") === "true";
+    }
+    function draw() {
+      const pairs = vertices.map((x) => [x, x]);
+      links.forEach(([a, b], i) => {
+        if (selected(switches[i])) pairs.push([a, b], [b, a]);
+      });
+      roster.textContent = "{" + pairs.map(([a, b]) => "(" + a + "," + b + ")").join(", ") + "}";
+      feedback.textContent = "";
+      history.hidden = !saved.size;
+    }
+    function check() {
+      const chosen = links.filter((_, i) => selected(switches[i]));
+      if (chosen.length === 2) {
+        const [a, c] = links.find((_, i) => !selected(switches[i]));
+        const b = vertices.find((x) => x !== a && x !== c);
+        say6(feedback, { ok: false, message: `הזוגות (${a},${b}) ו־(${b},${c}) שייכים ליחס, אבל (${a},${c}) חסר. לכן היחס אינו טרנזיטיבי.` });
+        return;
+      }
+      const key3 = JSON.stringify(chosen);
+      if (saved.has(key3)) {
+        say6(feedback, { ok: true, message: "זהו יחס שקילות שכבר מצאתם. הוא מופיע ברשימה פעם אחת." });
+        return;
+      }
+      saved.add(key3);
+      found.append(el19("li", { dir: "ltr", class: "relation-current" }, [roster.textContent]));
+      history.hidden = false;
+      say6(feedback, { ok: true, message: saved.size === 5 ? "מצאתם את כל חמשת יחסי השקילות!" : "מצאתם יחס שקילות חדש. שנו את הבחירה וחפשו יחס נוסף." });
+    }
+    function reset() {
+      switches.forEach((toggle) => toggle.setAttribute("aria-pressed", "false"));
+      saved.clear();
+      found.replaceChildren();
+      draw();
+    }
+    choices3.append(...switches);
+    const actions = el19("div", { class: "bk-bar" }, [button8("בדיקה והוספה לרשימה", check), button8("איפוס הכול", reset)]);
+    box.append(answerPanel(choices3, current, actions, feedback, history));
+    box.dataset.ready = "true";
+    draw();
+  }
   function initRelationProof(box) {
     if (box.dataset.ready) return;
     box.dataset.ready = "true";
@@ -11650,6 +11714,7 @@
   }
 
   // games/shared/card-partition.js
+  var rankNames = { A: "אס", J: "נסיך", Q: "מלכה", K: "מלך" };
   function initCardPartition(box) {
     const table = box.querySelector("table");
     if (!table || box.dataset.ready) return;
@@ -11670,14 +11735,15 @@
       list.textContent = "{" + members.map((c) => c.label).join(", ") + "}";
       caption.replaceChildren("החלק שמכיל את הקלף " + card.name + " הוא ", list, ".");
     }
-    table.querySelectorAll("tbody tr").forEach((row, r) => {
+    table.querySelectorAll("tbody tr").forEach((row) => {
       row.querySelectorAll("td").forEach((cell, s) => {
         const label2 = cell.textContent.trim(), rank = label2.slice(0, -1), suit = label2.slice(-1);
         const button10 = document.createElement("button"), symbol = document.createElement("span");
-        const card = { button: button10, cell, label: label2, name: rank + " " + suits[s], part: byRank ? r : s };
+        const card = { button: button10, cell, label: label2, name: (rankNames[rank] || rank) + " " + suits[s], part: byRank ? rank : suit };
         button10.type = "button";
         button10.dir = "ltr";
         button10.dataset.suit = suit;
+        button10.dataset.rank = rank;
         button10.setAttribute("aria-label", card.name);
         symbol.textContent = suit;
         button10.append(rank, symbol);
@@ -11686,13 +11752,62 @@
         cards.push(card);
       });
     });
-    table.setAttribute("aria-label", byRank ? "חלוקה לפי דרגה, חלק בכל שורה" : "חלוקה לפי סדרה, חלק בכל עמודה");
+    table.setAttribute("aria-label", byRank ? "חלוקת 52 קלפים לפי דרגה" : "חלוקת 52 קלפים לפי סדרה");
     const prompt = document.createElement("p");
     prompt.className = "card-instruction";
     prompt.textContent = "בחרו קלף כדי להדגיש את כל הקלפים שבאותו חלק.";
     table.before(prompt);
     table.after(caption);
-    select2(cards[0]);
+    select2(cards.find((c) => c.label === "7♥") || cards[0]);
+  }
+  function initCardRankCheck(box) {
+    if (box.dataset.ready) return;
+    box.dataset.ready = "true";
+    const family = box.querySelector(".rank-family");
+    const list = document.createElement("bdi"), label2 = document.createElement("label");
+    const aces = document.createElement("input"), aceName = document.createElement("bdi");
+    list.dir = "ltr";
+    list.setAttribute("aria-live", "polite");
+    aces.type = "checkbox";
+    aceName.dir = "ltr";
+    aceName.textContent = "[A]";
+    label2.append(aces, "לכלול גם את מחלקת האסים ", aceName);
+    family.replaceChildren(list, label2);
+    const cases = [...box.querySelectorAll(".rank-case")].map((row) => {
+      const jokers = Number(row.dataset.jokers);
+      const options = document.createElement("div"), feedback = document.createElement("div");
+      options.className = "bk-bar";
+      options.setAttribute("role", "group");
+      options.setAttribute("aria-label", jokers ? "האם זו חלוקה עם שני ג׳וקרים?" : "האם זו חלוקה ללא ג׳וקרים?");
+      feedback.setAttribute("role", "status");
+      for (const yes of [true, false]) {
+        const button10 = document.createElement("button");
+        button10.type = "button";
+        button10.className = "bk-btn";
+        button10.textContent = yes ? "כן" : "לא";
+        button10.addEventListener("click", () => {
+          const covered = aces.checked ? 52 : 48;
+          const correct = yes === (covered === 52 + jokers);
+          for (const option of options.children) option.setAttribute("aria-pressed", String(option === button10));
+          feedback.className = "bk-msg " + (correct ? "bk-good" : "bk-bad");
+          const why = aces.checked ? jokers ? "שני הג׳וקרים אינם שייכים לאף אחת מהמחלקות." : "כל קלף שייך למחלקה אחת בדיוק, וכל מחלקה מכילה ארבעה קלפים." : jokers ? "ארבעת האסים ושני הג׳וקרים חסרים באיחוד." : "ארבעת האסים חסרים באיחוד.";
+          feedback.textContent = (correct ? "נכון! " : "נסו שוב. ") + "האיחוד מכיל " + covered + " מתוך " + (52 + jokers) + " קלפים. " + why;
+        });
+        options.append(button10);
+      }
+      row.append(options, feedback);
+      return { options, feedback };
+    });
+    function update() {
+      list.textContent = "{" + (aces.checked ? "[A], " : "") + "[2], [3], …, [10], [J], [Q], [K]}";
+      for (const { options, feedback } of cases) {
+        for (const button10 of options.children) button10.setAttribute("aria-pressed", "false");
+        feedback.textContent = "";
+        feedback.className = "";
+      }
+    }
+    aces.addEventListener("change", update);
+    update();
   }
 
   // games/shared/practice-choices.js
@@ -13108,9 +13223,11 @@
     document.querySelectorAll(".set-lab").forEach(initSetLab);
     document.querySelectorAll(".relation-drawing").forEach(initRelationDrawing);
     document.querySelectorAll(".relation-answer").forEach(initRelationAnswer);
+    document.querySelectorAll(".equivalence-collection").forEach(initEquivalenceCollection);
     document.querySelectorAll(".relation-proof").forEach(initRelationProof);
     document.querySelectorAll(".snack-partition").forEach(initSnackPartition);
     document.querySelectorAll(".card-partition").forEach(initCardPartition);
+    document.querySelectorAll(".card-rank-check").forEach(initCardRankCheck);
     document.querySelectorAll(".relation-builder,.relation-explorer,.hasse-builder").forEach(initRelationBuilder);
     document.querySelectorAll(".registration-input").forEach(initRegistrationInput);
     document.querySelectorAll(".registration-fact").forEach(initRegistrationFact);
