@@ -1,5 +1,15 @@
 | לב | יהלום | תלתן | עלה |
 |:---:|:---:|:---:|:---:|
+| [A♥]{dir="ltr"} | [A♦]{dir="ltr"} | [A♣]{dir="ltr"} | [A♠]{dir="ltr"} |
+| [2♥]{dir="ltr"} | [2♦]{dir="ltr"} | [2♣]{dir="ltr"} | [2♠]{dir="ltr"} |
+| [3♥]{dir="ltr"} | [3♦]{dir="ltr"} | [3♣]{dir="ltr"} | [3♠]{dir="ltr"} |
+| [4♥]{dir="ltr"} | [4♦]{dir="ltr"} | [4♣]{dir="ltr"} | [4♠]{dir="ltr"} |
+| [5♥]{dir="ltr"} | [5♦]{dir="ltr"} | [5♣]{dir="ltr"} | [5♠]{dir="ltr"} |
+| [6♥]{dir="ltr"} | [6♦]{dir="ltr"} | [6♣]{dir="ltr"} | [6♠]{dir="ltr"} |
 | [7♥]{dir="ltr"} | [7♦]{dir="ltr"} | [7♣]{dir="ltr"} | [7♠]{dir="ltr"} |
 | [8♥]{dir="ltr"} | [8♦]{dir="ltr"} | [8♣]{dir="ltr"} | [8♠]{dir="ltr"} |
 | [9♥]{dir="ltr"} | [9♦]{dir="ltr"} | [9♣]{dir="ltr"} | [9♠]{dir="ltr"} |
+| [10♥]{dir="ltr"} | [10♦]{dir="ltr"} | [10♣]{dir="ltr"} | [10♠]{dir="ltr"} |
+| [J♥]{dir="ltr"} | [J♦]{dir="ltr"} | [J♣]{dir="ltr"} | [J♠]{dir="ltr"} |
+| [Q♥]{dir="ltr"} | [Q♦]{dir="ltr"} | [Q♣]{dir="ltr"} | [Q♠]{dir="ltr"} |
+| [K♥]{dir="ltr"} | [K♦]{dir="ltr"} | [K♣]{dir="ltr"} | [K♠]{dir="ltr"} |

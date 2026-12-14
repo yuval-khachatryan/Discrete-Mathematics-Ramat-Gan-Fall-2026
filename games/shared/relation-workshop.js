@@ -82,6 +82,68 @@ export function initRelationAnswer(box){
  form.append(field,button('בדיקה',check),button('איפוס',()=>{field.value='';feedback.textContent='';}),feedback,answerReveal(readable(box.dataset.answer),()=>fillAnswer(field,box.dataset.answer)));
  field.addEventListener('input',()=>{feedback.textContent='';});box.append(answerPanel(form));attachSetAnswerInput(field);
 }
+
+// On three elements the loops are mandatory. Each switch controls both
+// directions of one of the three remaining links, leaving only transitivity.
+export function initEquivalenceCollection(box){
+ if(box.dataset.ready)return;
+ const vertices=box.dataset.universe.split(',').map(s=>s.trim());
+ if(vertices.length!==3||new Set(vertices).size!==3||vertices.includes(''))throw Error('Expected three distinct elements');
+ const links=vertices.flatMap((a,i)=>vertices.slice(i+1).map(b=>[a,b]));
+ const choices=el('div',{class:'choice-buttons',role:'group','aria-label':'קשרים דו־כיווניים בין איברים שונים'});
+ const roster=el('span');
+ const current=el('p',{dir:'ltr',class:'relation-current'},['R = ',roster]);
+ const feedback=el('p',{'aria-live':'polite'});
+ const found=el('ol',{'aria-label':'יחסי השקילות שמצאתם'});
+ const history=el('div',{},[el('strong',{text:'יחסי השקילות שמצאתם'}),found]);
+ const saved=new Set();
+ const switches=links.map(([a,b])=>{
+  const toggle=button(a+' ↔ '+b,()=>{
+   toggle.setAttribute('aria-pressed',String(!selected(toggle)));
+   draw();
+  });
+  toggle.setAttribute('dir','ltr');
+  toggle.setAttribute('aria-pressed','false');
+  toggle.setAttribute('aria-label','קשר בין '+a+' ל־'+b+' בשני הכיוונים');
+  return toggle;
+ });
+ function selected(toggle){return toggle.getAttribute('aria-pressed')==='true';}
+ function draw(){
+  const pairs=vertices.map(x=>[x,x]);
+  links.forEach(([a,b],i)=>{if(selected(switches[i]))pairs.push([a,b],[b,a]);});
+  roster.textContent='{'+pairs.map(([a,b])=>'('+a+','+b+')').join(', ')+'}';
+  feedback.textContent='';
+  history.hidden=!saved.size;
+ }
+ function check(){
+  const chosen=links.filter((_,i)=>selected(switches[i]));
+  if(chosen.length===2){
+   const [a,c]=links.find((_,i)=>!selected(switches[i]));
+   const b=vertices.find(x=>x!==a&&x!==c);
+   say(feedback,{ok:false,message:`הזוגות (${a},${b}) ו־(${b},${c}) שייכים ליחס, אבל (${a},${c}) חסר. לכן היחס אינו טרנזיטיבי.`});
+   return;
+  }
+  const key=JSON.stringify(chosen);
+  if(saved.has(key)){
+   say(feedback,{ok:true,message:'זהו יחס שקילות שכבר מצאתם. הוא מופיע ברשימה פעם אחת.'});
+   return;
+  }
+  saved.add(key);
+  found.append(el('li',{dir:'ltr',class:'relation-current'},[roster.textContent]));
+  history.hidden=false;
+  say(feedback,{ok:true,message:saved.size===5?'מצאתם את כל חמשת יחסי השקילות!':'מצאתם יחס שקילות חדש. שנו את הבחירה וחפשו יחס נוסף.'});
+ }
+ function reset(){
+  switches.forEach(toggle=>toggle.setAttribute('aria-pressed','false'));
+  saved.clear();found.replaceChildren();draw();
+ }
+ choices.append(...switches);
+ const actions=el('div',{class:'bk-bar'},[button('בדיקה והוספה לרשימה',check),button('איפוס הכול',reset)]);
+ box.append(answerPanel(choices,current,actions,feedback,history));
+ box.dataset.ready='true';
+ draw();
+}
+
 export function initRelationProof(box){
  if(box.dataset.ready)return;box.dataset.ready='true';
  const original=[...box.querySelectorAll(':scope > .proof-step')];

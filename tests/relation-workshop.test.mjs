@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {relationViolation,readPairs,hasseCovers,checkRelationConstruction,checkRelationAnswer,checkProofStep,validateProofSteps} from '../games/shared/relation-workshop.js';
+import {relationViolation,readPairs,hasseCovers,checkRelationConstruction,checkRelationAnswer,checkProofStep,validateProofSteps,initEquivalenceCollection} from '../games/shared/relation-workshop.js';
+import {loadDOM} from '../../Tools/standalone-html/dom-backend.mjs';
 import {SET_TASKS} from '../games/shared/sets-data.js';
 const source=readFileSync(new URL('../03-relations.qmd',import.meta.url),'utf8');
 const attrs=s=>Object.fromEntries([...s.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));
@@ -45,6 +46,60 @@ test('constructions enforce domains, required/forbidden pairs, and exact targets
  assert.equal(checkRelationConstruction(['a','b'],[['b','a']],{forbidden:[['b','a']]}).ok,false);
  assert.equal(checkRelationConstruction(['a','b'],[['a','a']],{target:[]}).ok,false);
  assert.equal(checkRelationConstruction([],[],{properties:['equivalence']}).ok,true);
+});
+
+test('the three-element example finds exactly the equivalences among all 512 relations',async t=>{
+ const {DOMParser}=await loadDOM(),previous=globalThis.document;
+ const universe=source.match(/\{\.equivalence-collection data-universe="([^"]+)"\}/)[1];
+ const A=universe.split(',');
+ const key=pairs=>pairs.map(pair=>pair.join(',')).sort().join(';');
+ const expected=new Set(allRelations(A).filter(p=>!relationViolation(A,p,'equivalence')).map(key));
+ assert.equal(expected.size,5);
+ const doc=new DOMParser().parseFromString('<html><body><div data-universe="'+universe+'"></div></body></html>','text/html');
+ globalThis.document=doc;
+ t.after(()=>{globalThis.document=previous;});
+ const box=doc.querySelector('[data-universe]');
+ initEquivalenceCollection(box);
+ initEquivalenceCollection(box);
+ const switches=[...box.querySelectorAll('.choice-buttons button')];
+ assert.equal(switches.length,3);
+ const [check,reset]=box.querySelectorAll('.bk-bar button');
+ const click=node=>node.dispatchEvent(new Event('click'));
+ const saved=()=>[...box.querySelectorAll('ol li')].map(item=>key(readPairs(item.textContent)));
+ const selected=()=>readPairs(box.querySelector('p.relation-current span').textContent);
+ const seen=new Set();
+ for(const mask of [7,1,6,3,0,4,5,2]){
+  switches.forEach((b,i)=>{if((b.getAttribute('aria-pressed')==='true')!==Boolean(mask&(1<<i)))click(b);});
+  const pairs=selected(),signature=key(pairs);
+  assert.equal(relationViolation(A,pairs,'reflexive'),null);
+  assert.equal(relationViolation(A,pairs,'symmetric'),null);
+  seen.add(signature);
+  const before=saved();
+  click(check);
+  if(expected.has(signature)){
+   assert.deepEqual(saved(),[...before,signature]);
+   if(saved().length===5)assert.match(box.querySelector('.bk-good').textContent,/כל חמשת/);
+   click(check);
+   assert.match(box.querySelector('.bk-good').textContent,/כבר מצאתם/);
+   assert.equal(saved().length,before.length+1);
+  }else{
+   const message=box.querySelector('.bk-bad').textContent;
+   assert.match(message,/אינו טרנזיטיבי/);
+   const witness=[...message.matchAll(/\((\d),(\d)\)/g)].map(m=>m.slice(1));
+   assert.deepEqual(witness.map(pair=>pairs.some(p=>key([p])===key([pair]))),[true,true,false]);
+   assert.equal(witness[0][1],witness[1][0]);
+   assert.deepEqual(witness[2],[witness[0][0],witness[1][1]]);
+   assert.deepEqual(saved(),before);
+  }
+ }
+ assert.equal(seen.size,8);
+ assert.deepEqual(new Set(saved()),expected);
+ click(reset);
+ assert.deepEqual(saved(),[]);
+ assert.deepEqual(selected(),A.map(x=>[x,x]));
+ assert.equal(box.querySelector('[aria-live]').textContent,'');
+ click(check);
+ assert.equal(saved().length,1);
 });
 
 test('finite Hasse covers reconstruct every partial order on at most three elements',()=>{
