@@ -807,6 +807,37 @@ window.addEventListener("message", function (e) {
 .playing-card .playing-card-name { font-size:.85rem; color:#172033; }
 .playing-card[data-suit="♥"] .playing-card-suit,.playing-card[data-suit="♦"] .playing-card-suit { color:#b91c1c; }
 .sets-cards .playing-card[aria-pressed=true]::before { position:absolute; top:.25rem; right:.35rem; color:#3730a3; font-weight:700; }
+/* The same twelve cards stay in place. Borders join rows or columns into parts. */
+.card-partition { --part-ink:#205e79; --part-fill:#d6ecf8; --part-line:#92a8b2; }
+.card-partition[data-by="suit"] { --part-ink:#146454; --part-fill:#cfefe4; }
+.card-partition > p { text-align:center; margin-block:.5rem; }
+.card-partition > p:first-child { font-weight:700; color:var(--part-ink); }
+.card-partition .card-instruction { font-size:.95em; }
+.card-partition table.table { display:table; table-layout:fixed; width:min(100%,23rem); margin:.45rem auto; direction:rtl; border-collapse:separate; border-spacing:0; }
+.card-partition table.table :is(tr,th,td) { border:0; background:transparent; box-shadow:none; padding:.32rem .15rem; }
+.card-partition table.table th { font-size:.85rem; }
+.card-partition table.table td { background:#f1f5f7; }
+.card-partition[data-by="rank"] table.table { border-spacing:0 .38rem; }
+.card-partition[data-by="rank"] table.table td { border-block:2px solid var(--part-line); }
+.card-partition[data-by="rank"] table.table td:first-child { border-inline-start:2px solid var(--part-line); border-radius:0 .65rem .65rem 0; }
+.card-partition[data-by="rank"] table.table td:last-child { border-inline-end:2px solid var(--part-line); border-radius:.65rem 0 0 .65rem; }
+.card-partition[data-by="suit"] table.table { border-spacing:.38rem 0; }
+.card-partition[data-by="suit"] table.table td { border-inline:2px solid var(--part-line); }
+.card-partition[data-by="suit"] table.table tbody tr:first-child td { border-top:2px solid var(--part-line); border-radius:.65rem .65rem 0 0; }
+.card-partition[data-by="suit"] table.table tbody tr:last-child td { border-bottom:2px solid var(--part-line); border-radius:0 0 .65rem .65rem; }
+.card-partition table.table td.in-part { --part-line:var(--part-ink); background:var(--part-fill); }
+.card-partition td > :is(button,span) {
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+  width:min(100%,3.6rem); min-height:4.25rem; padding:.15rem; vertical-align:middle;
+  color:#18273b; background:white; border:1px solid #a9b4bd; border-radius:.4rem;
+  font:700 1.22rem/1.12 Georgia,serif; font-variant-emoji:text;
+}
+.card-partition td button { cursor:pointer; }
+.card-partition td button span { font-size:1.65rem; }
+.card-partition td button:is([data-suit="♥"],[data-suit="♦"]) { color:#ae1835; }
+.card-partition td button[aria-pressed="true"] { box-shadow:0 0 0 2px var(--part-ink); border-color:var(--part-ink); }
+.card-partition td button:focus-visible { outline:3px dashed #7431a6; outline-offset:3px; }
+.card-partition .card-members bdi { display:inline-block; font:600 1.05rem Georgia,serif; font-variant-emoji:text; }
 .sets-math { display:inline-block; direction:ltr; unicode-bidi:isolate; font-family:'Cambria Math',serif; font-size:1.12em; overflow-wrap:anywhere; }
 .sets-venn-question + .sets-venn-question { margin-top:2rem; padding-top:1rem; border-top:1px solid #cbd5e1; }
 .sets-venn-question .sets-venn-target { display:block; font-size:1.6rem; font-weight:700; text-align:center; margin:1rem 0; }

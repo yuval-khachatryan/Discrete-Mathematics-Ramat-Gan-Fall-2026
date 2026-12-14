@@ -92,6 +92,20 @@ test('the five-vertex transitivity activity requires all six added pairs',()=>{
  }
 });
 
+test('coin counts, accessible description and denomination fields match the illustrated coins',()=>{
+ const example=source.split('{#ex-coin-count ')[1].split('\n:::::\n')[0];
+ const [,image,alt]=example.match(/!\[\]\((images\/[^)]+)\)\{[^}]*fig-alt="([^"]+)"/);
+ const svg=readFileSync(new URL('../'+image,import.meta.url),'utf8');
+ const coins=[...svg.matchAll(/data-coin="([^"]+)" data-value="(\d+)"/g)];
+ const values=coins.map(m=>Number(m[2]));
+ assert.equal(new Set(coins.map(m=>m[1])).size,coins.length);
+ assert.deepEqual(alt.match(/\d+/g).map(Number),values);
+ assert.deepEqual([...example.matchAll(/data-answer="(\d+)"/g)].map(m=>Number(m[1])),[coins.length,new Set(values).size]);
+ const task=SET_TASKS[example.match(/data-sets="([^"]+)"/)[1]];
+ const names=new Map([[1,'שקל אחד'],[2,'שני שקלים'],[5,'חמישה שקלים'],[10,'עשרה שקלים']]);
+ assert.deepEqual(task.fields.map(f=>[f.name,f.answer]),[...names].map(([value,name])=>[name,values.filter(v=>v===value).length]));
+});
+
 test('familiar relation answers agree with their definitions and concrete counterexamples',()=>{
  const realSample=['-3','0','2','7'],positiveSample=Array.from({length:12},(_,i)=>String(i+1));
  const relations=[

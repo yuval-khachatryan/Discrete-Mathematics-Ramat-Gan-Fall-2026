@@ -6,9 +6,9 @@ Two section-scoped counters: exercises (.thmqst) are labelled "תרגיל 1",
 
     chapter.section.item        e.g.  2.4.1, 2.4.2, 2.4.3, 2.5.1, ...
 
-with independent running sequences per "##" section. The boxes use classes Quarto does
-NOT recognise (.thmdef/.thmthm/.thmprp/.thmexm/.thmlem/.thmcor), so Quarto leaves
-them alone and this filter owns them: it prepends the numbered title and applies
+with independent running sequences per "##" section. The boxes use custom classes
+(.thmdef/.thmthm/.thmprp/.thmexm/.thmlem/.thmcor). The Theorem handler below
+recovers boxes whose IDs Quarto recognises. This filter prepends the numbered title and applies
 the styling classes (.thmbox / .thmbox-<type>, defined in _styles.html for HTML).
 The chapter number is read from the input filename NN-slug.qmd.
 
@@ -154,6 +154,20 @@ end
 local function unnumbered_for(classes)
   for _, c in ipairs(classes) do if UNNUMBERED[c] then return UNNUMBERED[c] end end
   return nil
+end
+
+-- Quarto wraps IDs such as def-* and thm-* in a Theorem before Pandoc runs.
+-- Unwrap only our boxes and put the ID back on the Div, so the heading and
+-- [](#id) references both use the section counter. Leave native theorems alone.
+function Theorem(thm)
+  local div = thm.div
+  if not div or div.t ~= "Div" then return end
+  local classes = div.classes
+  if box_for(classes) or unnumbered_for(classes) or has_class(classes, "thmrem")
+      or has_class(classes, "thmproof") or has_class(classes, "thmsol") then
+    div.identifier = thm.identifier
+    return div
+  end
 end
 
 local function role_word(b, classes)

@@ -168,7 +168,8 @@ function numberFields(box,data){
     const input=el('input',{type:'text',inputmode:'numeric',dir:'ltr',class:'bk-input',maxlength:'10',autocomplete:'off','aria-label':q.name});
     const clear=()=>{input.removeAttribute('aria-invalid');say(feedback,'');};
     input.addEventListener('input',clear);
-    fields.append(el('label',{dir:'ltr'},[math(q.name+' ='),input]));
+    const hebrew=/[א-ת]/.test(q.name);
+    fields.append(el('label',{dir:hebrew?'rtl':'ltr'},[hebrew?el('span',{text:q.name}):math(q.name+' ='),input]));
     return input;
   });
   const solution=answerReveal('',()=>inputs.forEach((input,i)=>fillAnswer(input,data.fields[i].answer))),body=solution.lastElementChild;
@@ -180,7 +181,7 @@ function numberFields(box,data){
       input.setAttribute('aria-invalid',String(!ok));
       if(!ok)incorrect.push(data.fields[i].name);
     });
-    say(feedback,incorrect.length?'בדקו את הערכים בשדות המסומנים: '+incorrect.join(', ')+'. השוו רכיבים במקומות המתאימים.':'נכון! שני הערכים מקיימים את השוויון בין הזוגות הסדורים.',!incorrect.length);
+    say(feedback,incorrect.length?'בדקו את הערכים בשדות המסומנים: '+incorrect.join(', ')+'. '+data.hint:data.success,!incorrect.length);
   };
   form.addEventListener('submit',e=>{e.preventDefault();check();});
   form.append(fields,el('button',{type:'submit',class:'bk-btn',text:'בדיקה'}),button('איפוס',()=>{form.reset();inputs.forEach(input=>input.removeAttribute('aria-invalid'));say(feedback,'');solution.open=false;}),feedback,solution);

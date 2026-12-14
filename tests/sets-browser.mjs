@@ -237,10 +237,26 @@ try{
   }
   await box.locator('.answer-panel').evaluateAll(ns=>ns.forEach(n=>n.open=true));
   const check=()=>box.getByRole('button',{name:'בדיקה',exact:true}).click();
-  if(data.type==='number-fields'){
+  if(id==='coin-counts-by-value'){
+   const inputs=box.locator('input');
+   assert.equal(await box.locator('form').count(),1);
+   assert.equal(await inputs.count(),4);
+   await check();assert.equal(await box.locator('[aria-invalid=true]').count(),4);
+   for(const [i,value] of ['4','3','9','2'].entries())await inputs.nth(i).fill(value);
+   await check();assert.equal(await box.locator('[aria-invalid=true]').getAttribute('aria-label'),'חמישה שקלים');
+   assert.match(await box.locator('.bk-bad').innerText(),/שורה אחר שורה/);
+   await inputs.nth(2).fill('10');await inputs.nth(2).press('Enter');
+   assert.equal(await box.locator('.bk-good').count(),1);
+   await box.getByRole('button',{name:'איפוס',exact:true}).click();
+   assert.deepEqual(await inputs.evaluateAll(nodes=>nodes.map(n=>n.value)),['','','','']);
+   await box.locator('.answer-reveal > summary').click();
+   await box.locator('.answer-reveal[open]').waitFor();
+   assert.match(await box.locator('.answer-reveal').innerText(),/עשרה שקלים/);
+  }
+  if(id==='ordered-pair-components'){
    assert.equal(await box.locator('form').count(),1);
    assert.equal(await box.locator('input').count(),2);
-   assert.equal(await box.locator('.sets-prompt').count(),1);
+   assert.equal(await box.locator(':scope > .sets-prompt').count(),1);
    const x=box.getByRole('textbox',{name:'x',exact:true}),y=box.getByRole('textbox',{name:'y',exact:true});
    await check();assert.equal(await box.locator('[aria-invalid=true]').count(),2);
    await x.fill('2');await y.fill('4');await y.press('Enter');
