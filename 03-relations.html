@@ -884,6 +884,37 @@ window.addEventListener("message", function (e) {
 .playing-card .playing-card-name { font-size:.85rem; color:#172033; }
 .playing-card[data-suit="♥"] .playing-card-suit,.playing-card[data-suit="♦"] .playing-card-suit { color:#b91c1c; }
 .sets-cards .playing-card[aria-pressed=true]::before { position:absolute; top:.25rem; right:.35rem; color:#3730a3; font-weight:700; }
+/* The same twelve cards stay in place. Borders join rows or columns into parts. */
+.card-partition { --part-ink:#205e79; --part-fill:#d6ecf8; --part-line:#92a8b2; }
+.card-partition[data-by="suit"] { --part-ink:#146454; --part-fill:#cfefe4; }
+.card-partition > p { text-align:center; margin-block:.5rem; }
+.card-partition > p:first-child { font-weight:700; color:var(--part-ink); }
+.card-partition .card-instruction { font-size:.95em; }
+.card-partition table.table { display:table; table-layout:fixed; width:min(100%,23rem); margin:.45rem auto; direction:rtl; border-collapse:separate; border-spacing:0; }
+.card-partition table.table :is(tr,th,td) { border:0; background:transparent; box-shadow:none; padding:.32rem .15rem; }
+.card-partition table.table th { font-size:.85rem; }
+.card-partition table.table td { background:#f1f5f7; }
+.card-partition[data-by="rank"] table.table { border-spacing:0 .38rem; }
+.card-partition[data-by="rank"] table.table td { border-block:2px solid var(--part-line); }
+.card-partition[data-by="rank"] table.table td:first-child { border-inline-start:2px solid var(--part-line); border-radius:0 .65rem .65rem 0; }
+.card-partition[data-by="rank"] table.table td:last-child { border-inline-end:2px solid var(--part-line); border-radius:.65rem 0 0 .65rem; }
+.card-partition[data-by="suit"] table.table { border-spacing:.38rem 0; }
+.card-partition[data-by="suit"] table.table td { border-inline:2px solid var(--part-line); }
+.card-partition[data-by="suit"] table.table tbody tr:first-child td { border-top:2px solid var(--part-line); border-radius:.65rem .65rem 0 0; }
+.card-partition[data-by="suit"] table.table tbody tr:last-child td { border-bottom:2px solid var(--part-line); border-radius:0 0 .65rem .65rem; }
+.card-partition table.table td.in-part { --part-line:var(--part-ink); background:var(--part-fill); }
+.card-partition td > :is(button,span) {
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+  width:min(100%,3.6rem); min-height:4.25rem; padding:.15rem; vertical-align:middle;
+  color:#18273b; background:white; border:1px solid #a9b4bd; border-radius:.4rem;
+  font:700 1.22rem/1.12 Georgia,serif; font-variant-emoji:text;
+}
+.card-partition td button { cursor:pointer; }
+.card-partition td button span { font-size:1.65rem; }
+.card-partition td button:is([data-suit="♥"],[data-suit="♦"]) { color:#ae1835; }
+.card-partition td button[aria-pressed="true"] { box-shadow:0 0 0 2px var(--part-ink); border-color:var(--part-ink); }
+.card-partition td button:focus-visible { outline:3px dashed #7431a6; outline-offset:3px; }
+.card-partition .card-members bdi { display:inline-block; font:600 1.05rem Georgia,serif; font-variant-emoji:text; }
 .sets-math { display:inline-block; direction:ltr; unicode-bidi:isolate; font-family:'Cambria Math',serif; font-size:1.12em; overflow-wrap:anywhere; }
 .sets-venn-question + .sets-venn-question { margin-top:2rem; padding-top:1rem; border-top:1px solid #cbd5e1; }
 .sets-venn-question .sets-venn-target { display:block; font-size:1.6rem; font-weight:700; text-align:center; margin:1rem 0; }
@@ -2983,8 +3014,8 @@ window.Quarto = {
 <section id="sec-relation-reflexive" class="level3" data-number="3.4.1">
 <h3 data-number="3.4.1" class="anchored" data-anchor-id="sec-relation-reflexive"><span class="header-section-number">3.4.1</span> יחס רפלקסיבי</h3>
 <p>לכל מספר ממשי <span class="math inline">\(a\)</span> מתקיים <span class="math inline">\(a\le a\)</span>. לכן ביחס ״קטן או שווה״ כל איבר עומד ביחס לעצמו. התכונה הזאת נקראת <strong>רפלקסיביות</strong>.</p>
-<div id="def-relation-reflexive" class="thmbox thmbox-definition theorem definition" title="יחס רפלקסיבי">
-<p><span class="theorem-title"><strong>הגדרה 3.1</strong></span> <strong>הגדרה 3.4.1 — יחס רפלקסיבי.</strong></p>
+<div id="def-relation-reflexive" class="thmbox thmbox-definition" title="יחס רפלקסיבי">
+<p><strong>הגדרה 3.4.1 — יחס רפלקסיבי.</strong></p>
 <p>יהי <span class="math inline">\(R\)</span> יחס על קבוצה <span class="math inline">\(.A\)</span> אומרים ש־<span class="math inline">\(R\)</span> <span class="term"><strong>רפלקסיבי על <span class="math inline">\(A\)</span></strong></span> אם כל איבר של <span class="math inline">\(A\)</span> עומד ביחס <span class="math inline">\(R\)</span> לעצמו:</p>
 <p><span class="math display">\[\forall a\in A\quad aRa.\]</span></p>
 <p>בכתיב של זוגות: לכל <span class="math inline">\(a\in A\)</span> מתקיים <span class="math inline">\(.(a,a)\in R\)</span></p>
@@ -3097,8 +3128,8 @@ window.Quarto = {
 <section id="sec-relation-symmetric" class="level3" data-number="3.4.2">
 <h3 data-number="3.4.2" class="anchored" data-anchor-id="sec-relation-symmetric"><span class="header-section-number">3.4.2</span> יחס סימטרי</h3>
 <p>אם סכום שני מספרים הוא <span class="math inline">\(10\)</span>, גם סכומם בסדר ההפוך הוא <span class="math inline">\(.10\)</span> ביחס המתאר את התנאי הזה, החלפת שני הרכיבים של זוג שייך נותנת שוב זוג שייך. זאת התכונה שנקראת <strong>סימטריות</strong>.</p>
-<div id="def-relation-symmetric" class="thmbox thmbox-definition theorem definition" title="יחס סימטרי">
-<p><span class="theorem-title"><strong>הגדרה 3.2</strong></span> <strong>הגדרה 3.4.6 — יחס סימטרי.</strong></p>
+<div id="def-relation-symmetric" class="thmbox thmbox-definition" title="יחס סימטרי">
+<p><strong>הגדרה 3.4.6 — יחס סימטרי.</strong></p>
 <p>יהי <span class="math inline">\(R\)</span> יחס על קבוצה <span class="math inline">\(.A\)</span> אומרים ש־<span class="math inline">\(R\)</span> <span class="term"><strong>סימטרי</strong></span> אם לכל <span class="math inline">\(a,b\in A\)</span>, כאשר <span class="math inline">\(aRb\)</span> מתקיים גם <span class="math inline">\(bRa\)</span>:</p>
 <p><span class="math display">\[\forall a,b\in A\quad (aRb\ \longrightarrow\ bRa).\]</span></p>
 <p>כלומר, אם <span class="math inline">\((a,b)\in R\)</span>, אז גם <span class="math inline">\(.(b,a)\in R\)</span></p>
@@ -3209,8 +3240,8 @@ window.Quarto = {
 <section id="sec-relation-transitive" class="level3" data-number="3.4.3">
 <h3 data-number="3.4.3" class="anchored" data-anchor-id="sec-relation-transitive"><span class="header-section-number">3.4.3</span> יחס טרנזיטיבי</h3>
 <p>אם <span class="math inline">\(a&lt;b\)</span> וגם <span class="math inline">\(b&lt;c\)</span>, אז <span class="math inline">\(.a&lt;c\)</span> שתי השוואות שביניהן אותו איבר אמצעי נותנות השוואה בין האיבר הראשון לאחרון. ביחס כללי, הדרישה הזאת נקראת <strong>טרנזיטיביות</strong>.</p>
-<div id="def-relation-transitive" class="thmbox thmbox-definition theorem definition" title="יחס טרנזיטיבי">
-<p><span class="theorem-title"><strong>הגדרה 3.3</strong></span> <strong>הגדרה 3.4.11 — יחס טרנזיטיבי.</strong></p>
+<div id="def-relation-transitive" class="thmbox thmbox-definition" title="יחס טרנזיטיבי">
+<p><strong>הגדרה 3.4.11 — יחס טרנזיטיבי.</strong></p>
 <p>יהי <span class="math inline">\(R\)</span> יחס על קבוצה <span class="math inline">\(.A\)</span> אומרים ש־<span class="math inline">\(R\)</span> <span class="term"><strong>טרנזיטיבי</strong></span> אם לכל <span class="math inline">\(a,b,c\in A\)</span>, כאשר <span class="math inline">\(aRb\)</span> וגם <span class="math inline">\(bRc\)</span>, מתקיים <span class="math inline">\(aRc\)</span>:</p>
 <p><span class="math display">\[\forall a,b,c\in A\quad ((aRb\land bRc)\longrightarrow aRc).\]</span></p>
 <p>בכתיב של זוגות: אם <span class="math inline">\((a,b)\in R\)</span> וגם <span class="math inline">\((b,c)\in R\)</span>, אז <span class="math inline">\(.(a,c)\in R\)</span></p>
@@ -3357,8 +3388,8 @@ window.Quarto = {
 <section id="sec-relation-antisymmetric" class="level3" data-number="3.4.4">
 <h3 data-number="3.4.4" class="anchored" data-anchor-id="sec-relation-antisymmetric"><span class="header-section-number">3.4.4</span> יחס אנטי־סימטרי</h3>
 <p>אם <span class="math inline">\(a\le b\)</span> וגם <span class="math inline">\(b\le a\)</span>, אז <span class="math inline">\(.a=b\)</span> שני מספרים שונים אינם יכולים להיות כל אחד קטן או שווה לאחר. הדרישה הזאת, המאפשרת קשר בשני הכיוונים רק כאשר שני האיברים שווים, נקראת <strong>אנטי־סימטריות</strong>.</p>
-<div id="def-relation-antisymmetric" class="thmbox thmbox-definition theorem definition" title="יחס אנטי־סימטרי">
-<p><span class="theorem-title"><strong>הגדרה 3.4</strong></span> <strong>הגדרה 3.4.17 — יחס אנטי־סימטרי.</strong></p>
+<div id="def-relation-antisymmetric" class="thmbox thmbox-definition" title="יחס אנטי־סימטרי">
+<p><strong>הגדרה 3.4.17 — יחס אנטי־סימטרי.</strong></p>
 <p>יהי <span class="math inline">\(R\)</span> יחס על קבוצה <span class="math inline">\(.A\)</span> אומרים ש־<span class="math inline">\(R\)</span> <span class="term"><strong>אנטי־סימטרי</strong></span> אם לכל <span class="math inline">\(a,b\in A\)</span> מתקיים</p>
 <p><span class="math display">\[(aRb\land bRa)\longrightarrow a=b.\]</span></p>
 <p>כלומר, אם גם <span class="math inline">\((a,b)\)</span> וגם <span class="math inline">\((b,a)\)</span> שייכים ל־<span class="math inline">\(R\)</span>, אז <span class="math inline">\(a\)</span> ו־<span class="math inline">\(b\)</span> חייבים להיות אותו איבר.</p>
@@ -3904,8 +3935,8 @@ window.Quarto = {
 <section id="sec-identity-relation" class="level2" data-number="3.5">
 <h2 data-number="3.5" class="anchored" data-anchor-id="sec-identity-relation"><span class="header-section-number">3.5</span> יחס הזהות</h2>
 <p>השוויון הוא יחס: שני איברים <span class="math inline">\(a,b\)</span> עומדים ביחס הזה בדיוק כאשר <span class="math inline">\(.a=b\)</span> על קבוצה <span class="math inline">\(A\)</span>, יחס השוויון נקרא <strong>יחס הזהות</strong>. הוא מכיל בדיוק את הזוגות <span class="math inline">\((a,a)\)</span> עם <span class="math inline">\(a\in A\)</span>.</p>
-<div id="def-identity-relation" class="thmbox thmbox-definition theorem definition" title="יחס הזהות">
-<p><span class="theorem-title"><strong>הגדרה 3.5</strong></span> <strong>הגדרה 3.5.1 — יחס הזהות.</strong></p>
+<div id="def-identity-relation" class="thmbox thmbox-definition" title="יחס הזהות">
+<p><strong>הגדרה 3.5.1 — יחס הזהות.</strong></p>
 <p><span class="term"><strong>יחס הזהות על קבוצה <span class="math inline">\(A\)</span></strong></span>, המסומן <span class="math inline">\(I_A\)</span>, הוא היחס שבו כל איבר עומד ביחס לעצמו בלבד:</p>
 <p><span class="math display">\[I_A=\{(a,a)\mid a\in A\}.\]</span></p>
 <p>לכל <span class="math inline">\(a,b\in A\)</span> מתקיים</p>
@@ -3944,8 +3975,8 @@ window.Quarto = {
 <div class="tf-why">לא. שתי הלולאות הופכות את \(R\) לרפלקסיבי, אך הזוג הנוסף \((1,6)\) אינו שייך ליחס הזהות. לכן \(I_A\subsetneq R\).</div>
 </div>
 </div>
-<div id="thm-reflexive-identity" class="thmbox thmbox-theorem theorem" title="רפלקסיביות והכלת יחס הזהות">
-<p><span class="theorem-title"><strong>משפט 3.1</strong></span> <strong>משפט 3.5.2 — רפלקסיביות והכלת יחס הזהות.</strong></p>
+<div id="thm-reflexive-identity" class="thmbox thmbox-theorem" title="רפלקסיביות והכלת יחס הזהות">
+<p><strong>משפט 3.5.2 — רפלקסיביות והכלת יחס הזהות.</strong></p>
 <p>לכל יחס <span class="math inline">\(R\)</span> על קבוצה <span class="math inline">\(A\)</span> מתקיים:</p>
 <p><span class="math display">\[R\ \heb{רפלקסיבי על}\ A\quad\Longleftrightarrow\quad I_A\subseteq R.\]</span></p>
 </div>
@@ -3965,8 +3996,8 @@ window.Quarto = {
 <p><span class="math display">\[T=\{(2,2),(8,2)\}.\]</span></p>
 <p>הזוג <span class="math inline">\((8,8)\)</span> שייך ל־<span class="math inline">\(I_B\)</span> אך חסר ב־<span class="math inline">\(.T\)</span> לכן <span class="math inline">\(I_B\nsubseteq T\)</span>, ו־<span class="math inline">\(T\)</span> אינו רפלקסיבי על <span class="math inline">\(.B\)</span></p>
 </div>
-<div id="thm-identity-properties" class="thmbox thmbox-theorem theorem" title="תכונות יחס הזהות">
-<p><span class="theorem-title"><strong>משפט 3.2</strong></span> <strong>משפט 3.5.4 — תכונות יחס הזהות.</strong></p>
+<div id="thm-identity-properties" class="thmbox thmbox-theorem" title="תכונות יחס הזהות">
+<p><strong>משפט 3.5.4 — תכונות יחס הזהות.</strong></p>
 <p>יחס הזהות על כל קבוצה הוא רפלקסיבי, סימטרי, טרנזיטיבי ואנטי־סימטרי.</p>
 </div>
 <div class="thmbox thmbox-proof">
@@ -4110,8 +4141,8 @@ window.Quarto = {
 <section id="sec-partial-orders" class="level2" data-number="3.6">
 <h2 data-number="3.6" class="anchored" data-anchor-id="sec-partial-orders"><span class="header-section-number">3.6</span> יחסי סדר חלקי</h2>
 <p>בהשוואת מספרים משתמשים ב־<span class="math inline">\(\le\)</span>. בהשוואת קבוצות אפשר להשתמש בהכלה: <span class="math inline">\(\{2\}\subseteq\{2,7\}\)</span>, אבל אף אחת מהקבוצות <span class="math inline">\(\{2\}\)</span> ו־<span class="math inline">\(\{7\}\)</span> אינה מוכלת באחרת. בשני המקרים יש משמעות לכיוון ההשוואה. במקרה של קבוצות, לא תמיד אפשר להשוות כל שני איברים.</p>
-<div id="def-partial-order" class="thmbox thmbox-definition theorem definition" title="יחס סדר חלקי">
-<p><span class="theorem-title"><strong>הגדרה 3.6</strong></span> <strong>הגדרה 3.6.1 — יחס סדר חלקי.</strong></p>
+<div id="def-partial-order" class="thmbox thmbox-definition" title="יחס סדר חלקי">
+<p><strong>הגדרה 3.6.1 — יחס סדר חלקי.</strong></p>
 <p>יחס <span class="math inline">\(R\)</span> על קבוצה <span class="math inline">\(A\)</span> נקרא <span class="term"><strong>יחס סדר חלקי</strong></span> אם הוא <strong>רפלקסיבי, אנטי־סימטרי וטרנזיטיבי</strong>.</p>
 <p>כש־<span class="math inline">\(R\)</span> הוא יחס סדר, מקובל לכתוב <span class="math inline">\(a\preceq b\)</span> במקום <span class="math inline">\(aRb\)</span>. הסימן <span class="math inline">\(\preceq\)</span> מציין את היחס שהוגדר; הוא אינו חייב להיות היחס <span class="math inline">\(\le\)</span> בין מספרים.</p>
 </div>
@@ -4154,8 +4185,8 @@ window.Quarto = {
 <div class="tf-why">כן. שתי הלולאות קיימות. אין זוג איברים שונים שמופיע בשני הכיוונים. כל צירוף של שני זוגות עוקבים נותן שוב זוג שכבר נמצא ברשימה.</div>
 </div>
 </div>
-<div id="thm-subset-partial-order" class="thmbox thmbox-theorem theorem" title="הכלה היא יחס סדר חלקי">
-<p><span class="theorem-title"><strong>משפט 3.3</strong></span> <strong>משפט 3.6.2 — הכלה היא יחס סדר חלקי.</strong></p>
+<div id="thm-subset-partial-order" class="thmbox thmbox-theorem" title="הכלה היא יחס סדר חלקי">
+<p><strong>משפט 3.6.2 — הכלה היא יחס סדר חלקי.</strong></p>
 <p>תהי <span class="math inline">\(X\)</span> קבוצה. על קבוצת החזקה <span class="math inline">\(\mathcal P(X)\)</span> נגדיר <span class="math inline">\(S\preceq T\)</span> אם ורק אם <span class="math inline">\(S\subseteq T\)</span>. היחס <span class="math inline">\(\preceq\)</span> הוא יחס סדר חלקי.</p>
 </div>
 <div class="thmbox thmbox-proof">
@@ -4416,8 +4447,8 @@ window.Quarto = {
 <p>בתרשים חצים של יחס סדר חלקי מופיעות לולאות, וגם חצים שכבר נובעים מחצים אחרים באמצעות טרנזיטיביות. למשל, מן ההשוואות <span class="math inline">\(a\preceq b\)</span> ו־<span class="math inline">\(b\preceq d\)</span> אפשר להסיק <span class="math inline">\(a\preceq d\)</span>. בדיאגרמת הסה שומרים רק את ההשוואות שמהן אפשר לשחזר את כל השאר.</p>
 <section id="sec-order-covers" class="level3" data-number="3.7.1">
 <h3 data-number="3.7.1" class="anchored" data-anchor-id="sec-order-covers"><span class="header-section-number">3.7.1</span> כיסוי ודיאגרמת הסה</h3>
-<div id="def-order-cover" class="thmbox thmbox-definition theorem definition" title="כיסוי">
-<p><span class="theorem-title"><strong>הגדרה 3.7</strong></span> <strong>הגדרה 3.7.1 — כיסוי.</strong></p>
+<div id="def-order-cover" class="thmbox thmbox-definition" title="כיסוי">
+<p><strong>הגדרה 3.7.1 — כיסוי.</strong></p>
 <p>יהי <span class="math inline">\(\preceq\)</span> יחס סדר חלקי על <span class="math inline">\(A\)</span>. אומרים ש־<span class="math inline">\(b\)</span> <span class="term"><strong>מכסה</strong></span> את <span class="math inline">\(a\)</span> אם:</p>
 <ol type="1">
 <li><span class="math inline">\(a\preceq b\)</span> וגם <span class="math inline">\(a\ne b\)</span>.</li>
@@ -4493,8 +4524,8 @@ window.Quarto = {
 <p>אין קטע ישיר מ־<span class="math inline">\(a\)</span> אל <span class="math inline">\(d\)</span>, כי <span class="math inline">\(b\)</span> נמצא ביניהם לפי היחס. אף על פי כן, <span class="math inline">\((a,d)\in R\)</span>.</p>
 <p>גם הלולאות שייכות ל־<span class="math inline">\(R\)</span>, אף שאינן מצוירות.</p>
 </div>
-<div id="thm-hasse-recovery" class="thmbox thmbox-theorem theorem" title="שחזור היחס מן הדיאגרמה">
-<p><span class="theorem-title"><strong>משפט 3.4</strong></span> <strong>משפט 3.7.4 — שחזור היחס מן הדיאגרמה.</strong></p>
+<div id="thm-hasse-recovery" class="thmbox thmbox-theorem" title="שחזור היחס מן הדיאגרמה">
+<p><strong>משפט 3.7.4 — שחזור היחס מן הדיאגרמה.</strong></p>
 <p>בדיאגרמת הסה של יחס סדר חלקי <span class="math inline">\(\preceq\)</span> על קבוצה סופית <span class="math inline">\(A\)</span>, מתקיים <span class="math inline">\(a\preceq b\)</span> אם ורק אם <span class="math inline">\(a=b\)</span>, או שקיים מסלול מ־<span class="math inline">\(a\)</span> אל <span class="math inline">\(b\)</span> שכל קטע בו נקרא כלפי מעלה.</p>
 </div>
 <div class="thmbox thmbox-proof">
@@ -4649,48 +4680,84 @@ window.Quarto = {
 </section>
 <section id="sec-equivalence-relations" class="level2" data-number="3.8">
 <h2 data-number="3.8" class="anchored" data-anchor-id="sec-equivalence-relations"><span class="header-section-number">3.8</span> יחסי שקילות</h2>
-<p>נניח שאנחנו מוציאים מטבעות מהארנק כדי לשלם חמישה שקלים. שני מטבעות יכולים להיות שונים בגוון, בשנת ההנפקה או בסימני השחיקה, ובכל זאת להתאים לאותו תשלום. נניח שכל המטבעות שבדוגמאות תקינים ומתאימים לתשלום.</p>
-<div id="ex-coin-count" class="thmbox thmbox-example" title="מספר המטבעות ומספר הערכים השונים">
-<p><strong>דוגמה 3.8.1 — מספר המטבעות ומספר הערכים השונים.</strong></p>
-<p>כל סימון <span class="math inline">\(c_i\)</span> באיור מזהה מטבע נפרד. על כל אחד מהמטבעות כתוב <span class="math inline">\(5\)</span> שקלים.</p>
-<p><img src="images/equivalence-five-shekel-coins.svg" class="img-fluid" alt="עשרה מטבעות פיזיים נפרדים, מסומנים c₁ עד c₁₀. על כולם כתוב 5 שקלים, אך הם נבדלים מעט במראה." width="760"></p>
-<p>נסמן ב־<span class="math inline">\(A\)</span> את קבוצת המטבעות עצמם, וב־<span class="math inline">\(V\)</span> את קבוצת הערכים הכספיים השונים שמופיעים עליהם.</p>
-<p><strong>כמה מטבעות יש, כלומר מהי <span class="math inline">\(|A|\)</span>?</strong></p>
-<div class="relation-answer" data-answer-kind="number" data-answer="10" data-prompt="מספר המטבעות">
-<p>כתבו את מספר האיברים בקבוצת המטבעות <span class="math inline">\(A\)</span>.</p>
+<p>נניח שהוצאנו מהארנק את כל המטבעות והנחנו אותם על השולחן. נמיין אותם לערימות לפי ערכם הכספי. שני מטבעות הם <strong>מאותו סוג</strong> אם ורק אם יש להם אותו ערך כספי, גם אם הם שונים בגוון או בשנת ההנפקה.</p>
+<div id="ex-coin-count" class="thmbox thmbox-example" title="ספירת מטבעות לפי סוג">
+<p><strong>דוגמה 3.8.1 — ספירת מטבעות לפי סוג.</strong></p>
+<p>המספר שעל כל מטבע מציין את ערכו בשקלים. הסימון שמתחתיו מזהה את המטבע עצמו.</p>
+<p><img src="images/equivalence-mixed-coins.svg" class="img-fluid" alt="ערכי המטבעות בשקלים לפי שורות, משמאל לימין. בשורה הראשונה 5, 1, 5, 10, 2. בשורה השנייה 5, 5, 1, 5, 2. בשורה השלישית 10, 5, 5, 1, 5. בשורה הרביעית 2, 5, 1, 5." width="760"></p>
+<p><strong>א. כמה מטבעות יש באיור בסך הכול?</strong></p>
+<div class="relation-answer" data-answer-kind="number" data-answer="19" data-prompt="מספר המטבעות הכולל">
+<p>נסמן ב־<span class="math inline">\(A\)</span> את קבוצת המטבעות עצמם. מהו <span class="math inline">\(|A|\)</span>?</p>
 </div>
-<p><strong>כמה ערכים שונים מופיעים על המטבעות, כלומר מהי <span class="math inline">\(|V|\)</span>?</strong></p>
-<div class="relation-answer" data-answer-kind="number" data-answer="1" data-prompt="מספר הערכים הכספיים השונים">
-<p>כתבו את מספר האיברים בקבוצת הערכים <span class="math inline">\(V\)</span>.</p>
+<p><strong>ב. כמה מטבעות יש מכל סוג?</strong></p>
+<div class="sets-exercise" data-sets="coin-counts-by-value">
+<p>דמיינו שכל המטבעות מאותו סוג נמצאים בערימה אחת. ספרו כמה מטבעות יש בכל ערימה.</p>
+</div>
+<p><strong>ג. כמה סוגי מטבעות יש באיור?</strong></p>
+<div class="relation-answer" data-answer-kind="number" data-answer="4" data-prompt="מספר סוגי המטבעות">
+<p>נסמן ב־<span class="math inline">\(V\)</span> את קבוצת הערכים השונים שמופיעים על המטבעות. מהו <span class="math inline">\(|V|\)</span>?</p>
 </div>
 <details class="thmcollapse thmfoldable"><summary>פתרון והסבר</summary>
 <div class="foldable" title="פתרון והסבר">
-<p><strong>יש עשרה מטבעות.</strong> אלה עשרה עצמים שונים, ולכן</p>
-<p><span class="math display">\[A=\{c_1,c_2,\ldots,c_{10}\},\qquad |A|=10.\]</span></p>
-<p><strong>יש ערך כספי אחד בלבד.</strong> על כל המטבעות כתוב <span class="math inline">\(5\)</span>, ולכן קבוצת הערכים היא</p>
-<p><span class="math display">\[V=\{5,5,\ldots,5\}=\{5\},\qquad |V|=1.\]</span></p>
-<p>הסרת החזרות בקבוצה <span class="math inline">\(V\)</span> אינה מוחקת מטבעות מתוך <span class="math inline">\(A\)</span>.</p>
-<p>ספרנו שני דברים שונים: מטבעות פיזיים וערכים כספיים.</p>
+<p><strong>א.</strong> בשלוש השורות הראשונות יש חמישה מטבעות בכל שורה, ובשורה האחרונה יש ארבעה. בסך הכול יש</p>
+<p><span class="math display">\[|A|=5+5+5+4=19.\]</span></p>
+<p><strong>ב.</strong> נמיין את המטבעות לפי הערך שמופיע עליהם.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: center;">ערך המטבע בשקלים</th>
+<th style="text-align: center;">המטבעות בערימה</th>
+<th style="text-align: center;">מספר המטבעות</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(d_1,d_2,d_3,d_4\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(4\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(2\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(e_1,e_2,e_3\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(3\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(5\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(c_1,c_2,\ldots,c_{10}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(10\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(10\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(f_1,f_2\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>כל מטבע נמצא בערימה אחת בדיוק. לכן סכום הגדלים של הערימות שווה למספר המטבעות שספרנו בסעיף א.</p>
+<p><span class="math display">\[4+3+10+2=19=|A|.\]</span></p>
+<p><strong>ג.</strong> כל ערימה מייצגת סוג אחד של מטבעות. יש ארבע ערימות, ולכן יש <strong>ארבעה סוגים</strong>.</p>
+<p><span class="math display">\[V=\{1,2,5,10\},\qquad |V|=4.\]</span></p>
+<p>למשל, עשרת המטבעות של חמישה שקלים הם עשרה איברים שונים ב־<span class="math inline">\(A\)</span>, והערך <span class="math inline">\(5\)</span> מופיע ב־<span class="math inline">\(V\)</span> פעם אחת בלבד.</p>
 </div>
 </details>
-</div>
-<p>כדי לשלם חמישה שקלים באמצעות מטבע אחד, אפשר לבחור כל אחד מעשרת המטבעות. המטבעות <span class="math inline">\(c_1\)</span> ו־<span class="math inline">\(c_2\)</span> שונים זה מזה, אבל <strong>שווים בערכם</strong>. זו התכונה שעל פיה נשווה ביניהם.</p>
-<p>נגדיר יחס בין מטבעות: <span class="math inline">\(aRb\)</span> אם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(b\)</span> אותו ערך כספי. היחס הזה מקיים שלוש תכונות מוכרות:</p>
-<ul>
+<p>כדי לשלם חמישה שקלים במטבע אחד אפשר לבחור את <span class="math inline">\(c_1\)</span> או את <span class="math inline">\(.c_2\)</span> אלה מטבעות שונים, אך הם <strong>שווים בערכם</strong> ולכן נמצאים באותה ערימה. המטבע <span class="math inline">\(d_1\)</span> שווה שקל אחד ולכן נמצא בערימה אחרת.</p>
+<p>נגדיר יחס <span class="math inline">\(R\)</span> על קבוצת המטבעות <span class="math inline">\(.A\)</span> מתקיים <span class="math inline">\(aRb\)</span> אם ורק אם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(b\)</span> אותו ערך כספי. היחס הזה מקיים שלוש תכונות מוכרות:</p>
+<ol type="1">
 <li>כל מטבע שווה בערכו לעצמו — <strong>רפלקסיביות</strong>.</li>
 <li>אם ערכו של <span class="math inline">\(a\)</span> שווה לערכו של <span class="math inline">\(b\)</span>, גם ערכו של <span class="math inline">\(b\)</span> שווה לערכו של <span class="math inline">\(a\)</span> — <strong>סימטריות</strong>.</li>
 <li>אם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(b\)</span> אותו ערך, ול־<span class="math inline">\(b\)</span> ול־<span class="math inline">\(c\)</span> אותו ערך, אז גם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(c\)</span> אותו ערך — <strong>טרנזיטיביות</strong>.</li>
-</ul>
+</ol>
 <p>יחס שמקיים את שלוש התכונות האלה נקרא <strong>יחס שקילות</strong>.</p>
-<div id="def-equivalence-relation" class="thmbox thmbox-definition theorem definition" title="יחס שקילות">
-<p><span class="theorem-title"><strong>הגדרה 3.8</strong></span> <strong>הגדרה 3.8.2 — יחס שקילות.</strong></p>
+</div>
+<div id="def-equivalence-relation" class="thmbox thmbox-definition" title="יחס שקילות">
+<p><strong>הגדרה 3.8.2 — יחס שקילות.</strong></p>
 <p>תהי <span class="math inline">\(A\)</span> קבוצה. יחס <span class="math inline">\(R\)</span> על <span class="math inline">\(A\)</span> נקרא <span class="term"><strong>יחס שקילות</strong></span> אם הוא רפלקסיבי, סימטרי וטרנזיטיבי.</p>
 <p>כלומר, שלוש הדרישות הבאות מתקיימות:</p>
-<ul>
+<ol type="1">
 <li>לכל <span class="math inline">\(a\in A\)</span> מתקיים <span class="math inline">\(.aRa\)</span></li>
 <li>לכל <span class="math inline">\(a,b\in A\)</span>, אם <span class="math inline">\(aRb\)</span> אז <span class="math inline">\(.bRa\)</span></li>
 <li>לכל <span class="math inline">\(a,b,c\in A\)</span>, אם <span class="math inline">\(aRb\)</span> וגם <span class="math inline">\(bRc\)</span>, אז <span class="math inline">\(.aRc\)</span></li>
-</ul>
+</ol>
 </div>
 <div class="thmbox thmbox-explanation has-helper-art">
 <p><strong>הסבר.</strong></p>
@@ -4717,15 +4784,7 @@ window.Quarto = {
 </div>
 <div id="ex-coin-value-equivalence" class="thmbox thmbox-example" title="שקילות של מטבעות לפי ערכם">
 <p><strong>דוגמה 3.8.3 — שקילות של מטבעות לפי ערכם.</strong></p>
-<p>תהי <span class="math inline">\(A\)</span> קבוצת <span class="math inline">\(19\)</span> המטבעות שבאיור:</p>
-<ul>
-<li>עשרה מטבעות של <span class="math inline">\(5\)</span> שקלים, המסומנים <span class="math inline">\(c_1,\ldots,c_{10}\)</span>.</li>
-<li>ארבעה מטבעות של שקל אחד, המסומנים <span class="math inline">\(d_1,\ldots,d_4\)</span>.</li>
-<li>שלושה מטבעות של <span class="math inline">\(2\)</span> שקלים, המסומנים <span class="math inline">\(e_1,e_2,e_3\)</span>.</li>
-<li>שני מטבעות של <span class="math inline">\(10\)</span> שקלים, המסומנים <span class="math inline">\(f_1,f_2\)</span>.</li>
-</ul>
-<p><img src="images/equivalence-mixed-coins.svg" class="img-fluid" alt="19 מטבעות נפרדים: עשרה של 5 שקלים מסומנים c₁ עד c₁₀; ארבעה של שקל מסומנים d₁ עד d₄; שלושה של 2 שקלים מסומנים e₁ עד e₃; שניים של 10 שקלים מסומנים f₁ ו־f₂." width="760"></p>
-<p>נגדיר <span class="math inline">\(aRb\)</span> אם ורק אם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(b\)</span> אותו ערך כספי.</p>
+<p>נחזור לקבוצת המטבעות <span class="math inline">\(A\)</span> שב־<a href="#ex-coin-count">דוגמה 3.8.1</a>. נגדיר <span class="math inline">\(aRb\)</span> אם ורק אם ל־<span class="math inline">\(a\)</span> ול־<span class="math inline">\(b\)</span> אותו ערך כספי.</p>
 <p><strong>מטבעות שקולים אך שונים:</strong> מתקיים <span class="math inline">\(c_1Rc_8\)</span>, כי שניהם מטבעות של <span class="math inline">\(5\)</span> שקלים. עם זאת, <span class="math inline">\(c_1\ne c_8\)</span>: אלה שני מטבעות נפרדים.</p>
 <p><strong>מטבעות שאינם שקולים:</strong> מתקיים <span class="math inline">\(c_1\mathrel{\not R}d_1\)</span>, כי ערכו של <span class="math inline">\(c_1\)</span> הוא <span class="math inline">\(5\)</span> שקלים וערכו של <span class="math inline">\(d_1\)</span> הוא שקל אחד.</p>
 <p><strong>רפלקסיביות:</strong> לכל מטבע <span class="math inline">\(a\)</span> יש אותו ערך כמו לעצמו, ולכן <span class="math inline">\(.aRa\)</span></p>
@@ -4747,8 +4806,8 @@ window.Quarto = {
 </div>
 <section id="sec-equivalence-proof" class="level3" data-number="3.8.1">
 <h3 data-number="3.8.1" class="anchored" data-anchor-id="sec-equivalence-proof"><span class="header-section-number">3.8.1</span> מוכיחים שקילות באמצעות ההגדרה</h3>
-<div id="thm-square-equivalence" class="thmbox thmbox-theorem theorem" title="מספרים בעלי אותו ריבוע">
-<p><span class="theorem-title"><strong>משפט 3.5</strong></span> <strong>משפט 3.8.4 — מספרים בעלי אותו ריבוע.</strong></p>
+<div id="thm-square-equivalence" class="thmbox thmbox-theorem" title="מספרים בעלי אותו ריבוע">
+<p><strong>משפט 3.8.4 — מספרים בעלי אותו ריבוע.</strong></p>
 <p>נגדיר יחס <span class="math inline">\(R\)</span> על <span class="math inline">\(\mathbb{R}\)</span> באמצעות</p>
 <p><span class="math display">\[aRb\quad\Longleftrightarrow\quad a^2=b^2.\]</span></p>
 <p>היחס <span class="math inline">\(R\)</span> הוא יחס שקילות.</p>
@@ -4769,7 +4828,7 @@ window.Quarto = {
 <div class="thmbox thmbox-explanation has-helper-art" title="מה מוכיחה הבדיקה?">
 <p><strong>הסבר — מה מוכיחה הבדיקה?</strong></p>
 <img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
-<p>עבור היחס <span class="math inline">\(R\)</span> על <span class="math inline">\(\mathbb R\)</span> המוגדר באמצעות <span class="math inline">\(aRb\)</span> אם ורק אם <span class="math inline">\(a^2=b^2\)</span>, החישוב <span class="math inline">\((-5)^2=5^2\)</span> מראה רק שהזוג <span class="math inline">\((-5,5)\)</span> שייך ל־<span class="math inline">\(.R\)</span> הוא אינו מוכיח סימטריות או טרנזיטיביות לכל המספרים הממשיים. בהוכחת <a href="#thm-square-equivalence"></a> השתמשנו באותיות <span class="math inline">\(a,b,c\)</span> שרירותיות, ולכן ההוכחה אינה מוגבלת לכמה דוגמאות.</p>
+<p>עבור היחס <span class="math inline">\(R\)</span> על <span class="math inline">\(\mathbb R\)</span> המוגדר באמצעות <span class="math inline">\(aRb\)</span> אם ורק אם <span class="math inline">\(a^2=b^2\)</span>, החישוב <span class="math inline">\((-5)^2=5^2\)</span> מראה רק שהזוג <span class="math inline">\((-5,5)\)</span> שייך ל־<span class="math inline">\(.R\)</span> הוא אינו מוכיח סימטריות או טרנזיטיביות לכל המספרים הממשיים. בהוכחת <a href="#thm-square-equivalence">משפט 3.8.4</a> השתמשנו באותיות <span class="math inline">\(a,b,c\)</span> שרירותיות, ולכן ההוכחה אינה מוגבלת לכמה דוגמאות.</p>
 </div>
 <div class="thmbox thmbox-activity" title="משלימים יחס שקילות">
 <p><strong>פעילות אינטראקטיבית 3.8.6 — משלימים יחס שקילות.</strong></p>
@@ -4940,13 +4999,13 @@ window.Quarto = {
 </section>
 <section id="sec-equivalence-classes" class="level2" data-number="3.9">
 <h2 data-number="3.9" class="anchored" data-anchor-id="sec-equivalence-classes"><span class="header-section-number">3.9</span> מחלקות שקילות וקבוצת המנה</h2>
-<p>נניח שבקבוצת מטבעות <span class="math inline">\(A\)</span> יש עשרה מטבעות של חמישה שקלים, לצד מטבעות בעלי ערכים אחרים. נגדיר <span class="math inline">\(aRb\)</span> כאשר לשני המטבעות אותו ערך כספי.</p>
-<p>נבחר מטבע <span class="math inline">\(a\)</span> של חמישה שקלים ונאסוף את כל המטבעות השקולים לו. נקבל את קבוצת עשרת המטבעות של חמישה שקלים. אם נבחר מטבע אחר מאותה קבוצה, נקבל שוב בדיוק את אותה קבוצת מטבעות.</p>
-<p>קבוצה כזאת נקראת <strong>מחלקת שקילות</strong>. נגדיר אותה כעת עבור יחס שקילות כללי.</p>
+<p>נחזור למטבעות שב־<a href="#ex-coin-count">דוגמה 3.8.1</a>. מיינו אותם לארבע ערימות לפי ערכם הכספי. שני מטבעות שקולים אם ורק אם הם באותה ערימה.</p>
+<p>אם נבחר את <span class="math inline">\(c_1\)</span> ונאסוף את כל המטבעות השקולים לו, נקבל את עשרת המטבעות של חמישה שקלים. אם נבחר את <span class="math inline">\(c_2\)</span>, נקבל בדיוק את אותה קבוצה. אם נבחר את <span class="math inline">\(d_1\)</span>, נקבל קבוצה אחרת ובה ארבעת המטבעות של שקל אחד.</p>
+<p>כל אחת מארבע הערימות היא <strong>מחלקת שקילות</strong>. נגדיר את המושג עבור יחס שקילות כללי.</p>
 <section id="sec-equivalence-class-definition" class="level3" data-number="3.9.1">
 <h3 data-number="3.9.1" class="anchored" data-anchor-id="sec-equivalence-class-definition"><span class="header-section-number">3.9.1</span> מחלקת שקילות ונציג</h3>
-<div id="def-equivalence-class" class="thmbox thmbox-definition theorem definition" title="מחלקת שקילות">
-<p><span class="theorem-title"><strong>הגדרה 3.9</strong></span> <strong>הגדרה 3.9.1 — מחלקת שקילות.</strong></p>
+<div id="def-equivalence-class" class="thmbox thmbox-definition" title="מחלקת שקילות">
+<p><strong>הגדרה 3.9.1 — מחלקת שקילות.</strong></p>
 <p>יהי <span class="math inline">\(R\)</span> יחס שקילות על קבוצה <span class="math inline">\(A\)</span>, ויהי <span class="math inline">\(.a\in A\)</span> <span class="term"><strong>מחלקת השקילות של <span class="math inline">\(a\)</span></strong></span> היא קבוצת כל האיברים של <span class="math inline">\(A\)</span> השקולים ל־<span class="math inline">\(.a\)</span> מסמנים</p>
 <p><span class="math display">\[[a]_R=\{x\in A\mid xRa\}.\]</span></p>
 <p>כאשר ברור באיזה יחס משתמשים, כותבים בקיצור <span class="math inline">\(. [a]\)</span> האיבר <span class="math inline">\(a\)</span> נקרא <span class="term"><strong>נציג</strong></span> של המחלקה <span class="math inline">\(. [a]_R\)</span></p>
@@ -4992,7 +5051,7 @@ window.Quarto = {
 </div>
 <div class="thmbox thmbox-example" title="מציאת מחלקות שקילות לפי שוויון ריבועים">
 <p><strong>דוגמה 3.9.2 — מציאת מחלקות שקילות לפי שוויון ריבועים.</strong></p>
-<p>על הקבוצה <span class="math inline">\(A=\{-3,-1,0,1,3\}\)</span> נגדיר <span class="math inline">\(aRb\)</span> אם ורק אם <span class="math inline">\(.a^2=b^2\)</span> ההוכחה שב־<a href="#thm-square-equivalence"></a> תקפה גם כשמגבילים את האיברים לקבוצה <span class="math inline">\(.A\)</span></p>
+<p>על הקבוצה <span class="math inline">\(A=\{-3,-1,0,1,3\}\)</span> נגדיר <span class="math inline">\(aRb\)</span> אם ורק אם <span class="math inline">\(.a^2=b^2\)</span> ההוכחה שב־<a href="#thm-square-equivalence">משפט 3.8.4</a> תקפה גם כשמגבילים את האיברים לקבוצה <span class="math inline">\(.A\)</span></p>
 <p>האיברים שריבועם שווה לריבוע של <span class="math inline">\(3\)</span> הם <span class="math inline">\(-3\)</span> ו־<span class="math inline">\(3\)</span>, ולכן</p>
 <p><span class="math display">\[[3]_R=\{-3,3\}=[-3]_R.\]</span></p>
 <p>האיברים שריבועם <span class="math inline">\(1\)</span> הם <span class="math inline">\(-1\)</span> ו־<span class="math inline">\(1\)</span>, ולכן</p>
@@ -5015,8 +5074,8 @@ window.Quarto = {
 </section>
 <section id="sec-equal-equivalence-classes" class="level3" data-number="3.9.2">
 <h3 data-number="3.9.2" class="anchored" data-anchor-id="sec-equal-equivalence-classes"><span class="header-section-number">3.9.2</span> מתי שתי מחלקות שוות?</h3>
-<div id="thm-equal-equivalence-classes" class="thmbox thmbox-theorem theorem" title="שקילות האיברים ושוויון המחלקות">
-<p><span class="theorem-title"><strong>משפט 3.6</strong></span> <strong>משפט 3.9.3 — שקילות האיברים ושוויון המחלקות.</strong></p>
+<div id="thm-equal-equivalence-classes" class="thmbox thmbox-theorem" title="שקילות האיברים ושוויון המחלקות">
+<p><strong>משפט 3.9.3 — שקילות האיברים ושוויון המחלקות.</strong></p>
 <p>יהי <span class="math inline">\(R\)</span> יחס שקילות על <span class="math inline">\(A\)</span>. לכל <span class="math inline">\(a,b\in A\)</span> מתקיים</p>
 <p><span class="math display">\[aRb\quad\Longleftrightarrow\quad[a]_R=[b]_R.\]</span></p>
 </div>
@@ -5036,14 +5095,14 @@ window.Quarto = {
 <p><span class="math display">\[[4]_R=\{4\}.\]</span></p>
 <p>בפרט, <span class="math inline">\([2]_R\ne[4]_R\)</span>, בהתאם לכך ש־<span class="math inline">\(2\)</span> ו־<span class="math inline">\(4\)</span> אינם שקולים.</p>
 </div>
-<div id="thm-disjoint-equivalence-classes" class="thmbox thmbox-theorem theorem" title="מחלקות שונות זרות זו לזו">
-<p><span class="theorem-title"><strong>משפט 3.7</strong></span> <strong>משפט 3.9.5 — מחלקות שונות זרות זו לזו.</strong></p>
+<div id="thm-disjoint-equivalence-classes" class="thmbox thmbox-theorem" title="מחלקות שונות זרות זו לזו">
+<p><strong>משפט 3.9.5 — מחלקות שונות זרות זו לזו.</strong></p>
 <p>יהי <span class="math inline">\(R\)</span> יחס שקילות על <span class="math inline">\(A\)</span>. לכל <span class="math inline">\(a,b\in A\)</span>, המחלקות <span class="math inline">\([a]_R\)</span> ו־<span class="math inline">\([b]_R\)</span> שוות או זרות:</p>
 <p><span class="math display">\[[a]_R=[b]_R\quad\heb{או}\quad[a]_R\cap[b]_R=\varnothing.\]</span></p>
 </div>
 <div class="thmbox thmbox-proof">
 <p><strong>הוכחה.</strong></p>
-<p>נניח שהחיתוך אינו ריק, ונבחר איבר <span class="math inline">\(.c\in[a]_R\cap[b]_R\)</span> אז <span class="math inline">\(cRa\)</span> וגם <span class="math inline">\(.cRb\)</span> לפי <a href="#thm-equal-equivalence-classes"></a>, נקבל <span class="math inline">\([c]_R=[a]_R\)</span> וגם <span class="math inline">\(. [c]_R=[b]_R\)</span> מכאן <span class="math inline">\(. [a]_R=[b]_R\)</span></p>
+<p>נניח שהחיתוך אינו ריק, ונבחר איבר <span class="math inline">\(.c\in[a]_R\cap[b]_R\)</span> אז <span class="math inline">\(cRa\)</span> וגם <span class="math inline">\(.cRb\)</span> לפי <a href="#thm-equal-equivalence-classes">משפט 3.9.3</a>, נקבל <span class="math inline">\([c]_R=[a]_R\)</span> וגם <span class="math inline">\(. [c]_R=[b]_R\)</span> מכאן <span class="math inline">\(. [a]_R=[b]_R\)</span></p>
 <p>לכן, אם המחלקות אינן שוות, לא יכול להיות להן איבר משותף; כלומר, הן זרות.</p>
 </div>
 <div class="thmbox thmbox-example" title="קבוצות נחתכות ושונות אינן מחלקות של אותו יחס שקילות">
@@ -5054,22 +5113,24 @@ window.Quarto = {
 </section>
 <section id="sec-quotient-set" class="level3" data-number="3.9.3">
 <h3 data-number="3.9.3" class="anchored" data-anchor-id="sec-quotient-set"><span class="header-section-number">3.9.3</span> חלוקה וקבוצת המנה</h3>
-<div id="def-partition" class="thmbox thmbox-definition theorem definition" title="חלוקה של קבוצה">
-<p><span class="theorem-title"><strong>הגדרה 3.10</strong></span> <strong>הגדרה 3.9.7 — חלוקה של קבוצה.</strong></p>
+<div id="def-partition" class="thmbox thmbox-definition" title="חלוקה של קבוצה">
+<p><strong>הגדרה 3.9.7 — חלוקה של קבוצה.</strong></p>
 <p><span class="term"><strong>חלוקה</strong></span> של קבוצה <span class="math inline">\(A\)</span> היא קבוצה <span class="math inline">\(\mathcal{P}\)</span> של תת־קבוצות של <span class="math inline">\(A\)</span>, המקיימת:</p>
 <ol type="1">
 <li>כל קבוצה ב־<span class="math inline">\(\mathcal{P}\)</span> אינה ריקה.</li>
 <li>כל איבר של <span class="math inline">\(A\)</span> שייך לפחות לאחת הקבוצות ב־<span class="math inline">\(.\mathcal{P}\)</span></li>
 <li>כל שתי קבוצות שונות ב־<span class="math inline">\(\mathcal{P}\)</span> זרות זו לזו.</li>
 </ol>
-<p>הקבוצות ב־<span class="math inline">\(\mathcal{P}\)</span> נקראות <span class="term"><strong>חלקי החלוקה</strong></span>. שלוש הדרישות אומרות שכל איבר של <span class="math inline">\(A\)</span> נמצא בחלק אחד בדיוק, ושאין חלקים ריקים.</p>
+<p>הקבוצות ב־<span class="math inline">\(\mathcal{P}\)</span> נקראות <span class="term"><strong>חלקי החלוקה</strong></span>.</p>
 </div>
 <div class="thmbox thmbox-explanation has-helper-art">
 <p><strong>הסבר.</strong></p>
 <img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
-<p>עבור <span class="math inline">\(A=\{2,5,8\}\)</span>, הקבוצה <span class="math inline">\(\mathcal{P}=\{\{2,5\},\{8\}\}\)</span> היא חלוקה: שני החלקים אינם ריקים, הם זרים, וביחד הם מכילים את כל איברי <span class="math inline">\(.A\)</span></p>
-<p>כל דרישה נחוצה: <span class="math inline">\(\{\{2,5\}\}\)</span> מחסירה את <span class="math inline">\(8\)</span>; הקבוצה <span class="math inline">\(\{\{2,5\},\{5,8\}\}\)</span> כוללת את <span class="math inline">\(5\)</span> בשני חלקים שונים; והקבוצה <span class="math inline">\(\{\varnothing,\{2,5\},\{8\}\}\)</span> כוללת חלק ריק. אף אחת משלוש הקבוצות האלה אינה חלוקה של <span class="math inline">\(.A\)</span></p>
-<p>הסימון <span class="math inline">\(\mathcal{P}\)</span> הוא שם לחלוקה מסוימת. הוא אינו הסימון <span class="math inline">\(\mathcal{P}(A)\)</span> לקבוצת כל תת־הקבוצות של <span class="math inline">\(.A\)</span></p>
+<p>חלוקה מציגה את <span class="math inline">\(A\)</span> <strong>כאיחוד של תת־קבוצות לא ריקות וזרות בזוגות</strong>.</p>
+<p>אם לחלוקה יש <span class="math inline">\(k\)</span> חלקים <span class="math inline">\(A_1,\ldots,A_k\)</span>, אז</p>
+<p><span class="math display">\[A=A_1\cup\cdots\cup A_k.\]</span></p>
+<p>נבחר איבר <span class="math inline">\(.a\in A\)</span> השוויון אומר ש־<span class="math inline">\(a\)</span> שייך <strong>לפחות לחלק אחד</strong>. הזרות של כל שני חלקים שונים מבטיחה ש־<span class="math inline">\(a\)</span> שייך <strong>לכל היותר לחלק אחד</strong>. מכאן שכל איבר שייך <strong>לחלק אחד בדיוק</strong>.</p>
+<p>מדוע דורשים בנפרד שכל חלק יהיה לא ריק? הוספת הקבוצה הריקה לאוסף החלקים אינה משנה את האיחוד ואינה פוגעת בזרות. הדרישה הנוספת מבטיחה שבכל חלק יש לפחות איבר אחד של <span class="math inline">\(.A\)</span></p>
 </div>
 <div id="check-definition-partition" class="thmbox thmbox-self-check has-helper-art" title="חלוקה של קבוצה — בדיקת ההגדרה">
 <p><strong>בדיקה עצמית — חלוקה של קבוצה — בדיקת ההגדרה.</strong></p>
@@ -5097,21 +5158,111 @@ window.Quarto = {
 <p><strong>משחק 3.9.8 — מחלקות שקילות של שקיות חטיפים.</strong></p>
 <p>יש לנו 12 שקיות: ארבע שקיות במבה, ארבע שקיות תפוצ׳יפס וארבע שקיות ביסלי. כל שקית מסומנת במספר משלה, מ־<span class="math inline">\(1\)</span> עד <span class="math inline">\(.12\)</span> נסמן ב־<span class="math inline">\(A\)</span> את קבוצת השקיות.</p>
 <p><strong>שתי שקיות שקולות אם ורק אם הן מכילות אותו סוג חטיף.</strong> למשל, שקית במבה אחת שקולה לשקית במבה אחרת, גם כשהן שתי שקיות שונות. שקית במבה אינה שקולה לשקית ביסלי.</p>
-<p>כך מתקבלות שלוש מחלקות שקילות: כל שקיות הבמבה, כל שקיות התפוצ׳יפס וכל שקיות הביסלי. מיינו את השקיות לשלושת הסלים לפי המחלקה שלהן.</p>
+<p>מיינו את כל השקיות לשלוש קופסאות. <strong>הניחו שקיות שקולות באותה קופסה ושקיות שאינן שקולות בקופסאות שונות.</strong> אתם בוחרים איזו קופסה תשמש לכל מחלקה.</p>
 <div class="snack-partition">
-<p>בחרו שקית ולחצו על הסל המתאים לה. אפשר גם להציג את הפתרון.</p>
-<p>בלי JavaScript, אפשר למיין על נייר: שקיות הבמבה מסומנות <span class="math inline">\(1,4,7,10\)</span>, שקיות התפוצ׳יפס <span class="math inline">\(2,5,8,11\)</span> ושקיות הביסלי <span class="math inline">\(.3,6,9,12\)</span> כל אחת משלוש הקבוצות היא מחלקת שקילות.</p>
+<p>גררו כל שקית לקופסה או בחרו שקית ולחצו על כפתור ההעברה בקופסה הרצויה.</p>
+<p>למיון על נייר, ציירו שלוש קופסאות ושבצו בהן את מספרי השקיות. שקיות הבמבה מסומנות <span class="math inline">\(1,4,7,10\)</span>, שקיות התפוצ׳יפס <span class="math inline">\(2,5,8,11\)</span> ושקיות הביסלי <span class="math inline">\(.3,6,9,12\)</span></p>
 </div>
-<div class="thmbox thmbox-explanation has-helper-art">
-<p><strong>הסבר.</strong></p>
-<img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
-<p>לכל שקית יש <strong>סוג אחד בלבד</strong>, ולכן היא שייכת למחלקה אחת בלבד. אין שקית שמשותפת לשתי מחלקות שונות: שלוש המחלקות זרות זו לזו.</p>
-<p>כל שקית ב־<span class="math inline">\(A\)</span> היא במבה, תפוצ׳יפס או ביסלי. לכן <strong>איחוד שלוש המחלקות הוא כל <span class="math inline">\(A\)</span></strong>. בכל מחלקה יש ארבע שקיות, כך שאף מחלקה אינה ריקה.</p>
-<p>קיבלנו <strong>חלוקה של <span class="math inline">\(A\)</span> לשלושה חלקים</strong>, שהם שלוש מחלקות השקילות. יש כאן 12 שקיות שונות, אך רק שלושה סוגים.</p>
+<details class="thmcollapse thmfoldable"><summary>מדוע מתקבלת חלוקה?</summary>
+<div class="foldable" title="מדוע מתקבלת חלוקה?">
+<p>לכל שקית יש סוג אחד בדיוק, ולכן כל שקית נמצאת בקופסה אחת בדיוק. בכל קופסה יש ארבע שקיות. שלוש הקבוצות אינן ריקות, הן זרות בזוגות ואיחודן הוא קבוצת כל השקיות <span class="math inline">\(.A\)</span></p>
 </div>
+</details>
 </div>
-<div id="def-quotient-set" class="thmbox thmbox-definition theorem definition" title="קבוצת המנה">
-<p><span class="theorem-title"><strong>הגדרה 3.11</strong></span> <strong>הגדרה 3.9.9 — קבוצת המנה.</strong></p>
+<div id="ex-card-partition-rank" class="thmbox thmbox-example" title="חלוקת קלפים לפי דרגה">
+<p><strong>דוגמה 3.9.9 — חלוקת קלפים לפי דרגה.</strong></p>
+<p>ניקח את הקלפים שדרגתם <span class="math inline">\(7\)</span>, <span class="math inline">\(8\)</span> או <span class="math inline">\(9\)</span> מכל אחת מארבע הסדרות — לב ♥, יהלום ♦, תלתן ♣ ועלה ♠. בסך הכול יש לנו <span class="math inline">\(12\)</span> קלפים. המספר שעל כל קלף מציין את <strong>הדרגה</strong> שלו, והסמל מציין את <strong>הסדרה</strong> שלו.</p>
+<p>נחלק את הקלפים לערימות כך ששני קלפים יהיו באותה ערימה אם ורק אם <strong>יש להם אותה דרגה</strong>. למשל, <span dir="ltr">7♥</span> ו־<span dir="ltr">7♠</span> נמצאים באותה ערימה, ואילו <span dir="ltr">8♥</span> נמצא בערימה אחרת.</p>
+<div class="card-partition" data-by="rank">
+<p>כל שורה היא חלק בחלוקה.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">לב</th>
+<th style="text-align: center;">יהלום</th>
+<th style="text-align: center;">תלתן</th>
+<th style="text-align: center;">עלה</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span dir="ltr">7♥</span></td>
+<td style="text-align: center;"><span dir="ltr">7♦</span></td>
+<td style="text-align: center;"><span dir="ltr">7♣</span></td>
+<td style="text-align: center;"><span dir="ltr">7♠</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span dir="ltr">8♥</span></td>
+<td style="text-align: center;"><span dir="ltr">8♦</span></td>
+<td style="text-align: center;"><span dir="ltr">8♣</span></td>
+<td style="text-align: center;"><span dir="ltr">8♠</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span dir="ltr">9♥</span></td>
+<td style="text-align: center;"><span dir="ltr">9♦</span></td>
+<td style="text-align: center;"><span dir="ltr">9♣</span></td>
+<td style="text-align: center;"><span dir="ltr">9♠</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>קיבלנו <strong>שלושה חלקים, ובכל חלק ארבעה קלפים</strong>. לכל קלף יש דרגה אחת בדיוק, ולכן כל קלף נמצא בשורה אחת בדיוק. איחוד שלוש השורות מחזיר לנו את כל <span class="math inline">\(12\)</span> הקלפים.</p>
+</div>
+<div id="ex-card-partition-suit" class="thmbox thmbox-example" title="חלוקת קלפים לפי סדרה">
+<p><strong>דוגמה 3.9.10 — חלוקת קלפים לפי סדרה.</strong></p>
+<p>ניקח שוב את <span class="math inline">\(12\)</span> הקלפים — הדרגות <span class="math inline">\(7,8,9\)</span> בכל אחת מהסדרות לב ♥, יהלום ♦, תלתן ♣ ועלה ♠. הפעם שני קלפים יהיו באותה ערימה אם ורק אם <strong>הם מאותה סדרה</strong>.</p>
+<p>כעת <span dir="ltr">7♥</span> ו־<span dir="ltr">8♥</span> נמצאים יחד כי שניהם מסדרת הלב. הקלף <span dir="ltr">7♠</span> נמצא בערימה של סדרת העלה.</p>
+<div class="card-partition" data-by="suit">
+<p>כל עמודה היא חלק בחלוקה.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">לב</th>
+<th style="text-align: center;">יהלום</th>
+<th style="text-align: center;">תלתן</th>
+<th style="text-align: center;">עלה</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span dir="ltr">7♥</span></td>
+<td style="text-align: center;"><span dir="ltr">7♦</span></td>
+<td style="text-align: center;"><span dir="ltr">7♣</span></td>
+<td style="text-align: center;"><span dir="ltr">7♠</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span dir="ltr">8♥</span></td>
+<td style="text-align: center;"><span dir="ltr">8♦</span></td>
+<td style="text-align: center;"><span dir="ltr">8♣</span></td>
+<td style="text-align: center;"><span dir="ltr">8♠</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span dir="ltr">9♥</span></td>
+<td style="text-align: center;"><span dir="ltr">9♦</span></td>
+<td style="text-align: center;"><span dir="ltr">9♣</span></td>
+<td style="text-align: center;"><span dir="ltr">9♠</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>קיבלנו <strong>ארבעה חלקים, ובכל חלק שלושה קלפים</strong>. לכל קלף יש סדרה אחת בדיוק, ולכן כל קלף נמצא בעמודה אחת בדיוק. איחוד ארבע העמודות מחזיר לנו את כל <span class="math inline">\(12\)</span> הקלפים.</p>
+<p><strong>אפשר לחלק את אותה קבוצת קלפים בדרכים שונות.</strong> בחלוקה לפי דרגה החלק של <span dir="ltr">7♥</span> כולל את כל השביעיות. בחלוקה לפי סדרה הוא כולל את כל הלבבות.</p>
+<p>גם בחפיסה מלאה של <span class="math inline">\(52\)</span> קלפים ללא ג׳וקרים אפשר למיין בשתי הדרכים. לפי דרגה מתקבלות <span class="math inline">\(13\)</span> ערימות של <span class="math inline">\(4\)</span> קלפים, ולפי סדרה מתקבלות <span class="math inline">\(4\)</span> ערימות של <span class="math inline">\(13\)</span> קלפים.</p>
+</div>
+<div id="def-quotient-set" class="thmbox thmbox-definition" title="קבוצת המנה">
+<p><strong>הגדרה 3.9.11 — קבוצת המנה.</strong></p>
 <p>יהי <span class="math inline">\(R\)</span> יחס שקילות על <span class="math inline">\(A\)</span>. <span class="term"><strong>קבוצת המנה</strong></span> של <span class="math inline">\(A\)</span> לפי <span class="math inline">\(R\)</span> היא קבוצת כל מחלקות השקילות:</p>
 <p><span class="math display">\[A/R=\{[a]_R\mid a\in A\}.\]</span></p>
 <p>כל מחלקה מופיעה בקבוצת המנה פעם אחת, גם אם יש לה כמה נציגים.</p>
@@ -5119,10 +5270,26 @@ window.Quarto = {
 <div class="thmbox thmbox-explanation has-helper-art">
 <p><strong>הסבר.</strong></p>
 <img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
-<p>איברי <span class="math inline">\(A/R\)</span> הם <strong>קבוצות</strong>. למשל, על <span class="math inline">\(A=\{-4,0,4,7\}\)</span> נגדיר יחס שקילות <span class="math inline">\(R\)</span> באמצעות <span class="math inline">\(aRb\)</span> אם ורק אם <span class="math inline">\(.a^2=b^2\)</span> מחלקות השקילות נותנות</p>
-<p><span class="math display">\[A/R=\{\{-4,4\},\{0\},\{7\}\}.\]</span></p>
-<p>לכן <span class="math inline">\(\{-4,4\}\in A/R\)</span>, ואילו <span class="math inline">\(4\notin A/R\)</span>. הסימון <span class="math inline">\(A/R\)</span> אינו חילוק של מספרים; הוא שם לקבוצה חדשה, שאיבריה הם המחלקות.</p>
-<p>ל־<span class="math inline">\(A\)</span> יש ארבעה איברים ול־<span class="math inline">\(A/R\)</span> שלושה איברים. מספר האיברים בקבוצת המנה הוא מספר המחלקות השונות, ולא מספר הנציגים שאפשר לבחור.</p>
+<p>כשעוברים מ־<span class="math inline">\(A\)</span> אל <span class="math inline">\(A/R\)</span>, מתייחסים <strong>לכל מחלקת שקילות כאל איבר אחד</strong>.</p>
+<p>האיבר <span class="math inline">\(a\)</span> שייך למחלקה שלו, והמחלקה כולה היא איבר בקבוצת המנה:</p>
+<p><span class="math display">\[a\in[a]_R,\qquad [a]_R\in A/R.\]</span></p>
+<p>אם <span class="math inline">\(aRb\)</span>, אז <span class="math inline">\(. [a]_R=[b]_R\)</span> לכן בחירה ב־<span class="math inline">\(a\)</span> או ב־<span class="math inline">\(b\)</span> כנציג נותנת את אותו איבר בקבוצת המנה. כשסופרים את איברי <span class="math inline">\(A/R\)</span>, סופרים כמה מחלקות שונות יש, בלי קשר למספר האיברים בכל מחלקה.</p>
+</div>
+<div id="ex-quotient-sign" class="thmbox thmbox-example" title="חלוקת המספרים השלמים לפי סימן">
+<p><strong>דוגמה 3.9.12 — חלוקת המספרים השלמים לפי סימן.</strong></p>
+<p>על <span class="math inline">\(\mathbb Z\)</span> נגדיר <span class="math inline">\(aRb\)</span> אם ורק אם <span class="math inline">\(a\)</span> ו־<span class="math inline">\(b\)</span> שניהם שליליים, שניהם חיוביים או שניהם שווים לאפס.</p>
+<p>זהו יחס שקילות. כל מספר עומד בתנאי עם עצמו, וסדר שני המספרים אינו משנה את התנאי. אם <span class="math inline">\(aRb\)</span> וגם <span class="math inline">\(bRc\)</span>, אז הסימן של <span class="math inline">\(b\)</span> קובע באיזה משלושת המקרים נמצאים גם <span class="math inline">\(a\)</span> וגם <span class="math inline">\(c\)</span>, ולכן <span class="math inline">\(.aRc\)</span></p>
+<p>נבחר נציג אחד מכל מחלקה:</p>
+<p><span class="math display">\[\begin{aligned}
+[-1]_R&amp;=\{\ldots,-3,-2,-1\},\\
+[0]_R&amp;=\{0\},\\
+[1]_R&amp;=\{1,2,3,\ldots\}.
+\end{aligned}\]</span></p>
+<p>כל מספר שלם נמצא באחת משלוש המחלקות, ולכן</p>
+<p><span class="math display">\[\mathbb Z=[-1]_R\cup[0]_R\cup[1]_R.\]</span></p>
+<p>בקבוצת המנה כל אחת מהמחלקות היא איבר אחד:</p>
+<p><span class="math display">\[\mathbb Z/R=\{[-1]_R,[0]_R,[1]_R\}.\]</span></p>
+<p>בקבוצת המנה יש <strong>שלושה איברים</strong>. המחלקה של <span class="math inline">\(0\)</span> מכילה איבר יחיד, וכל אחת משתי המחלקות האחרות מכילה אינסוף איברים. חלקי חלוקה יכולים להיות בגדלים שונים.</p>
 </div>
 <div id="check-definition-quotient-set" class="thmbox thmbox-self-check has-helper-art" title="קבוצת המנה — בדיקת ההגדרה">
 <p><strong>בדיקה עצמית — קבוצת המנה — בדיקת ההגדרה.</strong></p>
@@ -5137,18 +5304,22 @@ window.Quarto = {
 <p>כתבו תשובה ובדקו אותה.</p>
 </div>
 </div>
-<div id="thm-quotient-partition" class="thmbox thmbox-theorem theorem" title="מחלקות השקילות מחלקות את הקבוצה">
-<p><span class="theorem-title"><strong>משפט 3.8</strong></span> <strong>משפט 3.9.10 — מחלקות השקילות מחלקות את הקבוצה.</strong></p>
+<div id="thm-quotient-partition" class="thmbox thmbox-theorem" title="מחלקות השקילות מחלקות את הקבוצה">
+<p><strong>משפט 3.9.13 — מחלקות השקילות מחלקות את הקבוצה.</strong></p>
 <p>אם <span class="math inline">\(R\)</span> יחס שקילות על <span class="math inline">\(A\)</span>, אז <span class="math inline">\(A/R\)</span> היא חלוקה של <span class="math inline">\(.A\)</span></p>
 </div>
 <div class="thmbox thmbox-proof">
 <p><strong>הוכחה.</strong></p>
-<p>כל מחלקה <span class="math inline">\([a]_R\)</span> היא תת־קבוצה של <span class="math inline">\(A\)</span> לפי הגדרתה. היא אינה ריקה, כי <span class="math inline">\(.a\in[a]_R\)</span></p>
-<p>לכל <span class="math inline">\(a\in A\)</span> קיימת המחלקה <span class="math inline">\([a]_R\)</span>, והיא מכילה את <span class="math inline">\(.a\)</span> לכן המחלקות מכסות את כל איברי <span class="math inline">\(.A\)</span></p>
-<p>לפי <a href="#thm-disjoint-equivalence-classes"></a>, שתי מחלקות שונות זרות זו לזו. מכאן שקבוצת המחלקות מקיימת את כל שלוש הדרישות של חלוקה.</p>
+<p>כל מחלקת שקילות היא תת־קבוצה של <span class="math inline">\(.A\)</span> נבדוק את שלוש הדרישות לחלוקה.</p>
+<ol type="1">
+<li><strong>כל מחלקה אינה ריקה.</strong> מרפלקסיביות מתקיים <span class="math inline">\(aRa\)</span>, ולכן <span class="math inline">\(.a\in[a]_R\)</span></li>
+<li><strong>איחוד המחלקות שווה ל־<span class="math inline">\(.A\)</span></strong> כל איבר <span class="math inline">\(a\in A\)</span> נמצא במחלקה שלו <span class="math inline">\([a]_R\)</span>, ולכן הוא נמצא באיחוד.</li>
+<li><strong><a href="#thm-disjoint-equivalence-classes">כל שתי מחלקות שונות זרות זו לזו</a>.</strong> אם לשתי מחלקות יש איבר משותף <span class="math inline">\(c\)</span>, הוא נציג של כל אחת מהן. לכן שתיהן שוות ל־<span class="math inline">\([c]_R\)</span>, ומכאן שהן אותה מחלקה.</li>
+</ol>
+<p>לפיכך <span class="math inline">\(A/R\)</span> היא חלוקה של <span class="math inline">\(.A\)</span></p>
 </div>
 <div class="thmbox thmbox-example" title="קבוצת המנה של הקבוצה הריקה">
-<p><strong>דוגמה 3.9.11 — קבוצת המנה של הקבוצה הריקה.</strong></p>
+<p><strong>דוגמה 3.9.14 — קבוצת המנה של הקבוצה הריקה.</strong></p>
 <p>על <span class="math inline">\(A=\varnothing\)</span> קיים רק היחס <span class="math inline">\(.R=\varnothing\)</span> הוא רפלקסיבי, סימטרי וטרנזיטיבי: אין איברים שמפרים אף אחת מהדרישות.</p>
 <p>אין איבר <span class="math inline">\(a\)</span> שעבורו נוצרת מחלקה <span class="math inline">\([a]_R\)</span>, ולכן</p>
 <p><span class="math display">\[\varnothing/R=\varnothing.\]</span></p>
@@ -5169,7 +5340,7 @@ window.Quarto = {
 </details>
 </div>
 <div class="thmbox thmbox-activity" title="בניית יחס שקילות עם שתי מחלקות">
-<p><strong>פעילות אינטראקטיבית 3.9.12 — בניית יחס שקילות עם שתי מחלקות.</strong></p>
+<p><strong>פעילות אינטראקטיבית 3.9.15 — בניית יחס שקילות עם שתי מחלקות.</strong></p>
 <p>על <span class="math inline">\(A=\{1,2,3,4\}\)</span> בנו יחס שקילות שבו <span class="math inline">\(1\)</span> שקול ל־<span class="math inline">\(3\)</span>, ו־<span class="math inline">\(2\)</span> שקול ל־<span class="math inline">\(4\)</span>, אך <span class="math inline">\(1\)</span> אינו שקול ל־<span class="math inline">\(.2\)</span></p>
 <div class="relation-builder" data-universe="1,2,3,4" data-property="equivalence" data-required="{(1,3),(2,4)}" data-forbidden="{(1,2)}">
 <p>חברו איברים בתוך כל מחלקה, ובדקו שאין חיבור בין המחלקות.</p>
@@ -5185,7 +5356,7 @@ window.Quarto = {
 </details>
 </div>
 <div class="thmbox thmbox-example" title="כתיבת יחס שקילות מתוך קבוצת המנה">
-<p><strong>דוגמה 3.9.13 — כתיבת יחס שקילות מתוך קבוצת המנה.</strong></p>
+<p><strong>דוגמה 3.9.16 — כתיבת יחס שקילות מתוך קבוצת המנה.</strong></p>
 <p>על <span class="math inline">\(B=\{2,5,8\}\)</span> נתון יחס שקילות <span class="math inline">\(S\)</span> שקבוצת המנה שלו היא <span class="math inline">\(.B/S=\{\{2,5\},\{8\}\}\)</span> כתבו את <span class="math inline">\(S\)</span> ברשימת זוגות.</p>
 <div class="relation-answer" data-answer-kind="set" data-answer="{(2,2),(2,5),(5,2),(5,5),(8,8)}" data-prompt="כתבו את יחס השקילות ברשימת זוגות">
 <p>כללו בדיוק את הזוגות ששני רכיביהם באותה מחלקה.</p>
@@ -5321,7 +5492,7 @@ window.Quarto = {
 <p>יהי <span class="math inline">\(a\in A\)</span>.</p>
 <p>שתי המחלקות <span class="math inline">\([a]_R\)</span> ו־<span class="math inline">\([a]_S\)</span> מכילות את <span class="math inline">\(a\)</span>, ולכן יש להן איבר משותף.</p>
 <p>מן הנתון <span class="math inline">\(A/R=A/S\)</span> נובע ששתיהן שייכות לאותה קבוצת מחלקות.</p>
-<p>לפי <a href="#thm-disjoint-equivalence-classes"></a>, שתי מחלקות באותה קבוצת מנה שיש להן איבר משותף חייבות להיות שוות.</p>
+<p>לפי <a href="#thm-disjoint-equivalence-classes">משפט 3.9.5</a>, שתי מחלקות באותה קבוצת מנה שיש להן איבר משותף חייבות להיות שוות.</p>
 <p>לכן <span class="math inline">\([a]_R=[a]_S\)</span>.</p>
 <p>יהי <span class="math inline">\(b\in A\)</span>.</p>
 <p>אם <span class="math inline">\(bRa\)</span>, אז <span class="math inline">\(b\in[a]_R\)</span>, ומן השוויון נקבל <span class="math inline">\(b\in[a]_S\)</span>, כלומר <span class="math inline">\(bSa\)</span>.</p>

@@ -69,6 +69,7 @@ import {initRelationDrawing} from './relation-drawing.js';
 import {initRelationAnswer,initRelationProof,initRelationBuilder} from './relation-workshop.js';
 import {initStagedExercise,initRegistrationInput,initRegistrationFact} from './relation-practice.js';
 import {initSnackPartition} from './snack-partition.js';
+import {initCardPartition} from './card-partition.js';
 import { initPracticeChoice } from "./practice-choice.js";
 import { initLectureTable, initLectureAnswers } from "./lecture-reveal.js";
 import { evaluationSteps, show } from "../gate/knights.js";
@@ -375,6 +376,7 @@ function init() {
   document.querySelectorAll('.relation-answer').forEach(initRelationAnswer);
   document.querySelectorAll('.relation-proof').forEach(initRelationProof);
   document.querySelectorAll('.snack-partition').forEach(initSnackPartition);
+  document.querySelectorAll('.card-partition').forEach(initCardPartition);
   document.querySelectorAll('.relation-builder,.relation-explorer,.hasse-builder').forEach(initRelationBuilder);
   document.querySelectorAll('.registration-input').forEach(initRegistrationInput);
   document.querySelectorAll('.registration-fact').forEach(initRegistrationFact);
