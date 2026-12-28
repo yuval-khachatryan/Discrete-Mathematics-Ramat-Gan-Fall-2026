@@ -906,9 +906,9 @@
     const elements = checkSetAnswer(roster, expected);
     return { ok: count.ok && elements.ok, count, elements };
   }
-  function checkDifferenceCounterexample(choice2, first, second) {
-    if (choice2 === "") return { ok: false, message: "בחרו אם הטענה נכונה." };
-    if (choice2 !== "false") return { ok: false, message: "הטענה אינה נכונה לכל שתי קבוצות. בחרו ״לא״ ובנו דוגמה שבה שינוי הסדר משנה את ההפרש." };
+  function checkDifferenceCounterexample(choice3, first, second) {
+    if (choice3 === "") return { ok: false, message: "בחרו אם הטענה נכונה." };
+    if (choice3 !== "false") return { ok: false, message: "הטענה אינה נכונה לכל שתי קבוצות. בחרו ״לא״ ובנו דוגמה שבה שינוי הסדר משנה את ההפרש." };
     if (!first.trim() || !second.trim()) return { ok: false, message: "כתבו את שתי הקבוצות. אפשר להשתמש גם בקבוצה הריקה." };
     try {
       const a = parseObject(first), b = parseObject(second);
@@ -1056,7 +1056,7 @@
     inputs.forEach(attachSetAnswerInput);
   }
   function counterexampleClaim(box, data) {
-    let choice2 = "";
+    let choice3 = "";
     const form = el2("form"), options = el2("div", { class: "sets-binary", role: "group", "aria-label": "האם הטענה נכונה?" }), feedback = msg();
     const fields = el2("div", { class: "sets-counterexample-fields", hidden: "" });
     const inputs = ["A", "B"].map((name) => {
@@ -1066,7 +1066,7 @@
       return field;
     });
     const choose = (value) => {
-      choice2 = value;
+      choice3 = value;
       fields.hidden = value !== "false";
       [...options.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === value)));
       say(feedback, "");
@@ -1078,7 +1078,7 @@
       options.append(b);
     }
     const check = () => {
-      const result = checkDifferenceCounterexample(choice2, inputs[0].value, inputs[1].value);
+      const result = checkDifferenceCounterexample(choice3, inputs[0].value, inputs[1].value);
       say(feedback, result.message, result.ok);
     };
     const solution = answerReveal2(readable("לא. למשל: A = " + data.model.A + ", B = " + data.model.B + ". אז A ∖ B = " + data.model.A + " ואילו B ∖ A = " + data.model.B + "."), () => {
@@ -1474,7 +1474,7 @@
       feedback.className = "bk-msg";
       input2.removeAttribute("aria-invalid");
     };
-    const button10 = (text, fn) => {
+    const button11 = (text, fn) => {
       const b = el23("button", text);
       b.type = "button";
       b.className = "bk-btn";
@@ -1492,10 +1492,10 @@
       check();
     });
     input2.addEventListener("input", clear2);
-    form.append(label2, button10("בדיקה", check), button10("רמז", () => {
+    form.append(label2, button11("בדיקה", check), button11("רמז", () => {
       feedback.textContent = q.hint;
       feedback.className = "bk-msg";
-    }), button10("איפוס", () => {
+    }), button11("איפוס", () => {
       input2.value = "";
       clear2();
     }), feedback, answerReveal(readable(q.success(q.domain.find(q.accept))), () => fillAnswer(input2, q.domain.find(q.accept))));
@@ -1555,7 +1555,7 @@
     return result;
   }
   function checkQuantifierNegation(input2, original) {
-    const text = normalize(input2), fail = (message4) => ({ ok: false, message: message4 });
+    const text = normalize(input2), fail = (message5) => ({ ok: false, message: message5 });
     if (!text) return fail("כתבו את שלילת הפסוק, כשהשלילה נמצאת לפני P(x).");
     if (text.length > 300) return fail("כתבו נוסחה קצרה עם כמת אחד ושלילה של P(x).");
     let n;
@@ -1576,7 +1576,7 @@
     return { ok: true, message: original === "∀" ? "נכון. כדי שלא כל הערכים בתחום יקיימו את P, צריך שיהיה קיים לפחות ערך אחד שאינו מקיים אותו." : "נכון. אם לא קיים ערך בתחום שמקיים את P, אז לכל ערך בתחום מתקיים ¬P." };
   }
   function checkQuantifierWriting(input2, mode) {
-    const text = normalize(input2), fail = (message4) => ({ ok: false, message: message4 });
+    const text = normalize(input2), fail = (message5) => ({ ok: false, message: message5 });
     if (!text) return fail("כתבו נוסחה לפני הבדיקה.");
     if (text.length > 300) return fail("כתבו נוסחה קצרה עם שני כמתים והפסוק הפתוח L(x,y).");
     let n;
@@ -1665,7 +1665,7 @@
     box.append(answerPanel(form));
   }
   function checkQuantifierStatement(input2, mode) {
-    const fail = (message4) => ({ ok: false, message: message4 });
+    const fail = (message5) => ({ ok: false, message: message5 });
     const text = normalize(input2);
     if (!text) return fail("כתבו נוסחה לפני הבדיקה.");
     if (text.length > 300) return fail("כתבו נוסחה קצרה המתארת את הטענה.");
@@ -2427,7 +2427,7 @@
     }[rule.id];
     return names2 ? names2.map((name, index) => ({ id: `${rule.id}:${index}`, family: rule.id, name, pairs: [rule.pairs[index]] })) : [{ ...rule, family: rule.id }];
   });
-  for (const choice2 of RULE_CHOICES) if (!patterns.has(choice2.id)) patterns.set(choice2.id, choice2.pairs.map(([a, b]) => [tree(a), tree(b)]));
+  for (const choice3 of RULE_CHOICES) if (!patterns.has(choice3.id)) patterns.set(choice3.id, choice3.pairs.map(([a, b]) => [tree(a), tree(b)]));
   var addPattern = (id, a, b) => patterns.get(id).push([tree(a), tree(b)]);
   addPattern("tautology", "!A | A", "T");
   addPattern("contradiction", "!A & A", "F");
@@ -2624,7 +2624,7 @@
     if (replacements.length > 24) return { kind: "rule", message: "פצלו את העבודה לכמה שורות." };
     const chosen = /* @__PURE__ */ new Map();
     for (const [index, change] of replacements.entries()) {
-      const fail = (message4, kind = "replacement") => ({ kind, message: message4, replacementIndex: index });
+      const fail = (message5, kind = "replacement") => ({ kind, message: message5, replacementIndex: index });
       const part3 = parts2.find((p) => p.path === change.path);
       if (!part3) return fail("בחרו חלק שמופיע בנוסחה שלפני הצעד הזה.");
       if ([...chosen.keys()].some((p) => overlappingPaths(p, change.path))) return fail("החלקים שנבחרו חופפים. אין להחליף באותו צעד גם חלק וגם ביטוי שמכיל אותו.");
@@ -2798,11 +2798,11 @@
     box.append(summary, list);
     box.addEventListener("toggle", () => {
       if (!box.open) return;
-      const { options = [], message: message4 = "אין מסקנה ישירה לפי הכלל והמקורות שבחרתם. בדקו את הבחירה." } = getChoices();
+      const { options = [], message: message5 = "אין מסקנה ישירה לפי הכלל והמקורות שבחרתם. בדקו את הבחירה." } = getChoices();
       list.replaceChildren();
       if (!options.length) {
         const p = document.createElement("p");
-        p.textContent = message4;
+        p.textContent = message5;
         list.append(p);
       }
       for (const option of options) {
@@ -2981,24 +2981,24 @@
     const counter2 = spec.mode === "truth" ? facts[0].value === spec.value : spec.mode === "argument" ? facts.slice(0, -1).every((f) => f.value) && !facts.at(-1).value : facts[0].value !== facts[1].value;
     return { facts, counter: counter2 };
   }
-  function checkEvidence(spec, rows2, choice2) {
-    if (choice2 === "") return { ok: false, message: "בחרו שורה, או קבעו שאין שורה מתאימה." };
+  function checkEvidence(spec, rows2, choice3) {
+    if (choice3 === "") return { ok: false, message: "בחרו שורה, או קבעו שאין שורה מתאימה." };
     if (spec.mode === "truth") {
       const wanted = spec.value ? "אמת" : "שקר";
-      if (choice2 === "none") {
+      if (choice3 === "none") {
         const exists = rows2.some((env) => evidenceAt(spec, env).counter);
         return { ok: !exists, message: exists ? `יש שורה שבה הפסוק ${wanted}. חפשו אותה ובחרו בה.` : `נכון. אין שורה שבה הפסוק ${wanted}.` };
       }
-      const i2 = Number(choice2);
+      const i2 = Number(choice3);
       if (!Number.isInteger(i2) || i2 < 0 || i2 >= rows2.length) return { ok: false, message: "בחרו אחת משורות הטבלה." };
       const { facts: facts2, counter: counter3 } = evidenceAt(spec, rows2[i2]);
       return { ok: counter3, facts: facts2, message: counter3 ? `נכון. בשורה שבחרתם הפסוק ${wanted}, כפי שנדרש.` : `בשורה שבחרתם הפסוק ${spec.value ? "שקר" : "אמת"}. חפשו שורה שבה הוא ${wanted}.` };
     }
-    if (choice2 === "none") {
+    if (choice3 === "none") {
       const exists = rows2.some((env) => evidenceAt(spec, env).counter);
       return exists ? { ok: false, message: spec.mode === "argument" ? "יש בטבלה שורה שבה כל ההנחות אמת והמסקנה שקר. חפשו אותה ובחרו בה." : "יש בטבלה שורה שבה התוצאות שונות. חפשו אותה ובחרו בה." } : { ok: true, message: spec.mode === "argument" ? "נכון. בדקנו את כל השורות: אין שורה שבה כל ההנחות אמת והמסקנה שקר. לכן הטיעון תקף." : "נכון. בשום שורה התוצאות אינן שונות. לכן הנוסחאות שקולות לוגית." };
     }
-    const i = Number(choice2);
+    const i = Number(choice3);
     if (!Number.isInteger(i) || i < 0 || i >= rows2.length) return { ok: false, message: "בחרו אחת משורות הטבלה." };
     const { facts, counter: counter2 } = evidenceAt(spec, rows2[i]);
     return { ok: counter2, facts, message: counter2 ? spec.mode === "argument" ? "זו דוגמה נגדית: כל ההנחות אמת והמסקנה שקר. לכן הטיעון אינו תקף." : "זו דוגמה נגדית לשקילות: באותה הצבה התקבלו תוצאות שונות." : spec.mode === "argument" ? facts.slice(0, -1).some((f) => !f.value) ? "זו אינה דוגמה נגדית: לפחות אחת ההנחות שקרית. כדי להפריך תקפות, כל ההנחות צריכות להיות אמת." : "זו אינה דוגמה נגדית: המסקנה אמת בשורה הזאת. חפשו שורה שבה כל ההנחות אמת והמסקנה שקר." : "בשורה שבחרתם התוצאות זהות. היא אינה מפריכה שקילות; חפשו שורה אחרת, או קבעו שאין כזאת." };
@@ -3400,8 +3400,8 @@
       if (valid && !valid.ok) e.row.setAttribute("aria-invalid", "true");
       else e.row.removeAttribute("aria-invalid");
     }
-    function mark(e, ok, message4) {
-      e.validation = { signature: signature(e), ok, message: message4 };
+    function mark(e, ok, message5) {
+      e.validation = { signature: signature(e), ok, message: message5 };
       paintValidation(e);
     }
     function validateEntry(e) {
@@ -3602,7 +3602,7 @@
   var opposite2 = (a, b) => a.type === "not" && same4(a.arg, b) || b.type === "not" && same4(b.arg, a);
   var negate = (n) => n.type === "not" ? n.arg : neg2(n);
   var prefix = (a, b) => a.length <= b.length && a.every((x, i) => x === b[i]);
-  var failure = (message4) => ({ ok: false, message: message4 });
+  var failure = (message5) => ({ ok: false, message: message5 });
   function read(text, allowed) {
     if (!(text == null ? void 0 : text.trim())) throw Error("כתבו נוסחה בשורה הזאת.");
     if (text.length > 240) throw Error("הנוסחה ארוכה מדי. חלקו את החישוב לצעדים.");
@@ -4274,23 +4274,23 @@
     root.className = "stage-navigation";
     root.setAttribute("aria-label", "שלבי הפעילות");
     root.hidden = labels2.length < 2;
-    const button10 = (text, click) => {
+    const button11 = (text, click) => {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = text;
       b.addEventListener("click", click);
       return b;
     };
-    const prev = button10("→ הקודם", () => onChange(active - 1));
+    const prev = button11("→ הקודם", () => onChange(active - 1));
     prev.className = "stage-direction";
     const steps = labels2.map((label2, i) => {
-      const b = button10(String(i + 1), () => onChange(i));
+      const b = button11(String(i + 1), () => onChange(i));
       b.title = label2;
       b.setAttribute("aria-label", `שלב ${i + 1}: ${label2}`);
       b.dataset.stage = String(i);
       return b;
     });
-    const next = button10("הבא ←", () => onChange(active + 1));
+    const next = button11("הבא ←", () => onChange(active + 1));
     next.className = "stage-direction";
     root.append(prev, ...steps, next);
     function update(index, done = completion) {
@@ -4388,48 +4388,48 @@
         draw();
       }
     }
-    const make = (tag, cls, text) => {
+    const make2 = (tag, cls, text) => {
       const node2 = document.createElement(tag);
       if (cls) node2.className = cls;
       if (text != null) node2.textContent = text;
       return node2;
     };
-    const title = make("h4", "os-title");
-    const prompt = make("p", "os-prompt");
-    const stage = make("p", "os-stage");
+    const title = make2("h4", "os-title");
+    const prompt = make2("p", "os-prompt");
+    const stage = make2("p", "os-stage");
     stage.setAttribute("aria-live", "polite");
-    const choices3 = make("div", "os-choices");
-    const formula4 = make("div", "os-formula");
-    const original = make("span", "os-expression");
+    const choices3 = make2("div", "os-choices");
+    const formula4 = make2("div", "os-formula");
+    const original = make2("span", "os-expression");
     original.dir = "ltr";
-    const result = make("span", "os-expression");
+    const result = make2("span", "os-expression");
     result.dir = "ltr";
-    const originalPart = make("div", "os-card");
-    originalPart.append(make("span", "", "הביטוי המקורי"), original);
-    const resultPart = make("div", "os-card");
-    resultPart.append(make("span", "", "אחרי הבחירות שלכם"), result);
+    const originalPart = make2("div", "os-card");
+    originalPart.append(make2("span", "", "הביטוי המקורי"), original);
+    const resultPart = make2("div", "os-card");
+    resultPart.append(make2("span", "", "אחרי הבחירות שלכם"), result);
     formula4.append(originalPart, resultPart);
-    const first = make("p", "os-first");
-    const status = make("p", "os-status");
+    const first = make2("p", "os-first");
+    const status = make2("p", "os-status");
     status.setAttribute("aria-live", "polite");
-    const answers = make("div", "os-answers");
+    const answers = make2("div", "os-answers");
     answers.setAttribute("role", "group");
     answers.setAttribute("aria-label", "מה אפשר לומר?");
-    const feedback = make("div", "bk-msg");
+    const feedback = make2("div", "bk-msg");
     feedback.setAttribute("aria-live", "polite");
-    const controls = make("div", "bk-bar");
-    const next = make("button", "bk-btn bk-main");
-    const skip = make("button", "bk-btn bk-quiet", "המשיכו בלי ההצבה הנוספת");
-    const reset = make("button", "bk-btn bk-quiet", "התחילו את הסיבוב מחדש");
+    const controls = make2("div", "bk-bar");
+    const next = make2("button", "bk-btn bk-main");
+    const skip = make2("button", "bk-btn bk-quiet", "המשיכו בלי ההצבה הנוספת");
+    const reset = make2("button", "bk-btn bk-quiet", "התחילו את הסיבוב מחדש");
     for (const b of [next, skip, reset]) b.type = "button";
     controls.append(next, skip, reset);
     box.replaceChildren(nav.root, title, prompt, formula4, first, stage, choices3, status, answers, feedback, controls);
     for (const [text, answer] of [["פסוק פתוח — עדיין חסרה הצבה", null], ["פסוק אמת", true], ["פסוק שקר", false]]) {
-      const button10 = make("button", "bk-btn", text);
-      button10.type = "button";
-      button10.dataset.answer = String(answer);
-      button10.addEventListener("click", () => check(answer));
-      answers.append(button10);
+      const button11 = make2("button", "bk-btn", text);
+      button11.type = "button";
+      button11.dataset.answer = String(answer);
+      button11.addEventListener("click", () => check(answer));
+      answers.append(button11);
     }
     function say7(text, kind) {
       feedback.textContent = text;
@@ -4492,7 +4492,7 @@
       if (phase === "choose") {
         firstTruth = state.truth;
         first.replaceChildren(document.createTextNode("ההצבה הראשונה: "));
-        const expression = make("bdi", "", state.substituted);
+        const expression = make2("bdi", "", state.substituted);
         expression.dir = "ltr";
         first.append(expression, document.createTextNode(` — פסוק ${firstTruth ? "אמת" : "שקר"}.`));
         phase = "opposite";
@@ -4518,9 +4518,9 @@
       title.textContent = `סיבוב ${index + 1} מתוך ${SUBSTITUTION_ROUNDS.length}: ${round.title}`;
       prompt.textContent = round.prompt;
       for (const v of round.vars) {
-        const label2 = make("label", "os-choice");
-        label2.append(make("span", "", `הערך של ${v}`));
-        const input2 = make("input");
+        const label2 = make2("label", "os-choice");
+        label2.append(make2("span", "", `הערך של ${v}`));
+        const input2 = make2("input");
         input2.type = "text";
         input2.dir = "ltr";
         input2.autocomplete = "off";
@@ -6082,9 +6082,9 @@
           stage2.hidden = false;
           translationFields.at(-1).input.focus();
         }));
-        [...reference.querySelectorAll(".bk-btn"), goalView.querySelector(".bk-btn")].forEach((button10) => {
-          button10.setAttribute("aria-label", button10.textContent);
-          button10.textContent = "עריכה";
+        [...reference.querySelectorAll(".bk-btn"), goalView.querySelector(".bk-btn")].forEach((button11) => {
+          button11.setAttribute("aria-label", button11.textContent);
+          button11.textContent = "עריכה";
         });
         refreshReferences();
       }
@@ -7045,25 +7045,25 @@
     function disclosure(container, list, label2, chapter = false) {
       const id = `toc-branch-${controls.length}`;
       list.id = list.id || id;
-      const button10 = document.createElement("button");
-      button10.type = "button";
-      button10.className = chapter ? "toc-chapter-toggle" : "toc-branch-toggle";
-      button10.setAttribute("aria-controls", list.id);
-      button10.setAttribute("aria-expanded", "false");
+      const button11 = document.createElement("button");
+      button11.type = "button";
+      button11.className = chapter ? "toc-chapter-toggle" : "toc-branch-toggle";
+      button11.setAttribute("aria-controls", list.id);
+      button11.setAttribute("aria-expanded", "false");
       const arrow = document.createElement("span");
       arrow.className = "toc-disclosure-arrow";
       arrow.textContent = "◂";
       arrow.setAttribute("aria-hidden", "true");
-      button10.append(arrow);
+      button11.append(arrow);
       const set = (open) => {
         container.classList.toggle("toc-open", open);
-        button10.setAttribute("aria-expanded", String(open));
-        button10.setAttribute("aria-label", `${open ? "קיפול" : "פתיחה"}: ${label2}`);
+        button11.setAttribute("aria-expanded", String(open));
+        button11.setAttribute("aria-label", `${open ? "קיפול" : "פתיחה"}: ${label2}`);
       };
-      button10.addEventListener("click", () => set(button10.getAttribute("aria-expanded") !== "true"));
+      button11.addEventListener("click", () => set(button11.getAttribute("aria-expanded") !== "true"));
       set(false);
       controls.push({ list, set });
-      return button10;
+      return button11;
     }
     for (const link of sidebar.querySelectorAll(".sidebar-menu-container a.sidebar-link")) {
       const url = new URL(link.href), file = url.pathname.split("/").pop();
@@ -7157,12 +7157,12 @@
         trigger.setAttribute("aria-expanded", "false");
       })]
     ]) {
-      const button10 = document.createElement("button");
-      button10.type = "button";
-      button10.className = "bk-btn bk-quiet";
-      button10.textContent = label2;
-      button10.addEventListener("click", action);
-      controls.append(button10);
+      const button11 = document.createElement("button");
+      button11.type = "button";
+      button11.className = "bk-btn bk-quiet";
+      button11.textContent = label2;
+      button11.addEventListener("click", action);
+      controls.append(button11);
     }
     box.append(controls);
   }
@@ -7309,15 +7309,15 @@
       jump.target = "_blank";
       jump.rel = "noopener";
       jump.textContent = "פתיחת המקור בלשונית חדשה";
-      const button10 = document.createElement("button");
-      button10.className = "xref-close";
-      button10.type = "button";
-      button10.textContent = "סגירה";
+      const button11 = document.createElement("button");
+      button11.className = "xref-close";
+      button11.type = "button";
+      button11.textContent = "סגירה";
       const body3 = document.createElement("div");
       body3.className = "xref-body";
       body3.setAttribute("aria-live", "polite");
       body3.textContent = "טוען…";
-      head2.append(jump, button10);
+      head2.append(jump, button11);
       panel.append(head2, body3);
       let block = link.closest("p,li,td,th,dd,figcaption") || link.parentElement;
       if (block.matches("td,th")) block = block.closest("table");
@@ -7327,7 +7327,7 @@
       link.classList.add("xref-open");
       link.setAttribute("aria-expanded", "true");
       link.setAttribute("aria-controls", panel.id);
-      button10.addEventListener("click", () => close(entry, true));
+      button11.addEventListener("click", () => close(entry, true));
       try {
         let source = local;
         if (!source) {
@@ -9496,7 +9496,7 @@
       const buttons = /* @__PURE__ */ new Map();
       function draw(solution) {
         body3.replaceChildren();
-        buttons.forEach((button10, key3) => button10.setAttribute("aria-pressed", String(key3 === solution.key)));
+        buttons.forEach((button11, key3) => button11.setAttribute("aria-pressed", String(key3 === solution.key)));
         const equivalence = solution.method === "equivalence", parts2 = equivalence ? exercise.equivalence : exercise.parts;
         body3.append(el14("h5", "set-model-method", solution.title));
         parts2.forEach((authoredConfig, i) => {
@@ -9548,12 +9548,12 @@
         }
       }
       for (const solution of solutions2) {
-        const button10 = el14("button", "bk-btn bk-quiet", solution.title);
-        button10.type = "button";
-        button10.dataset.solution = solution.key;
-        button10.addEventListener("click", () => draw(solution));
-        choices3.append(button10);
-        buttons.set(solution.key, button10);
+        const button11 = el14("button", "bk-btn bk-quiet", solution.title);
+        button11.type = "button";
+        button11.dataset.solution = solution.key;
+        button11.addEventListener("click", () => draw(solution));
+        choices3.append(button11);
+        buttons.set(solution.key, button11);
       }
       if (solutions2.length > 1) panel.append(choices3);
       panel.append(body3);
@@ -10102,7 +10102,7 @@
       if (text) n.textContent = text;
       return n;
     };
-    const button10 = (text, fn) => {
+    const button11 = (text, fn) => {
       const b = el23("button", text);
       b.type = "button";
       b.className = "bk-btn";
@@ -10140,7 +10140,7 @@
       verdict.textContent = value ? "לא נכון. נסו למצוא דוגמה נגדית בעצמכם והזינו אותה בשדות שלמטה. " + hint : "כדי להצדיק שהטענה אינה נכונה, הזינו קבוצות שמקיימות A ⊆ B וגם A ∩ B = ∅.";
     };
     for (const [value, text] of [[true, "נכון"], [false, "לא נכון"]]) {
-      const b = button10(text, () => choose(value));
+      const b = button11(text, () => choose(value));
       b.dataset.verdict = String(value);
       b.setAttribute("aria-pressed", "false");
       choices3.append(b);
@@ -10148,7 +10148,7 @@
     const submit = el23("button", "בדיקת הדוגמה הנגדית");
     submit.type = "submit";
     submit.className = "bk-btn";
-    form.append(el23("p", "השתמשו בקבוצות של עד 10 מספרים שלמים בין ‎−99 ל־99. לקבוצה הריקה אפשר לכתוב {} או ∅."), submit, button10("רמז", () => {
+    form.append(el23("p", "השתמשו בקבוצות של עד 10 מספרים שלמים בין ‎−99 ל־99. לקבוצה הריקה אפשר לכתוב {} או ∅."), submit, button11("רמז", () => {
       feedback.textContent = hint;
     }), feedback);
     form.onsubmit = (e) => {
@@ -10553,16 +10553,16 @@
     }
     const choices3 = el17("div", { class: "set-mail-choices", role: "group", "aria-label": "בחירת הנמענים" });
     const buttons = names2.map((name, i) => {
-      const button10 = btn4(name, () => {
+      const button11 = btn4(name, () => {
         const state = states[stage];
         state.chosen.has(i) ? state.chosen.delete(i) : state.chosen.add(i);
         state.text = "";
         state.solved = false;
         update();
       });
-      button10.setAttribute("aria-pressed", "false");
-      choices3.append(button10);
-      return button10;
+      button11.setAttribute("aria-pressed", "false");
+      choices3.append(button11);
+      return button11;
     });
     function go(i) {
       stage = i;
@@ -11242,6 +11242,206 @@
     return { getPairs: () => pairs.map((p) => [...p]), reset };
   }
 
+  // games/shared/relations-bank.js
+  var make = (tag, attrs = {}, text) => {
+    const n = document.createElement(tag);
+    for (const [key3, value] of Object.entries(attrs)) n.setAttribute(key3, String(value));
+    if (text !== void 0) n.textContent = text;
+    return n;
+  };
+  var button9 = (label2, fn, attrs = {}) => {
+    const b = make("button", { type: "button", class: "bk-btn", ...attrs }, label2);
+    b.addEventListener("click", fn);
+    return b;
+  };
+  function message4(target, text, ok = null) {
+    target.className = "bk-msg" + (ok === null ? "" : ok ? " bk-good" : " bk-bad");
+    target.textContent = text;
+  }
+  function choice2(box) {
+    var _a;
+    const feedback = make("p", { "aria-live": "polite" });
+    const list = make("div", { class: "choice-buttons", role: "group", "aria-label": "בחירת תשובה" });
+    const options = [...box.querySelectorAll("li")].map((item, i) => {
+      const b = button9("", () => select2(String(i + 1)), { "data-option": i + 1, "aria-pressed": "false" });
+      b.append(...(item.querySelector("p") || item).childNodes);
+      return b;
+    });
+    if (!options[Number(box.dataset.correct) - 1]) throw Error("Missing answer in " + ((_a = box.closest(".thmbox")) == null ? void 0 : _a.id));
+    function select2(value, revealed = false) {
+      for (const b of options) b.setAttribute("aria-pressed", String(b.dataset.option === value));
+      if (!value) return message4(feedback, "");
+      if (revealed) return message4(feedback, "סומנה תשובה לדוגמה. אפשר לבחור שוב.");
+      const correct = value === box.dataset.correct;
+      const proof = Boolean(box.closest(".proof-key"));
+      message4(feedback, correct ? proof ? "הצעד נכון. השלימו את הנימוק בהוכחה שלכם." : "נכון. אפשר לעיין בנימוק המלא בפתרון." : proof ? "בדקו אילו טענות נובעות מן ההנחות בשלב הזה. נסו שוב." : "התשובה אינה מתאימה לכל הנתונים. נסו שוב או עיינו בפתרון.", correct);
+    }
+    list.append(...options);
+    const actions = make("div", { class: "bk-bar" });
+    actions.append(
+      button9("איפוס", () => select2(null), { "data-clear": "" }),
+      button9("הצגת תשובה", () => select2(box.dataset.correct, true), { "data-show": "" })
+    );
+    box.replaceChildren(list, actions, feedback);
+  }
+  function proofPad(box) {
+    const list = make("div", { class: "proof-rows" }), bar = make("div", { class: "bk-bar" });
+    function renumber() {
+      [...list.children].forEach((row, i) => {
+        row.querySelector("span").textContent = String(i + 1);
+        const fields = row.querySelectorAll("textarea");
+        fields[0].setAttribute("aria-label", "טענה בשורה " + (i + 1));
+        fields[1].setAttribute("aria-label", "נימוק בשורה " + (i + 1));
+        const remove = row.querySelector("button");
+        remove.setAttribute("aria-label", "הסרת שורה " + (i + 1));
+        remove.disabled = list.children.length === 1;
+      });
+    }
+    function add(focus) {
+      const row = make("div", { class: "proof-row" });
+      const field = make("textarea", { dir: "auto", placeholder: "טענה או הנחה", rows: 2 });
+      const reason = make("textarea", { dir: "auto", placeholder: "נימוק", rows: 2 });
+      row.append(make("span"), field, reason, button9("×", () => {
+        if (list.children.length === 1) return;
+        const next = row.previousElementSibling || row.nextElementSibling;
+        row.remove();
+        renumber();
+        next.querySelector("textarea").focus();
+      }));
+      list.append(row);
+      renumber();
+      if (focus) field.focus();
+    }
+    add(false);
+    add(false);
+    bar.append(button9("הוספת שורה", () => add(true), { "data-step": "" }));
+    const panel = answerPanel(
+      make("p", {}, "כתבו בכל שלב מה הסקתם ועל סמך מה. אפשר לערוך את השורות גם אחרי פתיחת הפתרון."),
+      list,
+      bar,
+      make("p", { class: "quiet" }, "הניסוח החופשי מיועד להשוואה עצמית עם ההוכחה המוצעת.")
+    );
+    panel.querySelector("summary").textContent = "כתיבת הוכחה";
+    box.replaceChildren(panel);
+  }
+  function sortActivity(box) {
+    const items = parseObject(box.dataset.items).items.map(display);
+    const blocks = parseObject(box.dataset.blocks).items.map((s) => s.items.map(display));
+    const panel = make("details", { class: "answer-panel" }), live = make("p", { "aria-live": "polite" });
+    const grid2 = make("div", { class: "sort-grid" }), board = make("div", { class: "sort-board" });
+    const status = make("p", { "aria-live": "polite", class: "quiet" });
+    const chips = [], buckets = [], places = items.map(() => -1);
+    let selected = -1;
+    function mark() {
+      chips.forEach((chip, i) => chip.setAttribute("aria-pressed", String(selected === i)));
+      status.textContent = selected < 0 ? "" : "נבחר הפריט " + items[selected] + ". בחרו תיבה או החזירו לרשימה.";
+    }
+    function render() {
+      chips.forEach((chip, i) => buckets[places[i] + 1].append(chip));
+      selected = -1;
+      mark();
+      message4(live, "");
+    }
+    function move(i, dest) {
+      var _a, _b;
+      if (i < 0) return message4(live, "בחרו קודם פריט אחד.", false);
+      places[i] = dest;
+      render();
+      (_b = (_a = chips[i]).focus) == null ? void 0 : _b.call(_a, { preventScroll: true });
+    }
+    function bucket(label2, index) {
+      const area = make("div", { class: "sort-bucket", "data-dest": index });
+      const slot = make("div", { class: "sort-items" });
+      const heading = button9(label2, () => move(selected, index), { class: "sort-label" });
+      area.append(heading, slot);
+      buckets.push(slot);
+      area.addEventListener("click", (e) => {
+        if (e.target === area || e.target === slot) move(selected, index);
+      });
+      area.addEventListener("dragover", (e) => {
+        if (selected >= 0) {
+          e.preventDefault();
+          area.classList.add("over");
+        }
+      });
+      area.addEventListener("dragleave", () => area.classList.remove("over"));
+      area.addEventListener("drop", (e) => {
+        e.preventDefault();
+        area.classList.remove("over");
+        if (selected >= 0) move(selected, index);
+      });
+      return area;
+    }
+    board.append(bucket("פריטים למיון", -1), grid2);
+    blocks.forEach((_, i) => grid2.append(bucket("תיבה " + (i + 1), i)));
+    items.forEach((item, i) => {
+      const chip = button9(item, () => {
+        selected = selected === i ? -1 : i;
+        mark();
+      }, { class: "sort-piece", draggable: "true", dir: "auto" });
+      chip.addEventListener("dragstart", (e) => {
+        var _a;
+        selected = i;
+        mark();
+        (_a = e.dataTransfer) == null ? void 0 : _a.setData("text/plain", item);
+      });
+      chip.addEventListener("dragend", () => {
+        selected = -1;
+        mark();
+        board.querySelectorAll(".over").forEach((b) => b.classList.remove("over"));
+      });
+      chips.push(chip);
+    });
+    function check() {
+      if (places.includes(-1)) return message4(live, "נשארו פריטים מחוץ לתיבות. מיינו את כולם לפני הבדיקה.", false);
+      for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+        const together = blocks.some((b) => b.includes(items[i]) && b.includes(items[j]));
+        if (together !== (places[i] === places[j])) {
+          const names2 = "⁨" + items[i] + "⁩ ו־⁨" + items[j] + "⁩";
+          return message4(live, names2 + (together ? " שקולים וצריכים להיות באותה תיבה." : " אינם שקולים וצריכים להיות בתיבות שונות."), false);
+        }
+      }
+      message4(live, "נכון. כל מחלקת שקילות נמצאת בתיבה אחת, וסדר התיבות אינו משנה.", true);
+    }
+    const bar = make("div", { class: "bk-bar" });
+    bar.append(button9("בדיקה", check), button9("איפוס", () => {
+      places.fill(-1);
+      render();
+    }), button9("הצגת תשובה", () => {
+      items.forEach((x, i) => {
+        places[i] = blocks.findIndex((b) => b.includes(x));
+      });
+      render();
+      message4(live, "מוצגת חלוקה לדוגמה. אפשר להמשיך לערוך אותה.");
+    }));
+    panel.append(make("summary", {}, "מענה"), board, status, bar, live);
+    box.append(panel);
+    render();
+  }
+  function sampleGraph(box) {
+    var _a;
+    const sample = readPairs(box.dataset.sample), names2 = box.dataset.universe.split(",");
+    const reveal = button9("הצגת דוגמה", () => {
+      for (let i = 0; i < names2.length; i++) for (let j = 0; j < names2.length; j++) {
+        const cell = box.querySelector(`[data-cell="${i}-${j}"]`);
+        const needed = sample.some(([a, b]) => a === names2[i] && b === names2[j]);
+        if (cell.getAttribute("aria-pressed") === "true" !== needed) cell.click();
+      }
+      const feedback = [...box.querySelectorAll("p[aria-live]")].at(-1);
+      if (feedback) message4(feedback, "מוצגת דוגמה. אפשר לערוך את היחס ולבדוק שוב.");
+    }, { "data-sample-reveal": "" });
+    (_a = box.querySelector(".bk-bar")) == null ? void 0 : _a.append(reveal);
+  }
+  function initRelationsBank(root = document) {
+    for (const [selector, init2] of [[".bank-choices", choice2], [".bank-sort", sortActivity], [".proof-pad", proofPad], [".relation-builder[data-sample]", sampleGraph]]) {
+      for (const box of root.querySelectorAll(selector)) {
+        if (box.dataset.bankReady) continue;
+        init2(box);
+        box.dataset.bankReady = "true";
+      }
+    }
+  }
+
   // games/shared/relation-practice.js
   var el20 = (tag, attrs = {}, children2 = []) => {
     const n = document.createElement(tag);
@@ -11250,7 +11450,7 @@
     n.append(...children2);
     return n;
   };
-  var button9 = (text, fn) => {
+  var button10 = (text, fn) => {
     const b = el20("button", { type: "button", class: "bk-btn", text });
     b.addEventListener("click", fn);
     return b;
@@ -11331,7 +11531,7 @@
       report2(feedback, result);
       notify(box, "sets-answer-checked", result);
     };
-    form.append(diagrams, el20("button", { type: "submit", class: "bk-btn", text: "בדיקת שני היחסים" }), button9("איפוס שני היחסים", () => editors.forEach((editor) => editor.reset())), feedback);
+    form.append(diagrams, el20("button", { type: "submit", class: "bk-btn", text: "בדיקת שני היחסים" }), button10("איפוס שני היחסים", () => editors.forEach((editor) => editor.reset())), feedback);
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       check();
@@ -11342,7 +11542,7 @@
     let value = null;
     const node2 = el20("div", { class: "sets-binary", role: "group", "aria-label": label2 });
     const buttons = options.map((text, i) => {
-      const b = button9(text, () => {
+      const b = button10(text, () => {
         value = i;
         buttons.forEach((n, j) => n.setAttribute("aria-pressed", String(j === i)));
         onChange();
@@ -11395,16 +11595,16 @@
     form.append(el20("p", { text: "לכל נתון נוסף, קבעו כמה משני היחסים שבניתם עדיין מתאימים. בדקו כל נתון בנפרד, יחד עם הנתונים המקוריים; אין לצרף את שלושת הנתונים הנוספים זה לזה." }));
     REGISTRATION_FACTS.forEach((fact) => {
       const row = el20("fieldset", { class: "sets-item" }, [el20("legend", { text: fact.prompt }), el20("p", { text: "כמה יחסים מתאימים לאחר הוספת הנתון הזה?" })]);
-      const message4 = el20("p", { class: "bk-msg", "aria-live": "polite" });
+      const message5 = el20("p", { class: "bk-msg", "aria-live": "polite" });
       const pick = choices2(["יחס אחד בלבד", "שני היחסים", "אף יחס"], "מספר היחסים המתאימים: " + fact.prompt, () => {
         row.removeAttribute("aria-invalid");
-        clear(message4);
+        clear(message5);
         clear(feedback);
       });
       picks.push(pick);
       rows2.push(row);
-      messages.push(message4);
-      row.append(pick.node, message4);
+      messages.push(message5);
+      row.append(pick.node, message5);
       form.append(row);
     });
     const check = () => {
@@ -11419,7 +11619,7 @@
       e.preventDefault();
       check();
     });
-    form.append(el20("button", { type: "submit", class: "bk-btn", text: "בדיקת התשובות" }), button9("איפוס", () => {
+    form.append(el20("button", { type: "submit", class: "bk-btn", text: "בדיקת התשובות" }), button10("איפוס", () => {
       picks.forEach((p) => p.reset());
       rows2.forEach((n) => n.removeAttribute("aria-invalid"));
       messages.forEach(clear);
@@ -11474,7 +11674,7 @@
       if (text) n.textContent = text;
       return n;
     };
-    const button10 = (text, action, cls = "bk-btn") => {
+    const button11 = (text, action, cls = "bk-btn") => {
       const b = el23("button", cls, text);
       b.type = "button";
       b.addEventListener("click", action);
@@ -11545,7 +11745,7 @@
       });
     }
     function pack(id, action, small = false) {
-      const snack = SNACKS.find((s) => s.id === id), b = button10("", action, `snack-pack snack-${snack.kind}${small ? " snack-small" : ""}`);
+      const snack = SNACKS.find((s) => s.id === id), b = button11("", action, `snack-pack snack-${snack.kind}${small ? " snack-small" : ""}`);
       b.dataset.snack = String(id);
       b.append(el23("span", "snack-name", names[snack.kind]), el23("span", "snack-number", `שקית ${id}`));
       if (!small) b.append(el23("span", "snack-location"));
@@ -11642,7 +11842,7 @@
           contents.append(b);
         }
         if (!group.length) contents.append(el23("p", "snack-empty", "גררו לכאן שקיות"));
-        const move = button10("", () => {
+        const move = button11("", () => {
           var _a, _b;
           place(selected, i);
           (_b = (_a = baskets.querySelector(`[data-index="${i}"] [data-snack="${selected}"]`)) == null ? void 0 : _a.focus) == null ? void 0 : _b.call(_a);
@@ -11694,7 +11894,7 @@
       updateSelection();
     }));
     const controls = el23("div", "bk-bar");
-    controls.append(button10("בדיקה", check, "bk-btn bk-main"), button10("איפוס", reset), button10("הצגת פתרון", () => {
+    controls.append(button11("בדיקה", check, "bk-btn bk-main"), button11("איפוס", reset), button11("הצגת פתרון", () => {
       groups = snackSolution(groups);
       clearResult();
       drawBaskets();
@@ -11738,17 +11938,17 @@
     table.querySelectorAll("tbody tr").forEach((row) => {
       row.querySelectorAll("td").forEach((cell, s) => {
         const label2 = cell.textContent.trim(), rank = label2.slice(0, -1), suit = label2.slice(-1);
-        const button10 = document.createElement("button"), symbol = document.createElement("span");
-        const card = { button: button10, cell, label: label2, name: (rankNames[rank] || rank) + " " + suits[s], part: byRank ? rank : suit };
-        button10.type = "button";
-        button10.dir = "ltr";
-        button10.dataset.suit = suit;
-        button10.dataset.rank = rank;
-        button10.setAttribute("aria-label", card.name);
+        const button11 = document.createElement("button"), symbol = document.createElement("span");
+        const card = { button: button11, cell, label: label2, name: (rankNames[rank] || rank) + " " + suits[s], part: byRank ? rank : suit };
+        button11.type = "button";
+        button11.dir = "ltr";
+        button11.dataset.suit = suit;
+        button11.dataset.rank = rank;
+        button11.setAttribute("aria-label", card.name);
         symbol.textContent = suit;
-        button10.append(rank, symbol);
-        button10.addEventListener("click", () => select2(card));
-        cell.replaceChildren(button10);
+        button11.append(rank, symbol);
+        button11.addEventListener("click", () => select2(card));
+        cell.replaceChildren(button11);
         cards.push(card);
       });
     });
@@ -11781,19 +11981,19 @@
       options.setAttribute("aria-label", jokers ? "האם זו חלוקה עם שני ג׳וקרים?" : "האם זו חלוקה ללא ג׳וקרים?");
       feedback.setAttribute("role", "status");
       for (const yes of [true, false]) {
-        const button10 = document.createElement("button");
-        button10.type = "button";
-        button10.className = "bk-btn";
-        button10.textContent = yes ? "כן" : "לא";
-        button10.addEventListener("click", () => {
+        const button11 = document.createElement("button");
+        button11.type = "button";
+        button11.className = "bk-btn";
+        button11.textContent = yes ? "כן" : "לא";
+        button11.addEventListener("click", () => {
           const covered = aces.checked ? 52 : 48;
           const correct = yes === (covered === 52 + jokers);
-          for (const option of options.children) option.setAttribute("aria-pressed", String(option === button10));
+          for (const option of options.children) option.setAttribute("aria-pressed", String(option === button11));
           feedback.className = "bk-msg " + (correct ? "bk-good" : "bk-bad");
           const why = aces.checked ? jokers ? "שני הג׳וקרים אינם שייכים לאף אחת מהמחלקות." : "כל קלף שייך למחלקה אחת בדיוק, וכל מחלקה מכילה ארבעה קלפים." : jokers ? "ארבעת האסים ושני הג׳וקרים חסרים באיחוד." : "ארבעת האסים חסרים באיחוד.";
           feedback.textContent = (correct ? "נכון! " : "נסו שוב. ") + "האיחוד מכיל " + covered + " מתוך " + (52 + jokers) + " קלפים. " + why;
         });
-        options.append(button10);
+        options.append(button11);
       }
       row.append(options, feedback);
       return { options, feedback };
@@ -11801,7 +12001,7 @@
     function update() {
       list.textContent = "{" + (aces.checked ? "[A], " : "") + "[2], [3], …, [10], [J], [Q], [K]}";
       for (const { options, feedback } of cases) {
-        for (const button10 of options.children) button10.setAttribute("aria-pressed", "false");
+        for (const button11 of options.children) button11.setAttribute("aria-pressed", "false");
         feedback.textContent = "";
         feedback.className = "";
       }
@@ -12791,10 +12991,10 @@
       }
       const check = () => {
         if (checkWritten && checkWritten() !== "correct") return;
-        const choice2 = select2.value === "" ? null : question.options[Number(select2.value)];
-        const correct2 = !!(choice2 == null ? void 0 : choice2.correct);
-        feedback.className = `bk-msg ${!choice2 ? "bk-info" : correct2 ? "bk-good" : "bk-bad"}`;
-        feedback.textContent = choice2 ? `${correct2 ? "נכון. " : "כדאי לבדוק שוב. "}${choice2.feedback}` : "בחרו תשובה לסעיף הזה.";
+        const choice3 = select2.value === "" ? null : question.options[Number(select2.value)];
+        const correct2 = !!(choice3 == null ? void 0 : choice3.correct);
+        feedback.className = `bk-msg ${!choice3 ? "bk-info" : correct2 ? "bk-good" : "bk-bad"}`;
+        feedback.textContent = choice3 ? `${correct2 ? "נכון. " : "כדאי לבדוק שוב. "}${choice3.feedback}` : "בחרו תשובה לסעיף הזה.";
         select2.setAttribute("aria-invalid", String(!correct2));
       };
       const checkButton = el21("button", { type: "submit", class: "bk-btn bk-main", text: "בדיקה" });
@@ -13229,6 +13429,7 @@
     document.querySelectorAll(".card-partition").forEach(initCardPartition);
     document.querySelectorAll(".card-rank-check").forEach(initCardRankCheck);
     document.querySelectorAll(".relation-builder,.relation-explorer,.hasse-builder").forEach(initRelationBuilder);
+    initRelationsBank();
     document.querySelectorAll(".registration-input").forEach(initRegistrationInput);
     document.querySelectorAll(".registration-fact").forEach(initRegistrationFact);
     document.querySelectorAll("[data-staged-exercise]").forEach(initStagedExercise);

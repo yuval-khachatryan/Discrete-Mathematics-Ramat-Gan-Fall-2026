@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="order-figure" data-figure="branch" viewBox="0 0 354 226" width="354" height="226" role="img" aria-label="דיאגרמת הסה. הקטעים מן האיבר התחתון לעליון הם 1 אל 4, 2 אל 5, 2 אל 6, 4 אל 9, 5 אל 9." dir="ltr">
+<line x1="33" y1="199" x2="33" y2="113" stroke="#2d5874" stroke-width="2.5"/>
+<line x1="177" y1="199" x2="177" y2="113" stroke="#2d5874" stroke-width="2.5"/>
+<line x1="177" y1="199" x2="321" y2="113" stroke="#2d5874" stroke-width="2.5"/>
+<line x1="33" y1="113" x2="105" y2="27" stroke="#2d5874" stroke-width="2.5"/>
+<line x1="177" y1="113" x2="105" y2="27" stroke="#2d5874" stroke-width="2.5"/>
+<circle cx="33" cy="199" r="20" fill="#f0f8fa" stroke="#176079" stroke-width="2"/>
+<text x="33" y="206" font-size="22" fill="#15354f" text-anchor="middle">1</text>
+<circle cx="177" cy="199" r="20" fill="#f0f8fa" stroke="#176079" stroke-width="2"/>
+<text x="177" y="206" font-size="22" fill="#15354f" text-anchor="middle">2</text>
+<circle cx="33" cy="113" r="20" fill="#f0f8fa" stroke="#176079" stroke-width="2"/>
+<text x="33" y="120" font-size="22" fill="#15354f" text-anchor="middle">4</text>
+<circle cx="177" cy="113" r="20" fill="#f0f8fa" stroke="#176079" stroke-width="2"/>
+<text x="177" y="120" font-size="22" fill="#15354f" text-anchor="middle">5</text>
+<circle cx="321" cy="113" r="20" fill="#f0f8fa" stroke="#176079" stroke-width="2"/>
+<text x="321" y="120" font-size="22" fill="#15354f" text-anchor="middle">6</text>
+<circle cx="105" cy="27" r="20" fill="#f0f8fa" stroke="#176079" stroke-width="2"/>
+<text x="105" y="34" font-size="22" fill="#15354f" text-anchor="middle">9</text>
+</svg>

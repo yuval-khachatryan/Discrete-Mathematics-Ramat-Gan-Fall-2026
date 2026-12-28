@@ -67,6 +67,7 @@ import { initSetProof } from './set-proof-editor.js';
 import { initSetLab } from './set-labs.js';
 import {initRelationDrawing} from './relation-drawing.js';
 import {initRelationAnswer,initRelationProof,initRelationBuilder,initEquivalenceCollection} from './relation-workshop.js';
+import {initRelationsBank} from './relations-bank.js';
 import {initStagedExercise,initRegistrationInput,initRegistrationFact} from './relation-practice.js';
 import {initSnackPartition} from './snack-partition.js';
 import {initCardPartition,initCardRankCheck} from './card-partition.js';
@@ -380,6 +381,7 @@ function init() {
   document.querySelectorAll('.card-partition').forEach(initCardPartition);
   document.querySelectorAll('.card-rank-check').forEach(initCardRankCheck);
   document.querySelectorAll('.relation-builder,.relation-explorer,.hasse-builder').forEach(initRelationBuilder);
+  initRelationsBank();
   document.querySelectorAll('.registration-input').forEach(initRegistrationInput);
   document.querySelectorAll('.registration-fact').forEach(initRegistrationFact);
   document.querySelectorAll('[data-staged-exercise]').forEach(initStagedExercise);
