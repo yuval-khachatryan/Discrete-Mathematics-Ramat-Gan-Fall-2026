@@ -2149,25 +2149,82 @@ S_{n+1}&amp;=S_n+2^{n+1}\\
 <img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
 <p>בסדרה <span class="math inline">\(4,7,4,7,\ldots\)</span> שמתחילה באינדקס <span class="math inline">\(0\)</span> נקבל <span class="math inline">\(,a_0=4\)</span> <span class="math inline">\(a_1=7\)</span> ו־<span class="math inline">\(.a_2=4\)</span> הזוגות <span class="math inline">\((0,4)\)</span> ו־<span class="math inline">\((2,4)\)</span> מתארים שני מקומות שונים בסדרה. הערך יכול לחזור, כי אין דרישה שהפונקציה תהיה חח״ע.</p>
 </div>
-<p>נניח שבקופה יש בתחילה <span class="math inline">\(2\)</span> שקלים ובכל יום מוסיפים לה <span class="math inline">\(3\)</span> שקלים. אפשר למסור את הסכום אחרי <span class="math inline">\(n\)</span> ימים ישירות, <span class="math inline">\(.a_n=2+3n\)</span> אפשר גם לומר כמה יש בה בהתחלה ואיך מעדכנים את הסכום בסוף כל יום.</p>
+<p>נניח שבקופה יש בתחילה <span class="math inline">\(2\)</span> שקלים ובכל יום מוסיפים לה <span class="math inline">\(3\)</span> שקלים. כדי לדעת כמה כסף יהיה בקופה מחר, מספיק לדעת כמה יש בה היום.</p>
+<p>מה קורה כשבכל צעד מחברים את שני האיברים האחרונים? אחרי <span class="math inline">\(0,1\)</span> נכתוב <span class="math inline">\(1\)</span> ואחרי <span class="math inline">\(0,1,1\)</span> נכתוב <span class="math inline">\(.2\)</span> בשני המקרים האיבר האחרון הוא <span class="math inline">\(,1\)</span> וכדי לבצע את החיבור דרוש גם האיבר שלפניו.</p>
+<p>בכל צעד מוסיפים <strong>איבר אחד</strong> לסדרה. כדי לקבוע את ערכו מותר להיעזר <strong>בכל האיברים שכבר נכתבו</strong>.</p>
 <div id="def-recursive-sequence" class="thmbox thmbox-definition" title="הגדרה רקורסיבית של סדרה">
 <p><strong>הגדרה 4.5.2 — הגדרה רקורסיבית של סדרה.</strong></p>
-<p><span class="term"><strong>הגדרה רקורסיבית</strong></span> של סדרה קובעת במפורש ערכים באינדקסים הראשונים, הנקראים <span class="term"><strong>תנאי התחלה</strong></span>, ונותנת <span class="term"><strong>כלל מעבר</strong></span> הקובע כל איבר נוסף בעזרת האינדקס וערכים באינדקסים קטנים יותר.</p>
-<p>כאשר מתחילים ב־<span class="math inline">\(0\)</span> ונעזרים רק באיבר הקודם, צורת ההגדרה היא</p>
-<p><span class="math display">\[a_0=c,\qquad a_{n+1}=T(n,a_n)\quad(n\ge0).\]</span></p>
-<p>כאן <span class="math inline">\(c\in B\)</span> ו־<span class="math inline">\(.T\colon\mathbb N\times B\to B\)</span> הסימון <span class="math inline">\(T(n,x)\)</span> מציין את ערך הפונקציה <span class="math inline">\(T\)</span> בזוג הסדור <span class="math inline">\(.(n,x)\)</span></p>
+<p><span class="term"><strong>הגדרה רקורסיבית</strong></span> של סדרה <span class="math inline">\(a\colon\mathbb N\to B\)</span> קובעת את האיברים הראשונים במפורש ואת כל שאר האיברים באמצעות כלל שיכול להיעזר בכל האיברים הקודמים.</p>
+<p><span class="term"><strong>תנאי התחלה</strong></span>. בוחרים מספר טבעי <span class="math inline">\(r\ge1\)</span> וערכים <span class="math inline">\(.c_0,\ldots,c_{r-1}\in B\)</span> דורשים <span class="math inline">\(a_i=c_i\)</span> לכל <span class="math inline">\(.0\le i&lt;r\)</span></p>
+<p><span class="term"><strong>כלל מעבר</strong></span>. נסמן ב־<span class="math inline">\(B^n\)</span> את קבוצת כל הרשימות באורך <span class="math inline">\(n\)</span> של איברים מ־<span class="math inline">\(.B\)</span> לכל <span class="math inline">\(n\ge r\)</span> נותנים פונקציה <span class="math inline">\(T_n\colon B^n\to B\)</span> המתאימה לכל רשימה כזאת ערך יחיד ב־<span class="math inline">\(.B\)</span> דורשים</p>
+<p><span class="math display">\[a_n=T_n(a_0,\ldots,a_{n-1})\qquad(n\ge r).\]</span></p>
 </div>
-<div class="thmbox thmbox-explanation has-helper-art">
-<p><strong>הסבר.</strong></p>
+<div class="thmbox thmbox-explanation has-helper-art" title="כשדי באיבר האחרון">
+<p><strong>הסבר — כשדי באיבר האחרון.</strong></p>
 <img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
-<p>בקופה שמתחילה ב־<span class="math inline">\(2\)</span> שקלים ומקבלת <span class="math inline">\(3\)</span> שקלים בכל יום, בוחרים <span class="math inline">\(,B=\mathbb N\)</span> <span class="math inline">\(c=2\)</span> ו־<span class="math inline">\(.T(n,x)=x+3\)</span> כלומר <span class="math inline">\(a_0=2\)</span> ו־<span class="math inline">\(a_{n+1}=a_n+3\)</span> לכל <span class="math inline">\(.n\ge0\)</span> כאן מספיק לדעת את הסכום הנוכחי, ואפשר להתעלם ממספר היום.</p>
-<p>כדי לקבל את <span class="math inline">\(a_1\)</span> מציבים <strong><span class="math inline">\(n=0\)</span></strong> בכלל המעבר. נקבל <span class="math inline">\(,a_1=2+3=5\)</span> אחר כך <span class="math inline">\(a_2=5+3=8\)</span> וכן הלאה.</p>
+<p>האינדקס <span class="math inline">\(n\)</span> ב־<span class="math inline">\(T_n\)</span> מציין איזה איבר מחשבים. כיוון שמתחילים ב־<span class="math inline">\(,0\)</span> יש לפניו בדיוק <span class="math inline">\(n\)</span> איברים, מ־<span class="math inline">\(a_0\)</span> עד <span class="math inline">\(.a_{n-1}\)</span></p>
+<p>בקופה שמתחילה ב־<span class="math inline">\(2\)</span> שקלים ומקבלת <span class="math inline">\(3\)</span> שקלים בכל יום, נסמן ב־<span class="math inline">\(a_n\)</span> את הסכום אחרי <span class="math inline">\(n\)</span> ימים. כאן <span class="math inline">\(r=1\)</span> ותנאי ההתחלה הוא <span class="math inline">\(.a_0=2\)</span> לכל <span class="math inline">\(n\ge1\)</span> הכלל בוחר מתוך הרשימה את האיבר האחרון ומוסיף לו <span class="math inline">\(.3\)</span></p>
+<p><span class="math display">\[T_n(x_0,\ldots,x_{n-1})=x_{n-1}+3.\]</span></p>
+<p>לכן <span class="math inline">\(a_1=T_1(2)=5\)</span> ואחר כך <span class="math inline">\(.a_2=T_2(2,5)=8\)</span> אפשר לכתוב את אותו כלל בשתי דרכים. כדי לעבור מהשורה הראשונה לשנייה מחליפים את <span class="math inline">\(n\)</span> ב־<span class="math inline">\(.n+1\)</span></p>
+<p><span class="math display">\[\begin{aligned}
+a_n&amp;=a_{n-1}+3 &amp;&amp;(n\ge1),\\
+a_{n+1}&amp;=a_n+3 &amp;&amp;(n\ge0).
+\end{aligned}\]</span></p>
+<p>באופן כללי, כשיש תנאי התחלה אחד ודי באינדקס ובאיבר האחרון, אפשר לכתוב <span class="math inline">\(a_{n+1}=S(n,a_n)\)</span> בעזרת פונקציה <span class="math inline">\(.S\colon\mathbb N\times B\to B\)</span> בדוגמת הקופה <span class="math inline">\(.S(n,x)=x+3\)</span></p>
+</div>
+<div id="def-fibonacci" class="thmbox thmbox-definition" title="סדרת פיבונאצ׳י">
+<p><strong>הגדרה 4.5.3 — סדרת פיבונאצ׳י.</strong></p>
+<p><span class="term"><strong>סדרת פיבונאצ׳י</strong></span> היא סדרת המספרים הטבעיים המוגדרת על ידי</p>
+<p><span class="math display">\[\begin{gathered}
+F_0=0,\qquad F_1=1,\\
+F_n=F_{n-1}+F_{n-2}\quad(n\ge2).
+\end{gathered}\]</span></p>
+</div>
+<div class="thmbox thmbox-explanation has-helper-art" title="שני תנאי התחלה ושני מחוברים">
+<p><strong>הסבר — שני תנאי התחלה ושני מחוברים.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
+<p><strong>תנאי ההתחלה.</strong> בסדרת פיבונאצ׳י <span class="math inline">\(r=2\)</span> ומתחילים ברשימה <span class="math inline">\((c_0,c_1)=(0,1)\)</span> של מספרים טבעיים. החיבור הראשון קובע את <span class="math inline">\(.F_2\)</span> אילו ידענו רק ש־<span class="math inline">\(,F_0=0\)</span> היה חסר לנו המחובר <span class="math inline">\(.F_1\)</span></p>
+<p><strong>כלל המעבר.</strong> לכל <span class="math inline">\(n\ge2\)</span> הפונקציה <span class="math inline">\(T_n\colon\mathbb N^n\to\mathbb N\)</span> מחברת את שני האיברים האחרונים ברשימה.</p>
+<p><span class="math display">\[T_n(x_0,\ldots,x_{n-1})=x_{n-1}+x_{n-2}.\]</span></p>
+<p>נפעיל את הכלל ובכל פעם נצרף את התוצאה לסוף הרשימה.</p>
+<p><span class="math display">\[\begin{aligned}
+F_2&amp;=T_2(0,1)=1+0=1,\\
+F_3&amp;=T_3(0,1,1)=1+1=2,\\
+F_4&amp;=T_4(0,1,1,2)=2+1=3.
+\end{aligned}\]</span></p>
+<p>בחישוב <span class="math inline">\(F_4\)</span> עומדים לרשותנו כל ארבעת האיברים <span class="math inline">\(F_0,F_1,F_2,F_3\)</span> ובפועל משתמשים רק ב־<span class="math inline">\(F_3\)</span> וב־<span class="math inline">\(.F_2\)</span></p>
+</div>
+<div id="check-recursive-sum" class="thmbox thmbox-self-check has-helper-art" title="כשמחברים את כל האיברים הקודמים">
+<p><strong>בדיקה עצמית — כשמחברים את כל האיברים הקודמים.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>בסדרה של מספרים טבעיים נתון <span class="math inline">\(a_0=1\)</span> ו־<span class="math inline">\(.a_1=2\)</span> לכל <span class="math inline">\(n\ge2\)</span> כלל המעבר הוא</p>
+<p><span class="math display">\[T_n(x_0,\ldots,x_{n-1})=x_0+\cdots+x_{n-1}.\]</span></p>
+<p>ארבעת האיברים הראשונים הם <span class="math inline">\(.1,2,3,6\)</span> מהו <span class="math inline">\(a_4\)</span>?</p>
+<div class="bank-choices" data-correct="3">
+<ul>
+<li><span class="math inline">\(6\)</span></li>
+<li><span class="math inline">\(9\)</span></li>
+<li><span class="math inline">\(12\)</span></li>
+</ul>
+</div>
+<details class="thmcollapse thmfoldable"><summary>פתרון והסבר</summary>
+<div class="foldable" title="פתרון והסבר">
+<p>נציב את הרשימה כולה בכלל המעבר.</p>
+<p><span class="math display">\[\begin{aligned}
+a_4&amp;=T_4(1,2,3,6)\\
+   &amp;=1+2+3+6=12.
+\end{aligned}\]</span></p>
+<p>חיבור שני האיברים האחרונים בלבד היה נותן <span class="math inline">\(.3+6=9\)</span> כאן יש שני תנאי התחלה, אבל מספר המחוברים גדל בכל צעד.</p>
+</div>
+</details>
 </div>
 <div id="ex-recursive-factorial" class="thmbox thmbox-example" title="חישוב עצרת לפי הגדרה רקורסיבית">
-<p><strong>דוגמה 4.5.3 — חישוב עצרת לפי הגדרה רקורסיבית.</strong></p>
+<p><strong>דוגמה 4.5.4 — חישוב עצרת לפי הגדרה רקורסיבית.</strong></p>
 <p>לכל <span class="math inline">\(n\in\mathbb N\)</span> מגדירים את <span class="term"><strong>העצרת</strong></span> של <span class="math inline">\(,n\)</span> המסומנת <span class="math inline">\(,n!\)</span> על ידי</p>
 <p><span class="math display">\[0!=1,\qquad (n+1)!=(n+1)\cdot n!.\]</span></p>
-<p>כאן כלל המעבר משתמש גם באינדקס, <span class="math inline">\(.T(n,x)=(n+1)x\)</span> מהו <span class="math inline">\(5!\)</span>?</p>
+<p>כאן כלל המעבר משתמש גם באינדקס. כדי לחשב את <span class="math inline">\(n!\)</span> עבור <span class="math inline">\(n\ge1\)</span> מכפילים את <span class="math inline">\((n-1)!\)</span> ב־<span class="math inline">\(,n\)</span> כלומר</p>
+<p><span class="math display">\[T_n(x_0,\ldots,x_{n-1})=n\cdot x_{n-1}.\]</span></p>
+<p>מהו <span class="math inline">\(5!\)</span>?</p>
 <div class="relation-answer" data-answer-kind="number" data-answer="120" data-prompt="העצרת של 5">
 <p>חשבו החל מתנאי ההתחלה.</p>
 </div>
@@ -2188,36 +2245,46 @@ S_{n+1}&amp;=S_n+2^{n+1}\\
 <h3 data-number="4.5.1" class="anchored" data-anchor-id="sec-recursion-theorem"><span class="header-section-number">4.5.1</span> מדוע הרקורסיה מגדירה פונקציה יחידה?</h3>
 <p>אם נניח ששתי סדרות מקיימות את אותן הוראות ונוכיח שהן שוות, נדע שיש <strong>לכל היותר</strong> סדרה אחת. עדיין נצטרך להראות שיש <strong>לפחות</strong> אחת. נבנה אותה מתוך רשימות סופיות.</p>
 <div id="thm-recursion" class="thmbox thmbox-theorem" title="משפט הרקורסיה על המספרים הטבעיים">
-<p><strong>משפט 4.5.4 — משפט הרקורסיה על המספרים הטבעיים.</strong></p>
-<p>תהי <span class="math inline">\(B\)</span> קבוצה, יהי <span class="math inline">\(c\in B\)</span> ותהי <span class="math inline">\(.T\colon\mathbb N\times B\to B\)</span> קיימת פונקציה יחידה <span class="math inline">\(f\colon\mathbb N\to B\)</span> המקיימת את שני התנאים הבאים.</p>
-<p><span class="math display">\[\begin{aligned}
-f(0)&amp;=c,\\
-f(n+1)&amp;=T(n,f(n))\quad(n\in\mathbb N).
-\end{aligned}\]</span></p>
+<p><strong>משפט 4.5.5 — משפט הרקורסיה על המספרים הטבעיים.</strong></p>
+<p>תהי <span class="math inline">\(B\)</span> קבוצה, יהי <span class="math inline">\(r\ge1\)</span> מספר טבעי ויהיו <span class="math inline">\(.c_0,\ldots,c_{r-1}\in B\)</span> לכל <span class="math inline">\(n\ge r\)</span> תהי <span class="math inline">\(T_n\colon B^n\to B\)</span> פונקציה המוגדרת על כל הרשימות באורך <span class="math inline">\(n\)</span> של איברי <span class="math inline">\(.B\)</span></p>
+<p>אז קיימת <strong>פונקציה יחידה</strong> <span class="math inline">\(f\colon\mathbb N\to B\)</span> כך שלכל <span class="math inline">\(0\le i&lt;r\)</span> מתקיים <span class="math inline">\(f(i)=c_i\)</span> ולכל <span class="math inline">\(n\ge r\)</span> מתקיים</p>
+<p><span class="math display">\[f(n)=T_n(f(0),\ldots,f(n-1)).\]</span></p>
 </div>
 <div class="thmbox thmbox-explanation has-helper-art" title="מה נוכיח באינדוקציה?">
 <p><strong>הסבר — מה נוכיח באינדוקציה?</strong></p>
 <img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
-<p>נניח למשל ש־<span class="math inline">\(c=2\)</span> וש־<span class="math inline">\(.T(n,x)=x+3\)</span> רשימה עד אינדקס <span class="math inline">\(0\)</span> מכילה רק את <span class="math inline">\(.2\)</span> עד אינדקס <span class="math inline">\(1\)</span> הרשימה היא <span class="math inline">\((2,5)\)</span> ועד אינדקס <span class="math inline">\(2\)</span> היא <span class="math inline">\(.(2,5,8)\)</span></p>
-<p>בכל פעם מתווסף איבר אחד בלי לשנות את מה שכבר נכתב. נוכיח <strong>לכל <span class="math inline">\(n\)</span></strong> שיש בדיוק רשימה אחת עד אינדקס <span class="math inline">\(.n\)</span> כך נוכל להגדיר את <span class="math inline">\(f(n)\)</span> בתור האיבר האחרון ברשימה הזאת.</p>
+<p>ב<a href="#def-fibonacci">סדרת פיבונאצ׳י</a> תנאי ההתחלה קובעים רשימה אחת באורך <span class="math inline">\(.2\)</span> כלל המעבר קובע איך להאריך אותה בכל צעד באיבר אחד.</p>
+<p><span class="math display">\[(0,1)\ \longrightarrow\ (0,1,1)\ \longrightarrow\ (0,1,1,2).\]</span></p>
+<p>נוכיח באינדוקציה רגילה שלכל אורך <span class="math inline">\(n\ge r\)</span> יש בדיוק רשימה אחת המקיימת את הדרישות. בצעד מ־<span class="math inline">\(n\)</span> ל־<span class="math inline">\(n+1\)</span> כבר יש בידינו <strong>רשימה שלמה באורך <span class="math inline">\(n\)</span></strong>. לכן אפשר לחשב את האיבר הבא גם כשהחישוב נעזר בכמה איברים קודמים.</p>
 </div>
 <div id="proof-recursion" class="thmbox thmbox-proof">
 <p><strong>הוכחה.</strong></p>
-<p><strong>רשימות סופיות.</strong> רשימה <span class="math inline">\(x_0,\ldots,x_n\)</span> של איברי <span class="math inline">\(B\)</span> היא פונקציה על התחום <span class="math inline">\(\{0,\ldots,n\}\)</span> שערכה באינדקס <span class="math inline">\(i\)</span> הוא <span class="math inline">\(.x_i\)</span> נסמן ב־<span class="math inline">\(P(n)\)</span> את הטענה שקיימת רשימה יחידה כזאת המקיימת</p>
+<p><strong>רשימות סופיות.</strong> רשימה <span class="math inline">\((x_0,\ldots,x_{n-1})\)</span> באורך <span class="math inline">\(n\)</span> של איברי <span class="math inline">\(B\)</span> היא פונקציה על התחום <span class="math inline">\(\{0,\ldots,n-1\}\)</span> שערכה באינדקס <span class="math inline">\(i\)</span> הוא <span class="math inline">\(.x_i\)</span> עבור <span class="math inline">\(n\ge r\)</span> נקרא לרשימה כזאת <em>מתאימה</em> אם היא מקיימת</p>
 <p><span class="math display">\[\begin{aligned}
-x_0&amp;=c,\\
-x_{i+1}&amp;=T(i,x_i)\quad(0\le i&lt;n).
+x_i&amp;=c_i \quad(0\le i&lt;r),\\
+x_i&amp;=T_i(x_0,\ldots,x_{i-1}) \quad(r\le i&lt;n).
 \end{aligned}\]</span></p>
-<p><strong>בסיס.</strong> עבור <span class="math inline">\(n=0\)</span> הרשימה מכילה איבר אחד, שחייב להיות <span class="math inline">\(.c\)</span> הרשימה הזאת קיימת כי <span class="math inline">\(,c\in B\)</span> ואין עוד תנאים לבדוק.</p>
-<p><strong>צעד.</strong> יהי <span class="math inline">\(n\in\mathbb N\)</span> ונניח <span class="math inline">\(.P(n)\)</span> נרחיב את הפונקציה המתארת את הרשימה היחידה <span class="math inline">\(x_0,\ldots,x_n\)</span> על ידי הוספת הזוג</p>
-<p><span class="math display">\[(n+1,T(n,x_n)).\]</span></p>
-<p>מאחר ש־<span class="math inline">\(T\)</span> פונקציה מ־<span class="math inline">\(\mathbb N\times B\)</span> ל־<span class="math inline">\(,B\)</span> הערך <span class="math inline">\(T(n,x_n)\)</span> קיים ושייך ל־<span class="math inline">\(.B\)</span> האינדקס <span class="math inline">\(n+1\)</span> חדש, כך שהוספנו לו ערך יחיד ושמרנו על כל הערכים הקודמים. קיבלנו רשימה מתאימה עד אינדקס <span class="math inline">\(.n+1\)</span></p>
-<p>כעת ניקח רשימה כלשהי המתאימה עד אינדקס <span class="math inline">\(.n+1\)</span> אם נסיר את האיבר האחרון שלה, נקבל רשימה המתאימה עד אינדקס <span class="math inline">\(.n\)</span> לפי הנחת האינדוקציה זו בדיוק הרשימה <span class="math inline">\(.x_0,\ldots,x_n\)</span> האיבר שהסרנו חייב אפוא להיות <span class="math inline">\(.T(n,x_n)\)</span> הוכחנו גם יחידות, ולכן מתקיים <span class="math inline">\(.P(n+1)\)</span></p>
-<p>לפי עקרון האינדוקציה <span class="math inline">\(P(n)\)</span> נכונה לכל <span class="math inline">\(n\)</span> טבעי.</p>
-<p><strong>קיום הפונקציה.</strong> נגדיר יחס <span class="math inline">\(f\subseteq\mathbb N\times B\)</span> כך ש־<span class="math inline">\((n,b)\in f\)</span> אם ורק אם קיימת רשימה מתאימה עד אינדקס <span class="math inline">\(n\)</span> שהאיבר האחרון שלה הוא <span class="math inline">\(.b\)</span> הוכחנו שלכל <span class="math inline">\(n\)</span> יש בדיוק <span class="math inline">\(b\)</span> אחד כזה. לפי <a href="#def-function">הגדרה 4.1.1</a> זוהי פונקציה.</p>
-<p>ברשימה עד אינדקס <span class="math inline">\(0\)</span> האיבר האחרון הוא <span class="math inline">\(,c\)</span> ולכן <span class="math inline">\(.f(0)=c\)</span> הרשימה עד אינדקס <span class="math inline">\(n+1\)</span> מתחילה ברשימה היחידה עד <span class="math inline">\(,n\)</span> שהאיבר האחרון בה הוא <span class="math inline">\(.f(n)\)</span> מכאן</p>
-<p><span class="math display">\[f(n+1)=T(n,f(n)).\]</span></p>
-<p><strong>יחידות הפונקציה.</strong> תהי <span class="math inline">\(g\colon\mathbb N\to B\)</span> פונקציה המקיימת גם היא את שתי המשוואות. לכל <span class="math inline">\(n\)</span> טבעי הרשימה <span class="math inline">\(g(0),\ldots,g(n)\)</span> מתאימה עד אינדקס <span class="math inline">\(.n\)</span> מיחידות הרשימה נקבל <span class="math inline">\(.g(n)=f(n)\)</span> לפי <a href="#thm-function-equality">משפט 4.1.7</a> מתקיים <span class="math inline">\(.g=f\)</span></p>
+<p>נסמן ב־<span class="math inline">\(P(n)\)</span> את הטענה שקיימת רשימה מתאימה יחידה באורך <span class="math inline">\(.n\)</span></p>
+<p><strong>בסיס.</strong> עבור <span class="math inline">\(n=r\)</span> תנאי ההתחלה קובעים את הרשימה כולה, <span class="math inline">\(.(c_0,\ldots,c_{r-1})\)</span> כל איבריה שייכים ל־<span class="math inline">\(B\)</span> ואין בה עדיין אינדקס שבו חל כלל המעבר. לכן זו רשימה מתאימה והיא יחידה.</p>
+<p><strong>צעד.</strong> יהי <span class="math inline">\(n\ge r\)</span> ונניח <span class="math inline">\(.P(n)\)</span> נסמן את הרשימה המתאימה היחידה באורך <span class="math inline">\(n\)</span> ב־<span class="math inline">\(.(x_0,\ldots,x_{n-1})\)</span> נצרף לסופה את האיבר</p>
+<p><span class="math display">\[x_n=T_n(x_0,\ldots,x_{n-1}).\]</span></p>
+<p>כיוון ש־<span class="math inline">\(T_n\)</span> פונקציה מ־<span class="math inline">\(B^n\)</span> ל־<span class="math inline">\(,B\)</span> הערך הזה קיים ושייך ל־<span class="math inline">\(.B\)</span> הדרישות באינדקסים הקטנים מ־<span class="math inline">\(n\)</span> עדיין מתקיימות כי הן תלויות רק באיברים שכבר היו ברשימה. גם הדרישה באינדקס <span class="math inline">\(n\)</span> מתקיימת לפי בחירת <span class="math inline">\(.x_n\)</span> קיבלנו רשימה מתאימה באורך <span class="math inline">\(.n+1\)</span></p>
+<p>כעת ניקח רשימה מתאימה כלשהי באורך <span class="math inline">\(.n+1\)</span> אם נסיר את האיבר האחרון, נקבל רשימה מתאימה באורך <span class="math inline">\(.n\)</span> לפי הנחת האינדוקציה זו בדיוק הרשימה <span class="math inline">\(.(x_0,\ldots,x_{n-1})\)</span> לכן האיבר שהסרנו חייב להיות הערך היחיד ש־<span class="math inline">\(T_n\)</span> מתאימה לרשימה זו, כלומר <span class="math inline">\(.x_n\)</span> הוכחנו גם יחידות.</p>
+<p>לפי עקרון האינדוקציה <span class="math inline">\(P(n)\)</span> נכונה לכל <span class="math inline">\(.n\ge r\)</span></p>
+<p><strong>קיום הפונקציה.</strong> לכל <span class="math inline">\(i\in\mathbb N\)</span> נבחר רשימה מתאימה שאורכה גדול מ־<span class="math inline">\(i\)</span> ונגדיר את <span class="math inline">\(f(i)\)</span> להיות האיבר באינדקס <span class="math inline">\(i\)</span> ברשימה. תמיד יש רשימה כזאת, למשל באורך <span class="math inline">\(.r+i\)</span></p>
+<p>מדוע הערך אינו תלוי באורך שבחרנו? אם נבחר שתי רשימות מתאימות באורכים שונים, נקצר את הארוכה מביניהן לאורך של הקצרה על ידי הסרת איברים מסופה. הרשימה שנותרה עדיין מתאימה, ולכן לפי היחידות היא שווה לרשימה הקצרה. מכאן ששתי הרשימות מסכימות בכל האינדקסים המשותפים להן.</p>
+<p>קיבלנו פונקציה <span class="math inline">\(.f\colon\mathbb N\to B\)</span> מן הרשימה באורך <span class="math inline">\(r\)</span> נקבל <span class="math inline">\(f(i)=c_i\)</span> לכל <span class="math inline">\(.0\le i&lt;r\)</span> לכל <span class="math inline">\(n\ge r\)</span> הרשימה המתאימה באורך <span class="math inline">\(n+1\)</span> היא <span class="math inline">\((f(0),\ldots,f(n))\)</span> ולכן הדרישה על האיבר האחרון נותנת</p>
+<p><span class="math display">\[f(n)=T_n(f(0),\ldots,f(n-1)).\]</span></p>
+<p><strong>יחידות הפונקציה.</strong> תהי <span class="math inline">\(g\colon\mathbb N\to B\)</span> פונקציה המקיימת גם היא את תנאי ההתחלה ואת כלל המעבר. לכל <span class="math inline">\(n\ge r\)</span> הרשימות <span class="math inline">\((g(0),\ldots,g(n-1))\)</span> ו־<span class="math inline">\((f(0),\ldots,f(n-1))\)</span> מתאימות, ולכן הן שוות. כל אינדקס טבעי מופיע ברשימה ארוכה מספיק, ולכן <span class="math inline">\(g(i)=f(i)\)</span> לכל <span class="math inline">\(.i\in\mathbb N\)</span> לפי <a href="#thm-function-equality">משפט 4.1.7</a> מתקיים <span class="math inline">\(.g=f\)</span></p>
+</div>
+<div class="thmbox thmbox-explanation has-helper-art" title="קיום ויחידות של סדרת פיבונאצ׳י">
+<p><strong>הסבר — קיום ויחידות של סדרת פיבונאצ׳י.</strong></p>
+<img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
+<p>ב<a href="#def-fibonacci">הגדרת פיבונאצ׳י</a> נתונים שני ערכים טבעיים, <span class="math inline">\(F_0=0\)</span> ו־<span class="math inline">\(.F_1=1\)</span> לכל <span class="math inline">\(n\ge2\)</span> אפשר לחבר את שני האיברים האחרונים בכל רשימה של <span class="math inline">\(n\)</span> מספרים טבעיים ולקבל מספר טבעי יחיד. לכן לפי <a href="#thm-recursion">משפט 4.5.5</a> קיימת סדרה יחידה שמתחילה בערכים אלה ומקיימת לכל <span class="math inline">\(n\ge2\)</span> את השוויון</p>
+<p><span class="math display">\[\begin{aligned}
+F_n&amp;=T_n(F_0,\ldots,F_{n-1})\\
+   &amp;=F_{n-1}+F_{n-2}.
+\end{aligned}\]</span></p>
 </div>
 <div class="thmbox thmbox-key-point has-helper-art">
 <p><strong>חשוב לזכור.</strong></p>
@@ -2227,8 +2294,8 @@ x_{i+1}&amp;=T(i,x_i)\quad(0\le i&lt;n).
 <div id="check-recursive-definition" class="thmbox thmbox-self-check has-helper-art" title="האם הנתונים קובעים סדרה אחת?">
 <p><strong>בדיקה עצמית — האם הנתונים קובעים סדרה אחת?</strong></p>
 <img class="helper-box-art" src="images/box-helpers/self-check.svg" alt="" aria-hidden="true" width="56" height="56">
-<p>בכל סעיף מחפשים סדרה של מספרים טבעיים המתחילה באינדקס <span class="math inline">\(,0\)</span> וכלל המעבר חל לכל <span class="math inline">\(.n\ge0\)</span></p>
-<p><strong>א.</strong> נתון רק <span class="math inline">\(.a_{n+1}=a_n+1\)</span> כמה סדרות מתאימות?</p>
+<p>בכל סעיף מחפשים סדרה של מספרים טבעיים המתחילה באינדקס <span class="math inline">\(.0\)</span></p>
+<p><strong>א.</strong> נתון <span class="math inline">\(a_0=0\)</span> ולכל <span class="math inline">\(n\ge2\)</span> מתקיים <span class="math inline">\(.a_n=a_{n-1}+a_{n-2}\)</span> כמה סדרות מתאימות?</p>
 <div class="bank-choices" data-correct="3">
 <ul>
 <li>אין סדרה מתאימה</li>
@@ -2236,7 +2303,7 @@ x_{i+1}&amp;=T(i,x_i)\quad(0\le i&lt;n).
 <li>יותר מאחת</li>
 </ul>
 </div>
-<p><strong>ב.</strong> נתון <span class="math inline">\(b_0=1\)</span> וגם <span class="math inline">\(.b_{n+1}=b_n-1\)</span> כמה סדרות מתאימות?</p>
+<p><strong>ב.</strong> נתון <span class="math inline">\(b_0=1\)</span> ולכל <span class="math inline">\(n\ge0\)</span> מתקיים <span class="math inline">\(.b_{n+1}=b_n-1\)</span> כמה סדרות מתאימות?</p>
 <div class="bank-choices" data-correct="1">
 <ul>
 <li>אין סדרה מתאימה</li>
@@ -2244,7 +2311,7 @@ x_{i+1}&amp;=T(i,x_i)\quad(0\le i&lt;n).
 <li>יותר מאחת</li>
 </ul>
 </div>
-<p><strong>ג.</strong> נתון <span class="math inline">\(d_0=7\)</span> וגם <span class="math inline">\(.d_{n+1}=7\)</span> כמה סדרות מתאימות?</p>
+<p><strong>ג.</strong> נתון <span class="math inline">\(d_0=7\)</span> ולכל <span class="math inline">\(n\ge0\)</span> מתקיים <span class="math inline">\(.d_{n+1}=7\)</span> כמה סדרות מתאימות?</p>
 <div class="bank-choices" data-correct="2">
 <ul>
 <li>אין סדרה מתאימה</li>
@@ -2254,7 +2321,7 @@ x_{i+1}&amp;=T(i,x_i)\quad(0\le i&lt;n).
 </div>
 <details class="thmcollapse thmfoldable"><summary>פתרון והסבר</summary>
 <div class="foldable" title="פתרון והסבר">
-<p><strong>א.</strong> חסר תנאי התחלה. למשל, גם <span class="math inline">\(a_n=n\)</span> וגם <span class="math inline">\(a_n=n+5\)</span> מקיימות את כלל המעבר.</p>
+<p><strong>א.</strong> כלל המעבר חל לראשונה ב־<span class="math inline">\(n=2\)</span> ולכן הוא משאיר את <span class="math inline">\(a_1\)</span> לבחירתנו. אם נבחר <span class="math inline">\(a_1=0\)</span> נקבל את סדרת האפסים. אם נבחר <span class="math inline">\(a_1=1\)</span> נקבל את סדרת פיבונאצ׳י.</p>
 <p><strong>ב.</strong> בהכרח <span class="math inline">\(b_1=0\)</span> ואחר כך <span class="math inline">\(,b_2=-1\)</span> מחוץ לטווח. פעולת החיסור של <span class="math inline">\(1\)</span> אינה מחזירה תמיד מספר טבעי.</p>
 <p><strong>ג.</strong> הסדרה היחידה היא <span class="math inline">\(.7,7,7,\ldots\)</span> מותר לכל הקלטים לקבל אותו ערך.</p>
 </div>
@@ -2300,7 +2367,7 @@ u_3&amp;=2\cdot 13+2=28.
 <p><strong>א.</strong> <span class="math inline">\(.a_0=0^2=0\)</span></p>
 <p><strong>ב.</strong> נחשב את השינוי בין שני איברים עוקבים,</p>
 <p><span class="math display">\[a_{n+1}-a_n=(n+1)^2-n^2=2n+1.\]</span></p>
-<p>מכאן <span class="math inline">\(.a_{n+1}=a_n+2n+1\)</span> סדרת הריבועים מקיימת את שתי הדרישות. לפי <a href="#thm-recursion">משפט 4.5.4</a> הן קובעות סדרה יחידה של מספרים טבעיים.</p>
+<p>מכאן <span class="math inline">\(.a_{n+1}=a_n+2n+1\)</span> סדרת הריבועים מקיימת את שתי הדרישות. לפי <a href="#thm-recursion">משפט 4.5.5</a> הן קובעות סדרה יחידה של מספרים טבעיים.</p>
 </div>
 </details>
 </div>
@@ -2308,26 +2375,9 @@ u_3&amp;=2\cdot 13+2=28.
 </section>
 <section id="sec-strong-induction" class="level2" data-number="4.6">
 <h2 data-number="4.6" class="anchored" data-anchor-id="sec-strong-induction"><span class="header-section-number">4.6</span> אינדוקציה שלמה</h2>
-<p>כדי לחשב את האיבר הבא בסדרת פיבונאצ׳י מחברים את שני האיברים האחרונים. אם נרצה להוכיח חסם על גודל האיבר הבא, יעזור לנו לדעת שהחסם מתקיים <strong>בשני המקומות</strong>.</p>
-<div id="def-fibonacci" class="thmbox thmbox-definition" title="סדרת פיבונאצ׳י">
-<p><strong>הגדרה 4.6.1 — סדרת פיבונאצ׳י.</strong></p>
-<p><span class="term"><strong>סדרת פיבונאצ׳י</strong></span> היא סדרת המספרים הטבעיים המוגדרת על ידי</p>
-<p><span class="math display">\[\begin{gathered}
-F_0=0,\qquad F_1=1,\\
-F_n=F_{n-1}+F_{n-2}\quad(n\ge2).
-\end{gathered}\]</span></p>
-</div>
-<div class="thmbox thmbox-explanation has-helper-art" title="שני תנאי התחלה">
-<p><strong>הסבר — שני תנאי התחלה.</strong></p>
-<img class="helper-box-art" src="images/box-helpers/explanation.svg" alt="" aria-hidden="true" width="56" height="56">
-<p>נקבל <span class="math inline">\(,F_2=1+0=1\)</span> <span class="math inline">\(F_3=1+1=2\)</span> ו־<span class="math inline">\(.F_4=2+1=3\)</span> בלי <span class="math inline">\(F_1\)</span> לא היינו יודעים מה לחבר ל־<span class="math inline">\(F_0\)</span> בצעד הראשון.</p>
-<p>כדי להשתמש ב־<a href="#thm-recursion">משפט 4.5.4</a> נשמור בכל מקום <strong>זוג</strong>. נתחיל בזוג <span class="math inline">\((0,1)\)</span> ונעבור מ־<span class="math inline">\((x,y)\)</span> אל <span class="math inline">\(.(y,x+y)\)</span> הזוגות הראשונים הם</p>
-<p><span class="math display">\[(0,1),\quad(1,1),\quad(1,2),\quad(2,3),\quad(3,5).\]</span></p>
-<p>כלל המעבר נותן זוג יחיד של טבעיים לכל זוג של טבעיים, ולכן המשפט מבטיח סדרה יחידה של זוגות. כאן קבוצת הערכים האפשריים היא <span class="math inline">\(.B=\mathbb N\times\mathbb N\)</span></p>
-<p>הרכיב השני בכל זוג הוא הרכיב הראשון בזוג הבא. אם נסמן את הרכיב הראשון בזוג שבאינדקס <span class="math inline">\(n\)</span> ב־<span class="math inline">\(,F_n\)</span> הזוג כולו יהיה <span class="math inline">\(.(F_n,F_{n+1})\)</span> המעבר נותן <span class="math inline">\(.F_{n+2}=F_n+F_{n+1}\)</span> קיבלנו את סדרת פיבונאצ׳י. גם להפך, כל סדרה המקיימת את הגדרת פיבונאצ׳י נותנת את אותה סדרת זוגות, ולכן היא יחידה.</p>
-</div>
+<p>ב<a href="#def-fibonacci">סדרת פיבונאצ׳י</a> מחשבים את <span class="math inline">\(F_n\)</span> בעזרת <span class="math inline">\(F_{n-1}\)</span> ו־<span class="math inline">\(F_{n-2}\)</span> לכל <span class="math inline">\(.n\ge2\)</span> נרצה להוכיח שלכל <span class="math inline">\(n\)</span> טבעי מתקיים <span class="math inline">\(.F_n\le 2^n\)</span> כדי לחסום את הסכום <span class="math inline">\(F_{n-1}+F_{n-2}\)</span> נרצה להניח שהחסם מתקיים <strong>בשני האינדקסים הקודמים</strong>. באילו מקרים קודמים מותר להיעזר בצעד האינדוקציה?</p>
 <div id="rule-strong-induction" class="thmbox thmbox-method has-helper-art" title="עקרון האינדוקציה השלמה (אינדוקציה חזקה)">
-<p><strong>כלל 4.6.2 — עקרון האינדוקציה השלמה (אינדוקציה חזקה).</strong></p>
+<p><strong>כלל 4.6.1 — עקרון האינדוקציה השלמה (אינדוקציה חזקה).</strong></p>
 <img class="helper-box-art" src="images/box-helpers/method.svg" alt="" aria-hidden="true" width="56" height="56">
 <p>יהי <span class="math inline">\(m\)</span> מספר טבעי. כדי להוכיח ש־<span class="math inline">\(P(n)\)</span> מתקיימת לכל <span class="math inline">\(,n\ge m\)</span> בוחרים <span class="math inline">\(n\ge m\)</span> שרירותי ומוכיחים את <span class="math inline">\(P(n)\)</span> בהנחה ש־<span class="math inline">\(P(k)\)</span> נכונה <strong>לכל</strong> מספר טבעי <span class="math inline">\(k\)</span> המקיים <span class="math inline">\(.m\le k&lt;n\)</span></p>
 <p>אם <span class="math inline">\(n=m\)</span> אין <span class="math inline">\(k\)</span> כזה, ולכן יש להוכיח את <span class="math inline">\(P(m)\)</span> בלי להסתמך על מקרים קודמים.</p>
@@ -2345,7 +2395,7 @@ F_n=F_{n-1}+F_{n-2}\quad(n\ge2).
 <p>כשמוכיחים את <span class="math inline">\(P(5)\)</span> באינדוקציה שלמה החל מ־<span class="math inline">\(,0\)</span> מותר להשתמש ב־<span class="math inline">\(P(0),P(1),P(2),P(3),P(4)\)</span> לפי הצורך. אסור להשתמש ב־<span class="math inline">\(P(5)\)</span> עצמה. אם הנימוק מסתמך על שני האינדקסים הקודמים, צריך לטפל בנפרד ב־<span class="math inline">\(0\)</span> וב־<span class="math inline">\(.1\)</span></p>
 </div>
 <div id="prp-fibonacci-bound" class="thmbox thmbox-proposition" title="חסם על איברי סדרת פיבונאצ׳י">
-<p><strong>טענה 4.6.3 — חסם על איברי סדרת פיבונאצ׳י.</strong></p>
+<p><strong>טענה 4.6.2 — חסם על איברי סדרת פיבונאצ׳י.</strong></p>
 <p>לכל <span class="math inline">\(n\in\mathbb N\)</span> מתקיים <span class="math inline">\(,F_n\le 2^n\)</span> כאשר <span class="math inline">\(F_n\)</span> הוא האיבר באינדקס <span class="math inline">\(n\)</span> ב<a href="#def-fibonacci">סדרת פיבונאצ׳י</a>.</p>
 </div>
 <div class="thmbox thmbox-proof">
@@ -2547,7 +2597,7 @@ h_{n+1}&amp;=2h_n+1\\
 <div class="thmbox thmbox-key-point has-helper-art">
 <p><strong>חשוב לזכור.</strong></p>
 <img class="helper-box-art" src="images/box-helpers/key-point.svg" alt="" aria-hidden="true" width="56" height="56">
-<p>ההצבה החוזרת עזרה <strong>למצוא</strong> נוסחה. האינדוקציה הוכיחה שהיא נכונה לכל אינדקס. אפשר גם לבדוק ישירות שהנוסחה מקיימת את תנאי ההתחלה ואת כלל המעבר ולהסתמך על <strong>היחידות</strong> ב־<a href="#thm-recursion">משפט 4.5.4</a>.</p>
+<p>ההצבה החוזרת עזרה <strong>למצוא</strong> נוסחה. האינדוקציה הוכיחה שהיא נכונה לכל אינדקס. אפשר גם לבדוק ישירות שהנוסחה מקיימת את תנאי ההתחלה ואת כלל המעבר ולהסתמך על <strong>היחידות</strong> ב־<a href="#thm-recursion">משפט 4.5.5</a>.</p>
 </div>
 </section>
 <section id="practice-solving-recurrences" class="level3" data-number="4.7.2">
